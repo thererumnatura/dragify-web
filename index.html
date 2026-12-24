@@ -36,7 +36,7 @@ input::placeholder{color:var(--ci);opacity:1}
 .go[disabled]{background:#0006;color:#fff;cursor:default}
 .go:active:not([disabled]){transform:scale(.97)}
 input:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
-#res .pk{background:var(--b2);color:var(--b2t)}
+#res .pk{background:#000;color:#fff}
 #top button{text-transform:inherit;pointer-events:auto;border:0;background:none;color:inherit;font:inherit;min-height:44px;padding:0 0 0 16px;cursor:pointer;white-space:nowrap}
 dialog{--ink:#fff;border:0;padding:0;margin:auto;background:#000;color:#fff;width:min(420px,calc(100vw - 32px));max-height:calc(100dvh - 32px);overflow:auto}
 dialog::backdrop{background:#000a}
@@ -44,9 +44,15 @@ dialog::backdrop{background:#000a}
 .in h2,.in h3,.in p{margin:0}.in h2:focus{outline:0}.in h2{font:400 34px/1 Anton,sans-serif;text-transform:uppercase}.in h3{text-transform:uppercase;font-size:13px;font-weight:900;color:var(--ci)}.in p{font-size:15px;font-weight:600;margin-top:4px}
 .in .row{display:flex;gap:10px}.in .row .go{flex:1;text-align:center;text-decoration:none;display:grid;place-items:center}
 .in .pk{background:var(--pk);color:#fff}.in .line{background:#fff;color:#000}
-#card{display:block;margin:auto;max-height:calc(100dvh - 214px);max-width:100%;aspect-ratio:9/16}
+#story .in{gap:14px}
+#show{display:grid;place-items:center}#card,#reel{display:block;position:static;width:auto;height:min(calc(100dvh - 334px),620px);max-width:100%;aspect-ratio:9/16;object-fit:contain}
+.seg{display:flex;border:2px solid #fff}.seg button{flex:1;min-height:44px;border:0;background:none;color:#fff;font:900 14px Montserrat,Arial,sans-serif;text-transform:uppercase;cursor:pointer}.seg [aria-pressed=true]{background:#fff;color:#000}
+#looks{display:flex;justify-content:center;gap:clamp(4px,2.4vw,12px)}#looks button{width:44px;height:44px;border:0;padding:0;font:400 26px/44px Anton,sans-serif;cursor:pointer}#looks [aria-pressed=true]{outline:3px solid #fff;outline-offset:3px}
+#bar{position:relative;height:58px;background:#2b2b2b;overflow:hidden;display:grid;place-items:center}#bar i{position:absolute;inset:0;background:var(--pk);transform-origin:0 0;transform:scaleX(var(--p,0))}#bar b{position:relative;font-weight:900;font-size:14px;text-transform:uppercase}
+#tip{text-align:center;text-transform:uppercase;font-size:12px!important;font-weight:800!important;margin:-4px 0!important}
+@media(max-width:330px){#story .in{padding:14px}}
+@media(max-height:560px) and (orientation:landscape){#story{width:min(720px,calc(100vw - 32px))}#story .in{grid-template-columns:auto minmax(0,1fr);align-content:center;column-gap:28px}#show{grid-column:1;grid-row:1/9}#story .in>:not(#show):not(.sr){grid-column:2}#card,#reel{height:calc(100dvh - 76px)}}
 .logo{fill:var(--ci);width:240px;display:block}
-#skip{position:fixed;left:50%;bottom:14px;translate:-50% 0;height:48px;text-transform:uppercase}
 .shut{border:0;background:none;color:#fff;font:900 13px Montserrat,Arial,sans-serif;text-transform:uppercase;min-height:44px;margin:-6px 0 -12px;cursor:pointer}
 @media(max-width:360px){input{padding:0 12px;font-size:16px}.go{padding:0 14px;font-size:15px}}
 @media(max-width:330px){#top{font-size:11px;padding:10px 16px}.go{padding:0 10px;font-size:14px}}
@@ -62,13 +68,19 @@ dialog::backdrop{background:#000a}
   <form id="f"><label class="sr" for="n">Il tuo nome</label><input id="n" maxlength="40" autocomplete="off" autocapitalize="words" spellcheck="false" placeholder="Il tuo nome"><button class="go" id="go" disabled>Good Luck</button><small>(and don't f*ck it up)</small></form>
   <div id="res" hidden><button class="go pk" id="shr" type="button">Condividi</button><button class="go" id="again" type="button">Ancora!</button></div>
 </div>
-<button class="go" id="skip" type="button" hidden>Salta</button>
-<dialog id="story" aria-label="Condividi la tua locandina"><div class="in"><img id="card" alt=""><div class="row"><button class="go pk" id="send" type="button">Condividi</button><a class="go line" id="save" download="Dragify.png">Salva</a></div><button class="shut" id="bye" type="button">Chiudi</button></div></dialog>
+<dialog id="story" aria-labelledby="sh"><div class="in"><h2 class="sr" id="sh" tabindex="-1" autofocus>Condividi il tuo nome</h2>
+<div class="seg" role="group" aria-label="Formato"><button type="button" id="still" aria-pressed="true">Locandina</button><button type="button" id="moving" aria-pressed="false">Video</button></div>
+<div id="show"><img id="card" alt=""><canvas id="reel" width="540" height="960" role="img" hidden></canvas></div>
+<div id="looks" role="group" aria-label="Colore"></div>
+<div class="row" id="acts"><button class="go pk" id="send" type="button">Condividi</button><button class="go line" id="save" type="button">Salva</button></div>
+<div id="bar" role="progressbar" aria-label="Preparo il video" aria-valuemin="0" aria-valuemax="100" hidden><i></i><b></b></div>
+<p id="tip" hidden></p>
+<button class="shut" id="bye" type="button">Chiudi</button></div></dialog>
 <dialog id="info" aria-labelledby="ih"><div class="in"><svg class="logo" viewBox="0 0 986.3 374" role="img" aria-label="Dragify"><path id="logo" d="M0 300V0H134.15Q186.81 0 213.41 17.98Q240.02 35.97 240.02 70.57V211.02Q240.02 253.64 215.77 276.82Q191.52 300 130.82 300ZM98.12 246.99H115.02Q141.91 246.99 141.91 230.97V76.19Q141.91 61.19 135.39 56.85Q128.88 52.5 108.92 52.5H98.12ZM252.02 300V0H329.34Q348.67 0 358.55 10.48Q368.43 20.97 371.79 39.8Q375.16 58.64 375.16 84.03Q375.16 108.58 369.93 123.24Q364.71 137.9 350.24 143.52Q362.13 146.42 366.93 157.59Q371.72 168.75 371.72 186.48V300H322.04V182.56Q322.04 169.43 317.53 166.28Q313.02 163.12 302.99 163.12V300ZM303.28 111.14H315.45Q325.9 111.14 325.9 84.03Q325.9 66.48 323.61 61.02Q321.32 55.57 315.02 55.57H303.28ZM387.16 300 411.5 0H496.98L520.89 300H473.21L469.63 251.59H439.28L436.13 300ZM442.86 203.69H465.77L454.74 51.14H452.45ZM586.87 300Q532.89 300 532.89 209.6V82.53Q532.89 0 594.74 0Q620.23 0 633.83 11.97Q647.44 23.94 652.59 46.88Q657.74 69.81 657.74 102.79H608.49V76.67Q608.49 67.13 606.27 60.69Q604.05 54.24 597.04 54.24Q588.3 54.24 585.51 61.1Q582.72 67.97 582.72 76.17V218.97Q582.72 230.86 585.37 238.31Q588.02 245.76 595.75 245.76Q603.77 245.76 606.41 238.31Q609.06 230.86 609.06 218.64V176.62H595.6V125.73H657.17V297.32H636.98L628.39 272.54Q615.22 300 586.87 300ZM669.74 300V0H718.43V300ZM730.43 300V0H831.23V58.47H781.11V106.19H828.65V163.98H781.11V300ZM888.25 300V201.31L843.23 0H899.15L914.85 101.59L930.55 0H986.31L941.45 201.31V300Z"/><text x="0" y="373" font-family="Anton" font-size="69.8" textLength="986.3" lengthAdjust="spacingAndGlyphs">IL TUO BATTESIMO DRAG</text></svg>
 <h2 id="ih" class="sr" tabindex="-1" autofocus>Dragify, il tuo battesimo drag</h2>
 <p>Dragify è un generatore di nomi da drag queen. Tutti i nomi vengono da una lista curata a mano.</p>
 <div><h3>House of Millerum</h3><p>Ti diamo il benvenuto nella House of Millerum. Da oggi sei di famiglia.</p><p>Firmato, Mother of the House</p></div>
-<div><h3>Privacy</h3><p>Il nome che scrivi resta sul tuo dispositivo. Il browser ricorda solo i nomi drag già usciti e la scelta dell'audio. Dragify non usa cookie, pubblicità o servizi di analisi.</p></div>
+<div><h3>Privacy</h3><p>Il nome che scrivi resta sul tuo dispositivo. Anche locandina e video nascono lì, senza passare da nessun server. Il browser ricorda solo i nomi drag già usciti e la scelta dell'audio. Dragify non usa cookie, pubblicità o servizi di analisi.</p></div>
 <div><h3>Font</h3><p>Anton e Montserrat, con licenza SIL Open Font License 1.1.</p></div>
 <p>Dragify è un progetto indipendente, non affiliato a RuPaul's Drag Race né ai suoi titolari.</p>
 <div class="row"><button class="go line" id="shut" type="button">Chiudi</button></div></div></dialog>
@@ -76,8 +88,8 @@ dialog::backdrop{background:#000a}
 {
 // ---------- Dati e colori ----------
 const PK='#E6007A',CI='#E8C9D8',IN='#2A1352',BK='#000',WH='#fff',AC='#E6FF00';
-// La coppia di colori la decide il nome. L'acido esce circa una volta su nove.
-const PAL=[[PK,WH],[CI,BK],[IN,CI],[AC,BK]],look=d=>{const n=[...d].reduce((a,x)=>a+x.codePointAt(0),0);return PAL[n%8?n%3:3]};
+// I vestiti della locandina: fondo e tinta. Nel gioco il risultato è sempre rosa, gli altri si scelgono quando condividi.
+const LOOKS=[['Rosa',PK,WH],['Cipria',CI,BK],['Indaco',IN,CI],['Acido',AC,BK],['Nero',BK,PK]];
 const NAMES=["Monica di Monza", "Judy Gardaland", "Jane Sfonda", "Katy Perdy", "Rita Dalla in Chiesa", "Flavia col Vento", "Antonella Credici", "Santa Rita S'Accascia", "Tosca da Queen", "Sophie Sticazzi", "Kelly O'Sborr", "Gioia Tauro", "Martina Franca", "Franca Villa", "Nel mio intimo Cecilia", "Charlize Terròn", "Sabrina Salerno-Reggio Calabria", "Conchita ma anche Contarzan", "Juliette Finoche", "Meryl Strippa", "Sofia Denamignotta", "Virna Leasing", "Romina Powerbottom", "Loredana L’houcciso", "Ariana Glande", "Kitty GaGa", "Wanda Erection", "Ke$ha Quetta", "Kelly Clacson", "Ficona Pop", "Annamaria Friendzone", "Fraida Kahlo", "Orgetta Berti", "Raffaella Fica", "Laura Freddi Kruger", "Dita Von Fist", "Lana Del Reykjavík", "Yoko Ano", "Giovanna Darkroom", "Maria Teresa Rutta", "Aida Lyesbica", "Candy Cappata", "Gina LOL La Frigida", "Hannah Mentana", "Maina Gioia", "Rihanna Frank", "Morta sui Tubi", "Rosanna La Bertuccia", "Rita Oral", "Nicki Menage", "Christina In Galera", "Patty Travon", "Daniela Sfranta'n'checc", "Xenax", "Alicia Chi?", "Tamara de Lesbika", "Alyssa Milano Marittima", "Salsa di Sonia", "Carla Frocci", "Drag Dealer", "Ivana In Spagna", "Claudia Swiffer", "Diletta Milano", "Naomi in Camper", "Vegan Gayle", "Pazza di Spagna", "Trans Enna", "Virna Khaleesi", "Ru Pollon", "Trans Tevere", "Cappella Sixteen", "Polly Anal", "Sophie Guetta", "Alessandra Carnale", "Brienne de Tartare", "Drag Cula", "Mary Per Caso", "Smarrita Franklin", "Cher Bottana", "Laura Chiatta", "Ara Nelle Vigne", "Maria Teresa Brutal", "Maria Elena nei Boschi", "Rihanna Fallace", "Adriana Golpe", "Marina Ripa del mio ano", "Whitney Hustion", "Claudia Kolma", "Paola Banane", "Rumena Power", "Fiona Gay", "Araba Felice", "Moira Cinese", "Juicy Ferreri", "Ivana Kedavra", "Sailor Chi mi usa", "Uma Sturban", "Serena Grindr", "Stronza di Riace", "Ornella Vagoni", "Carmen Di Dietro", "Ansia Argento", "Ivana Drunk", "Milva Jovovich", "Principessa Laida", "Sandra Mandarini", "Nerchina Faso", "Bocchina Faso", "Tenia Lady", "Orietta Aborti", "Beverly Holes", "Leather Parisi", "Donald Trans", "Larissa Cassi", "Parcella Bella", "Greta Tumblr", "Shania Taiwan", "Shania Twerk", "Shania Twink", "Shania Twinings", "Shania Twilight", "Barbara Chiappona", "Barbara d’URSS", "Stefania Urlando", "Cher Nobyl", "Michelle Pfizer", "Bree Va Nei Kampi", "Jessica Scialba", "Kylie Misnob", "Viakal Vento", "Sushi Blady", "Silk Evìl", "Ambra Kadabra", "Ursula Borderline", "Elettra Faibocchini", "Diletta Galeotta", "Hermione Grindr", "Loretta Gorgeous", "Mrs Minchia", "Raglia’n Air", "Diletta Leprotta", "Cher Costanza", "Icardi B", "Carla Brownie", "~ Swinton", "Madre Matura", "Margherita Crack", "Piena degli Esposti", "Occidentali’s Carla", "Amara Maionchi", "Lista Evangelinda", "Brigitte Merlot", "Agguerrita Montalcini", "Uma Pullman", "Nicky Lista", "Nicky L’Insta", "Dolly Parto", "Non m’Elodie", "Chill Cooper", "Mara Venerea", "Judy Bocca", "Imma Colata", "Mara Farcagna", "Nicole Minnette", "Sportiva Zanicchi", "Lorella Cucchiaini", "Sudan Sarandon", "Lola Ponzu", "Rina Zina", "Judy Lee", "Smascella Bella", "Catering Zeta Jones", "Betty Poop", "Hello Spank", "Money Goldie", "Lara Clette", "Didi Domodossola", "Penny Ciellina", "Katia Marano", "Veuve Cliché", "Hornella Mou", "Samantha Degradé", "La Porca di Brandeburgo", "Rea con Fessa", "Pere Lisa", "Prepoa Pig", "Ornella Mutui", "Skin Claire", "Matura Morta", "Rossa Valentina", "Chili e Gina", "Sansa Star", "Marie En Toilette", "Party Gianna", "Marta Igienica", "Clara Plegica", "Agatha Christicchi", "Jennifer Culi", "Giuliana the CEO"];
 const $=i=>document.getElementById(i),cv=$('c');
 const veil=x=>{$('ui').classList.toggle('off',!!x);$('ui').inert=!!x};
@@ -131,10 +143,10 @@ function closedEye(x,y,w,col){const sag=w*.16;c.strokeStyle=c.fillStyle=col;c.li
 // ---------- L'audio: tutto sintetizzato, nessun file ----------
 const BPM=126,B=60/BPM,PENTA=[0,3,5,7,10,12,15,17,19,22];let A=null;
 const hz=m=>440*2**((m-69)/12);
-function rig(ctx){const master=ctx.createGain(),comp=ctx.createDynamicsCompressor(),len=ctx.sampleRate*2,nb=ctx.createBuffer(1,len,ctx.sampleRate),d=nb.getChannelData(0);for(let i=0;i<len;i++)d[i]=Math.random()*2-1;
+function rig(ctx,out=ctx.destination){const master=ctx.createGain(),comp=ctx.createDynamicsCompressor(),len=ctx.sampleRate*2,nb=ctx.createBuffer(1,len,ctx.sampleRate),d=nb.getChannelData(0);for(let i=0;i<len;i++)d[i]=Math.random()*2-1;
   comp.threshold.value=-14;comp.ratio.value=5;comp.attack.value=.004;comp.release.value=.16;master.gain.value=.72;
   const echo=ctx.createDelay(1),fb=ctx.createGain(),wet=ctx.createGain();echo.delayTime.value=B*.75;fb.gain.value=.36;wet.gain.value=.3;echo.connect(fb).connect(echo);echo.connect(wet).connect(comp);
-  const lim=ctx.createDynamicsCompressor();lim.threshold.value=-5;lim.ratio.value=20;lim.knee.value=2;lim.attack.value=.001;lim.release.value=.08;comp.connect(lim).connect(master).connect(ctx.destination);return{ctx,master,bus:comp,echo,nb}}
+  const lim=ctx.createDynamicsCompressor();lim.threshold.value=-5;lim.ratio.value=20;lim.knee.value=2;lim.attack.value=.001;lim.release.value=.08;comp.connect(lim).connect(master).connect(out);return{ctx,master,bus:comp,echo,nb}}
 function env(r,t,a,p,d){const g=r.ctx.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(p,t+a);g.gain.exponentialRampToValueAtTime(.0004,t+a+d);return g}
 function noise(r,t,type,f,q,p,d,a=.001,f2){const s=r.ctx.createBufferSource(),b=r.ctx.createBiquadFilter(),g=env(r,t,a,p,d);s.buffer=r.nb;s.loop=true;b.type=type;b.frequency.setValueAtTime(f,t);if(f2)b.frequency.exponentialRampToValueAtTime(f2,t+a+d);b.Q.value=q;s.connect(b).connect(g).connect(r.bus);s.start(t,Math.random());s.stop(t+a+d+.05);return g}
 function tone(r,t,type,f,p,d,a=.002,f2,dst){const o=r.ctx.createOscillator(),g=env(r,t,a,p,d);o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+Math.min(d,.09));o.connect(g).connect(dst||r.bus);o.start(t);o.stop(t+a+d+.05);return g}
@@ -162,35 +174,32 @@ function score(r,t,name){fan(r,t+.24);[1,2,3].forEach(b=>{kick(r,t+(b+1)*B-0,.00
   for(let i=0;i<3;i++)groove(r,t+(12+i*4)*B,[0,2,3][i],1-(i===2?.1:0),true);
   const s=r.ctx.createOscillator(),sf=r.ctx.createBiquadFilter(),sg=r.ctx.createGain();s.type='sawtooth';s.frequency.setValueAtTime(110,t+16*B);s.frequency.exponentialRampToValueAtTime(880,t+22.6*B);sf.type='bandpass';sf.Q.value=1.4;sf.frequency.setValueAtTime(400,t+16*B);sf.frequency.exponentialRampToValueAtTime(5000,t+22.6*B);sg.gain.setValueAtTime(.0004,t+16*B);sg.gain.exponentialRampToValueAtTime(.14,t+22.4*B);sg.gain.linearRampToValueAtTime(0,t+22.7*B);s.connect(sf).connect(sg).connect(r.bus);s.start(t+16*B);s.stop(t+22.8*B);
   for(let i=0;i<16;i++)noise(r,t+(20+i*.17)*B,'bandpass',1400+i*160,1,.05+i*.018,.04);
-  finale(r,t,name)}
-function finale(r,t,name){fan(r,t+22.8*B-.088);fan(r,t+24*B-.3,.7);
+  fan(r,t+22.8*B-.088);fan(r,t+24*B-.3,.7);
   crash(r,t+24*B);kick(r,t+24*B,1.1);stab(r,t+24*B,57,1.2,.9);riff(name).forEach(([k,m])=>bell(r,t+(24.5+k*.25)*B,m,.95))}
-// Un canale a parte per la partita, così si può zittire quando la salti.
+// Un canale a parte, così una musica si può spegnere senza toccare le altre.
 function channel(r){const bus=r.ctx.createGain(),echo=r.ctx.createGain();bus.connect(r.bus);echo.connect(r.echo);return{...r,bus,echo,cut(){for(const g of[bus.gain,echo.gain]){g.setValueAtTime(1,r.ctx.currentTime);g.linearRampToValueAtTime(0,r.ctx.currentTime+.06)}}}}
-let loop=0,cur=null,sound=mem('audio')!=='no';
+let loop=0,band=null,sound=mem('audio')!=='no';
 function wake(){if(!A){const X=window.AudioContext||window.webkitAudioContext;if(!X)return null;A=rig(new X)}if(A.ctx.state!=='running')A.ctx.resume();A.master.gain.value=sound?.72:0;return A}
-function party(t0,name){clearInterval(loop);let bar=0;const go=()=>{while(A&&t0+bar*4*B<A.ctx.currentTime+.9){const t=t0+bar*4*B,v=bar<14?.45:.45*(1-(bar-13)/4);if(bar>16){clearInterval(loop);return}if(v>0){groove(A,t,bar,v,bar%2===1);if(bar%4===3)crash(A,t+3*B,.4);if(bar%4===1)riff(name).forEach(([k,m])=>bell(A,t+k*.25*B,m,.5))}bar++}};go();loop=setInterval(go,250)}
+function hush(){clearInterval(loop);if(band)band.cut();band=null}
+function party(t0,name){hush();band=channel(A);const r=band;let bar=0;const go=()=>{while(A&&t0+bar*4*B<A.ctx.currentTime+.9){const t=t0+bar*4*B,v=bar<14?.45:.45*(1-(bar-13)/4);if(bar>16){clearInterval(loop);return}if(v>0){groove(r,t,bar,v,bar%2===1);if(bar%4===3)crash(r,t+3*B,.4);if(bar%4===1)riff(name).forEach(([k,m])=>bell(r,t+k*.25*B,m,.5))}bar++}};go();loop=setInterval(go,250)}
 // Se esci e torni, la partita riprende da dove era: si fermano insieme suono e immagini.
 let away=0;document.addEventListener('visibilitychange',()=>{if(document.hidden)away=performance.now();else if(away){const d=performance.now()-away;away=0;if(mode==='play')t0+=d}if(A)document.hidden?A.ctx.suspend():A.ctx.resume()});
 
 // ---------- Stato ----------
-let mode='intro',t0=0,guest='',drag='',pal=PAL[0],bag=[],pop=0,rows=[],spring=[],hot=-1,hx=0,homeT=performance.now(),back=0,startAt=0,skipAt=-1,plays=0;
+let mode='intro',t0=0,guest='',drag='',bag=[],pop=0,rows=[],spring=[],hot=-1,hx=0,homeT=performance.now(),back=0,startAt=0;
 const HOME=['SCOPRI','IL TUO NOME','DA DRAG','QUEEN'],ok=s=>/[\p{L}\p{N}\p{Extended_Pictographic}]/u.test(s);
 const mix=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 let seen=(mem('visti')||'').split(',').filter(Boolean).map(Number);
 const draw1=()=>{if(!bag.length){bag=mix(NAMES.map((_,i)=>i).filter(i=>!seen.includes(i)));if(!bag.length){const last=seen.pop();seen=[];bag=mix(NAMES.map((_,i)=>i).filter(i=>i!==last))}}const i=bag.pop();seen.push(i);mem('visti',seen.join());return NAMES[i]};
 const strips=()=>{const n=Math.max(5,Math.min(9,Math.round(H/118))),q=mix(NAMES.slice());return[...Array(n)].map((_,i)=>({t:[...Array(5)].map((_,j)=>q[(i*5+j)%q.length].toUpperCase()),d:i%2?1:-1,v:.75+((i*37)%50)/100,p:[[PK,WH],[CI,BK],[IN,CI],[BK,PK]][i%4]}))};
 let ST=[];
-function begin(){guest=$('n').value.trim().replace(/\s+/g,' ');if(!ok(guest)||mode!=='home')return;$('n').blur();drag=draw1();pal=look(drag);ST=strips();spring=[];mode='play';veil(1);
-  const a=wake();t0=performance.now()+50;if(a){if(calm){const t=a.ctx.currentTime+.06;fan(a,t+.1);crash(a,t+3);riff(drag).forEach(([k,m])=>bell(a,t+3+k*.25*B,m))}else{cur=channel(a);score(cur,a.ctx.currentTime+.05,drag)}}
-  startAt=a?a.ctx.currentTime+.05:0;skipAt=-1;$('skip').hidden=calm||!plays++}
-// Un tocco, o un tasto, porta dritto alle ciglia che si chiudono.
-function jump(){if(mode!=='play'||calm||skipAt>=0)return;const now=performance.now(),b=(now-t0)/1000/B;if(b<2.2||b>21.5)return;skipAt=b;$('skip').hidden=true;t0=now-22*B*1000;if(A&&cur){cur.cut();cur=channel(A);startAt=A.ctx.currentTime-22*B;finale(cur,startAt,drag)}}
-addEventListener('pointerdown',jump);addEventListener('keydown',e=>{if(['Enter',' ','Escape'].includes(e.key))jump()});
-function finish(){mode='result';$('live').textContent='Il tuo nome da drag queen è '+drag+', della House of Millerum';$('f').hidden=true;$('res').hidden=false;$('lab').textContent='Condragulations!';ui(pal[1]);shared=null;hintT=setTimeout(()=>{if(mode==='result')$('lab').textContent='Tocca le lettere'},4200);veil(0);$('again').focus({preventScroll:true});if(A&&!calm)party(startAt+28*B,drag)}
-let hintT=0;const ui=col=>{const p=document.documentElement.style,q=pal[0]===PK&&col!==WH||mode==='result'?pal:null;p.setProperty('--ink',col);p.setProperty('--b2',q&&(q[0]===CI||q[0]===IN)?PK:BK);p.setProperty('--b2t',WH)};
+function begin(){guest=$('n').value.trim().replace(/\s+/g,' ');if(!ok(guest)||mode!=='home')return;$('n').blur();drag=draw1();ST=strips();spring=[];mode='play';veil(1);
+  const a=wake();t0=performance.now()+50;if(a){if(calm){const t=a.ctx.currentTime+.06;fan(a,t+.1);crash(a,t+3);riff(drag).forEach(([k,m])=>bell(a,t+3+k*.25*B,m))}else score(a,a.ctx.currentTime+.05,drag)}
+  startAt=a?a.ctx.currentTime+.05:0}
+function finish(){mode='result';$('live').textContent='Il tuo nome da drag queen è '+drag+', della House of Millerum';$('f').hidden=true;$('res').hidden=false;$('lab').textContent='Condragulations!';fresh();hintT=setTimeout(()=>{if(mode==='result')$('lab').textContent='Tocca le lettere'},4200);veil(0);$('again').focus({preventScroll:true});if(A&&!calm)party(startAt+28*B,drag)}
+let hintT=0;
 function home(){if(mode!=='result')return;mode='back';clearTimeout(hintT);back=performance.now();veil(1);clearInterval(loop);if(A){fan(A,A.ctx.currentTime+.2);const g=A.master.gain,t=A.ctx.currentTime;g.setValueAtTime(g.value,t+.35);g.linearRampToValueAtTime(0,t+.75);g.setValueAtTime(sound?.72:0,t+1.2)}
-  setTimeout(()=>{$('f').hidden=false;$('res').hidden=true;$('lab').textContent='Dragify';ui(WH);homeT=performance.now()},calm?150:480);setTimeout(()=>{mode='home';veil(0)},calm?250:900)}
+  setTimeout(()=>{$('f').hidden=false;$('res').hidden=true;$('lab').textContent='Dragify';homeT=performance.now()},calm?150:480);setTimeout(()=>{mode='home';veil(0)},calm?250:900)}
 
 // ---------- Le scene ----------
 const pad=()=>Math.max(16,Math.min(W*.05,40));
@@ -199,11 +208,11 @@ const slim=(name,y,h,col,o)=>{const w=Math.min(W-2*pad(),h*1.15);return poster(n
 function sceneHome(T){c.fillStyle=PK;c.fillRect(0,0,W,H);const p=pad(),v=$('n').value.trim(),y=tight()?(typing()?12:48):58,h=S-y-(tight()?80:120);if(h<30)return;
   if(v){pop*=.86;poster(v,p,y,W-2*p,h,WH,{max:2.6,w:[1,1,1,1,1,1,1,1].map((_,i)=>1+pop*(i%2?-.25:.3)),k:calm?null:i=>Math.sin(T*2.2+i)*.012+pop*.05*(i%2?1:-1)})}
   else{const s=T-homeT/1000;slim('',y,h,WH,{lines:HOME,max:4,w:HOME.map((_,i)=>calm?1:1+.42*Math.sin(T*1.7-i*1.15)),x:calm?null:i=>(i%2?1:-1)*W*1.15*(1-out(s,.05+i*.07,.75+i*.07))})}}
-function sceneResult(T,since){c.fillStyle=pal[0];c.fillRect(0,0,W,H);const p=pad(),y=tight()?48:58,h=S-y-(tight()?84:160),n=(split(drag,W-2*p,h-W*.056)||{L:[]}).L.length;
+function sceneResult(T,since){c.fillStyle=PK;c.fillRect(0,0,W,H);const p=pad(),y=tight()?48:58,h=S-y-(tight()?84:160),n=(split(drag,W-2*p,h-W*.056)||{L:[]}).L.length;
   while(spring.length<n)spring.push({p:1,v:0});const hit=calm?0:Math.max(0,1-((since/1000/B)%1)*2.2);
   spring.forEach((s,i)=>{const g=hot<0?1+(calm?0:.13*Math.sin(T*1.4-i*1.3)+hit*.05*(i%2?-1:1)):hot===i?2.1:.62;s.v+=(g-s.p)*.13;s.v*=.74;s.p+=s.v});
-  rows=poster(drag,p,y,W-2*p,h,pal[1],{max:2.6,w:spring.map(s=>s.p),k:i=>hot===i?hx*.12:0});
-  if(tight())return;const e=Math.min(54,W*.13);closedEye(W/2-e-9,S-146,e,pal[1]);closedEye(W/2+9,S-146,e,pal[1]);label('DELLA HOUSE OF MILLERUM',W/2,S-94,12,pal[1],2)}
+  rows=poster(drag,p,y,W-2*p,h,WH,{max:2.6,w:spring.map(s=>s.p),k:i=>hot===i?hx*.12:0});
+  if(tight())return;const e=Math.min(54,W*.13);closedEye(W/2-e-9,S-146,e,WH);closedEye(W/2+9,S-146,e,WH);label('DELLA HOUSE OF MILLERUM',W/2,S-94,12,WH,2)}
 function label(t,x,y,z,col,sp=0,a=1){c.save();c.globalAlpha*=a;c.font='800 '+z+'px Montserrat';if('letterSpacing'in c)c.letterSpacing=sp+'px';c.textAlign='center';c.textBaseline='alphabetic';c.fillStyle=col;c.fillText(t,x+sp/2,y);c.restore()}
 function strip(T,b){const n=ST.length,h=H/n,q=b<9?b:9,d=(b-.055*b*b)*W*.62*(1);c.save();
   ST.forEach((s,i)=>{const y=i*h,inx=(1-out(b,i*.09,i*.09+.8))*W*(s.d);c.fillStyle=s.p[0];c.fillRect(inx,y,W,h+1);c.save();c.beginPath();c.rect(Math.max(0,inx),y,W,h);c.clip();
@@ -219,10 +228,8 @@ function sceneIntro(now){const s=(now-introT)/1000,o=openT?(now-openT)/1000:0;if
     c.save();c.globalAlpha=f*ss(s,.75,1.2);c.translate(W/2-w/2,top);c.scale(w/LW,w/LW);c.fillStyle=WH;c.fill(LOGO);c.restore();
     c.save();c.globalAlpha=f*ss(s,1.15,1.6);row('IL TUO BATTESIMO DRAG',W/2-w/2,top+h*1.045,w,h*.2,WH);c.restore()}
   if(openT&&o>(calm?.1:.9)){mode='home';veil(0)}}
-const skip=()=>{if(mode==='intro'&&!openT){openT=performance.now();homeT=openT+120}};
-addEventListener('pointerdown',skip);addEventListener('keydown',skip);
 const BEC=['PERCHÉ','DA OGGI','IL TUO','NOME È'];
-function play(T,ms){const real=ms/1000/B;let b=skipAt>=0&&real<22.85?Math.min(skipAt+real-22,skipAt<12?11.99:23):real;if(real>20)$('skip').hidden=true;const p=pad(),w=W-2*p,y=p,h=H-2*p-($('skip').hidden?0:62),lid=(a,z,o,e)=>b<z?inn(b,a,z):1-ss(b,o,e);
+function play(T,ms){const b=ms/1000/B,p=pad(),w=W-2*p,y=p,h=H-2*p,lid=(a,z,o,e)=>b<z?inn(b,a,z):1-ss(b,o,e);
   if(calm){const s=ms/1000;if(s<1.5){c.fillStyle=IN;c.fillRect(0,0,W,H);poster(guest,p,y,w,h,CI)}else if(s<3){c.fillStyle=CI;c.fillRect(0,0,W,H);slim('',y,h,BK,{lines:BEC,max:4})}else{sceneResult(T,0);if(s>3.4)finish()}return}
   if(b<.62)sceneHome(T);
   else if(b<8){c.fillStyle=IN;c.fillRect(0,0,W,H);
@@ -231,26 +238,112 @@ function play(T,ms){const real=ms/1000/B;let b=skipAt>=0&&real<22.85?Math.min(sk
   else if(b<12){c.fillStyle=CI;c.fillRect(0,0,W,H);const w4=BEC.map((_,i)=>Math.max(.001,out(b,8+i-.02,8.35+i))*(1+.5*Math.max(0,1-(b-8-i)*1.6)*(b>8+i?1:0)));const n=Math.min(4,Math.floor(b-8+.02)+1);slim('',y,h,BK,{lines:BEC.slice(0,n),max:6,w:w4.slice(0,n)})}
   else if(b<23.1)strip(T,b-12);
   else sceneResult(T,ms);
-  b=real;let k=0;if(b<3)k=lid(0,.62,1,2);else if(b>22){if(b<23)k=inn(b,22.2,22.8);else if(b<23.35)k=1;else if(b<23.7)k=1-.42*ss(b,23.35,23.62);else if(b<24)k=.58+.42*ss(b,23.7,23.95);else k=1-ss(b,24,25)}
+  let k=0;if(b<3)k=lid(0,.62,1,2);else if(b>22){if(b<23)k=inn(b,22.2,22.8);else if(b<23.35)k=1;else if(b<23.7)k=1-.42*ss(b,23.35,23.62);else if(b<24)k=.58+.42*ss(b,23.7,23.95);else k=1-ss(b,24,25)}
   eyes(k);if(b>25.6)finish()}
 // Durante la partita comanda l'orologio del suono, ritardo delle cuffie compreso.
 function sync(now){if(!A||calm||A.ctx.state!=='running')return;const d=now-t0-(A.ctx.currentTime-startAt-(A.ctx.outputLatency||0))*1000;if(Math.abs(d)>45)t0+=Math.abs(d)>250?d:d*.12}
-function frame(now){if(mode==='play')sync(now);const T=now/1000;c.clearRect(0,0,W,H);
+let tickN=0;
+function frame(now){if($('story').open&&tickN++%12)return requestAnimationFrame(frame);if(mode==='play')sync(now);const T=now/1000;c.clearRect(0,0,W,H);
   if(mode==='intro')sceneIntro(now);else if(mode==='home')sceneHome(T);else if(mode==='play')play(T,Math.max(0,now-t0));else if(mode==='result')sceneResult(T,now-t0);
   else{const s=(now-back)/1000;if(calm){s<.15?sceneResult(T,0):sceneHome(T)}else{s<.42?sceneResult(T,0):sceneHome(T);eyes(s<.32?inn(s,0,.32):1-ss(s,.5,.95))}}
   requestAnimationFrame(frame)}
 
-// ---------- La locandina da condividere: 1080 x 1920 ----------
-let shared=null;const URL_='https://dragify.gianlucafazio.com';
-async function story(){const o=document.createElement('canvas');o.width=1080;o.height=1920;const m=c;c=o.getContext('2d');c.scale(3,3);
-  const [bg,fg]=pal,tx=pal[0]===IN?WH:fg,fit=(t,y,z,sp)=>{c.font='900 '+z+'px Montserrat';const w=c.measureText(t).width+sp*t.length;label(t,180,y,Math.min(z,z*312/w),tx,sp)};
+// ---------- La condivisione: locandina o video, nel colore che vuoi ----------
+const URL_='https://dragify.gianlucafazio.com',FILM=16,FPS=30,nap=ms=>new Promise(k=>setTimeout(k,ms));
+// Disegna su un'altra tela, in un foglio di 360 x 640, con gli stessi pennelli del gioco.
+function onStage(ctx,f){const m=[c,W,H,S];c=ctx;W=360;H=S=640;c.save();c.setTransform(ctx.canvas.width/360,0,0,ctx.canvas.height/640,0,0);try{f()}finally{c.restore();c=m[0];W=m[1];H=m[2];S=m[3]}}
+// La locandina. Con `b`, in battiti, il nome si muove a tempo.
+function plate([,bg,fg],b=0){const n=split(drag,312,364-312*.056).L.length,live=ss(b,8.8,9.6)*(1-ss(b,15.2,15.9)),fit=(t,y,z,sp)=>{c.font='900 '+z+'px Montserrat';const w=c.measureText(t).width+sp*t.length;label(t,180,y,Math.min(z,z*312/w),fg,sp)};
   c.fillStyle=bg;c.fillRect(0,0,360,640);closedEye(112,60,56,fg);closedEye(192,60,56,fg);
   fit('NON CHIAMATEMI PIÙ '+guest.toUpperCase()+'.',116,15,0);fit('PERCHÉ DA OGGI IL MIO NOME È',137,13,.5);
-  poster(drag,24,153,312,364,fg,{max:1.8});fit('DELLA HOUSE OF MILLERUM',541,13,2.6);const lw=92;c.save();c.translate(180-lw/2,553);c.scale(lw/LW,lw/LW);c.fillStyle=tx;c.fill(LOGO);c.restore();fit('DRAGIFY.GIANLUCAFAZIO.COM',598,11,.6);fit('© HOUSE OF MILLERUM',613,8,2);
-  c=m;const b=await new Promise(r=>o.toBlob(r,'image/png'));return{blob:b,url:URL.createObjectURL(b),file:new File([b],'Dragify.png',{type:'image/png'})}}
-$('shr').addEventListener('click',async()=>{if(!shared)shared=await story();$('card').src=shared.url;$('card').alt='Locandina con il nome '+drag;$('save').href=shared.url;
-  $('send').hidden=!(navigator.canShare&&navigator.canShare({files:[shared.file]}));$('story').showModal()});
-$('send').addEventListener('click',()=>navigator.share({files:[shared.file],text:'Per oggi ho dimenticato il mio nome: sono '+drag+', della House of Millerum! 👑✨ #Dragify '+URL_}).catch(()=>{}));
+  poster(drag,24,153,312,364,fg,{max:1.8,w:[...Array(8)].map((_,i)=>1+live*(.14*Math.sin(b*Math.PI/2-i*1.3)+(i===Math.floor(b)%n?.8*Math.exp(-(b%1)*2.4):0)))});
+  fit('DELLA HOUSE OF MILLERUM',541,13,2.6);const lw=92;c.save();c.translate(180-lw/2,553);c.scale(lw/LW,lw/LW);c.fillStyle=fg;c.fill(LOGO);c.restore();fit('DRAGIFY.GIANLUCAFAZIO.COM',598,11,.6);fit('© HOUSE OF MILLERUM',613,8,2)}
+// Il video: 16 battiti che girano in tondo. Comincia e finisce sulla locandina, così l'anteprima è già lei.
+const HITS=[2,2.5,3];
+function film(l,b){const [bg,fg]=l[1]===IN?[PK,WH]:[IN,CI];
+  if(b<1.2||b>=7.9)plate(l,b);
+  else{c.fillStyle=bg;c.fillRect(0,0,360,640);
+    if(b<4){const n=HITS.filter(t=>b>=t-.02).length;if(n)poster('',24,34,312,572,fg,{lines:['NON','CHIAMATEMI','PIÙ'].slice(0,n),max:3,w:HITS.map(t=>Math.max(.001,out(b,t-.02,t+.3))*(1+.5*Math.max(0,1-(b-t)*1.8)*(b>t?1:0)))})}
+    else{const z=Math.max(0,1-(b-4)*1.5);poster(guest,24,34,312,572,fg,{max:3.6,w:[...Array(8)].map((_,i)=>1+z*(i%2?-.4:.5)+.1*Math.sin(b*Math.PI-i)),k:i=>Math.sin(b*Math.PI+i*.9)*.05})}}
+  eyes(b<1?inn(b,.4,1):b<1.35?1:b<2?1-ss(b,1.35,1.95):b<7.2?0:b<8?inn(b,7.2,7.8):1-ss(b,8,8.9))}
+function filmScore(r,t,name){kick(r,t);crash(r,t,.45);stab(r,t,57,.9,.3);fan(r,t+B-.088);
+  HITS.forEach((b,i)=>{kick(r,t+b*B,1.05);clap(r,t+b*B,.5);stab(r,t+b*B,[57,60,64][i],1,.14)});hat(r,t+3.5*B,.8);
+  groove(r,t+4*B,0,.95);noise(r,t+6*B,'bandpass',500,1.2,.34,.3*B,1.5*B,5200);fan(r,t+7.8*B-.088);
+  crash(r,t+8*B);stab(r,t+8*B,57,1.1,.8);groove(r,t+8*B,1,.9,false);groove(r,t+12*B,3,.9);riff(name).forEach(([k,m])=>bell(r,t+(8.5+k*.25)*B,m,.95))}
+
+// ---------- Il file video: H.264 e AAC in un MP4, scritto qui ----------
+const u8=(...a)=>Uint8Array.from(a.flat()),n16=(...a)=>u8(a.flatMap(v=>[v>>8&255,v&255])),n32=(...a)=>u8(a.flatMap(v=>[v>>>24,v>>>16&255,v>>>8&255,v&255])),
+  glue=p=>{const o=new Uint8Array(p.reduce((a,x)=>a+x.length,0));let i=0;for(const x of p){o.set(x,i);i+=x.length}return o},
+  atom=(t,...p)=>glue([n32(p.reduce((a,x)=>a+x.length,8)),u8([...t].map(x=>x.charCodeAt(0))),...p]),raw=x=>new Uint8Array(x instanceof ArrayBuffer?x.slice(0):x.buffer.slice(x.byteOffset,x.byteOffset+x.byteLength)),
+  EYE=n32(65536,0,0,0,65536,0,0,0,1073741824);
+function mp4({w,h,avcc,cs,vid,rate,aud}){const vd=vid.length,ad=aud.length*1024,ms=Math.round(vd/FPS*1000),per=FPS/2,G=[];
+  // Mezzo secondo di immagini, mezzo di suono: così il file parte subito.
+  for(let i=0,j=0;i<vd||j<aud.length;){const v=vid.slice(i,i+per);i+=per;const e=i>=vd?aud.length:Math.min(aud.length,Math.ceil(i/FPS*rate/1024));G.push([v,aud.slice(j,e)]);j=e}
+  const mat={bt709:1,'bt470bg':5,smpte170m:6}[cs?.matrix]||1,pri={bt709:1,bt470bg:5,smpte170m:6}[cs?.primaries]||1,trc={bt709:1,smpte170m:6,'iec61966-2-1':13}[cs?.transfer]||1;
+  const trak=(id,dur,ts,snd,entry,sizes,delta,off,cnt,key)=>atom('trak',atom('tkhd',n32(3,0,0,id,0,ms,0,0),n16(0,0,snd?256:0,0),EYE,n32(snd?0:w<<16>>>0,snd?0:h<<16>>>0)),
+    atom('mdia',atom('mdhd',n32(0,0,0,ts,dur),n16(0x55c4,0)),atom('hdlr',n32(0,0),u8([...(snd?'soun':'vide')].map(x=>x.charCodeAt(0))),n32(0,0,0),u8(68,0)),
+      atom('minf',snd?atom('smhd',n32(0,0)):atom('vmhd',n32(1,0,0)),atom('dinf',atom('dref',n32(0,1),atom('url ',n32(1)))),
+        atom('stbl',atom('stsd',n32(0,1),entry),atom('stts',n32(0,1,sizes.length,delta)),...(key?[atom('stss',n32(0,key.length,...key))]:[]),
+          atom('stsc',n32(0,cnt.length,...cnt.flatMap((x,i)=>[i+1,x,1]))),atom('stsz',n32(0,0,sizes.length,...sizes)),atom('stco',n32(0,off.length,...off))))));
+  // La descrizione AAC (LC, 48 kHz, stereo) è scritta a mano: quella di Safari è sbagliata.
+  const es=u8(3,25,0,2,0,4,17,0x40,0x15,0,0,0,[...n32(160000,160000)],5,2,0x11,0x90,6,1,2);
+  const ve=atom('avc1',u8(0,0,0,0,0,0,0,1),n32(0,0,0,0),n16(w,h),n32(0x480000,0x480000,0),n16(1),new Uint8Array(32),n16(24,0xffff),atom('avcC',avcc),atom('colr',u8([...'nclx'].map(x=>x.charCodeAt(0))),n16(pri,trc,mat),u8(cs?.fullRange?128:0))),
+    ae=atom('mp4a',u8(0,0,0,0,0,0,0,1),n32(0,0),n16(2,16,0,0),n32(rate*65536>>>0),atom('esds',n32(0),es));
+  const ag=G.filter(g=>g[1].length),vg=G.filter(g=>g[0].length),head=atom('ftyp',u8([...'isom'].map(x=>x.charCodeAt(0))),n32(512),u8([...'isomiso2avc1mp41'].map(x=>x.charCodeAt(0))));
+  const moov=base=>{let p=base;const vo=[],ao=[];for(const[v,a]of G){if(v.length)vo.push(p);v.forEach(x=>p+=x.d.length);if(a.length)ao.push(p);a.forEach(x=>p+=x.length)}
+    return atom('moov',atom('mvhd',n32(0,0,0,1000,ms,65536),n16(256,0),n32(0,0),EYE,n32(0,0,0,0,0,0,3)),
+      trak(1,vd*1000,FPS*1000,false,ve,vid.map(x=>x.d.length),1000,vo,vg.map(g=>g[0].length),vid.flatMap((x,i)=>x.key?[i+1]:[])),trak(2,ad,rate,true,ae,aud.map(x=>x.length),1024,ao,ag.map(g=>g[1].length)))};
+  const base=head.length+moov(0).length+8,body=G.flatMap(([v,a])=>[...v.map(x=>x.d),...a]);
+  return new Blob([head,moov(base),n32(body.reduce((a,x)=>a+x.length,8)),u8(109,100,97,116),...body],{type:'video/mp4'})}
+// Che cosa sa fare questo browser: scrivere il file, registrarlo dal vivo, o niente.
+let known=null;const tapeType=()=>self.MediaRecorder&&HTMLCanvasElement.prototype.captureStream?['video/mp4;codecs=avc1.42E028,mp4a.40.2','video/mp4;codecs=avc1,mp4a.40.2','video/mp4','video/webm;codecs=vp9,opus','video/webm'].find(t=>MediaRecorder.isTypeSupported(t)):null;
+const skill=()=>known||(known=(async()=>{try{const a={codec:'mp4a.40.2',sampleRate:48000,numberOfChannels:2,bitrate:160000};if((await AudioEncoder.isConfigSupported(a)).supported)for(const[width,height,level]of[[1080,1920,'28'],[720,1280,'1F']])for(const p of['42E0','4D00','6400']){const v={codec:'avc1.'+p+level,width,height,bitrate:width>1000?7e6:4e6,framerate:FPS,avc:{format:'avc'}};if((await VideoEncoder.isConfigSupported(v)).supported)return{v,a}}}catch(e){}return{tape:tapeType()}})());
+async function write({v,a},l,live,tell){const len=FILM*B,N=Math.round(len*FPS),o=document.createElement('canvas'),vid=[],aud=[];o.width=v.width;o.height=v.height;const x=o.getContext('2d',{alpha:false});let bad=null,avcc=null,cs=null;
+  const off=new OfflineAudioContext(2,Math.round(len*48000),48000);filmScore(rig(off),0,drag);const wav=await off.startRendering();
+  const E=new AudioEncoder({output:k=>{const d=new Uint8Array(k.byteLength);k.copyTo(d);aud.push(d)},error:e=>bad=e});E.configure(a);
+  for(let i=0;i<wav.length;i+=4800){const n=Math.min(4800,wav.length-i),d=new Float32Array(n*2);for(const q of[0,1])d.set(wav.getChannelData(q).subarray(i,i+n),q*n);const f=new AudioData({format:'f32-planar',sampleRate:48000,numberOfFrames:n,numberOfChannels:2,timestamp:Math.round(i/48000*1e6),data:d});E.encode(f);f.close()}
+  const V=new VideoEncoder({output:(k,m)=>{const d=new Uint8Array(k.byteLength);k.copyTo(d);vid.push({d,key:k.type==='key'});const g=m?.decoderConfig;if(g?.description){avcc=raw(g.description);cs=g.colorSpace}},error:e=>bad=e});V.configure(v);
+  const stop=()=>{for(const e of[E,V])if(e.state!=='closed')e.close()};
+  for(let i=0;i<N;i++){if(bad||!live()){stop();if(bad)throw bad;return null}onStage(x,()=>film(l,i/FPS/B));const f=new VideoFrame(o,{timestamp:Math.round(i*1e6/FPS),duration:Math.round(1e6/FPS)});V.encode(f,{keyFrame:i%FPS===0});f.close();
+    if(i%4===0){tell(i/N);await nap(0)}while(V.encodeQueueSize>8&&!bad)await nap(4)}
+  await Promise.all([V.flush(),E.flush()]);stop();if(bad||!avcc||vid.length!==N||!aud.length)throw bad||Error('video incompleto');return mp4({w:v.width,h:v.height,avcc,cs,vid,rate:48000,aud})}
+// Il piano B: registra l'anteprima mentre va in scena. Se esci dalla pagina, ricomincia quando torni.
+async function tape(type,live,tell){Object.assign($('reel'),{width:720,height:1280});const a=wake(),out=a.ctx.createMediaStreamDestination(),t=a.ctx.currentTime+.3,st=$('reel').captureStream(FPS),bits=[];st.addTrack(out.stream.getAudioTracks()[0]);filmScore(rig(a.ctx,out),t,drag);roll(t);
+  const m=new MediaRecorder(st,{mimeType:type,videoBitsPerSecond:6e6,audioBitsPerSecond:160000}),end=new Promise(k=>m.onstop=k);m.ondataavailable=e=>e.data.size&&bits.push(e.data);await nap(200);m.start();
+  while(a.ctx.currentTime<t+FILM*B){if(!live()||document.hidden){m.stop();while(document.hidden)await nap(200);return live()?tape(type,live,tell):null}tell((a.ctx.currentTime-t)/FILM/B);await nap(50)}m.stop();await end;return new Blob(bits,{type:type.split(';')[0]})}
+
+// ---------- Il pannello ----------
+let tint=0,moves=false,job=0,done={},reelAt=0,reelN=0,reelCh=null,reelRaf=0;
+const iOS=/iP(hone|ad|od)/.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1,rx=$('reel').getContext('2d',{alpha:false});
+function fresh(){for(const f of Object.values(done))URL.revokeObjectURL(f.url);done={};tint=0;moves=false}
+const pack=(blob,name)=>({url:URL.createObjectURL(blob),file:new File([blob],name,{type:blob.type})});
+async function shoot(l){const o=document.createElement('canvas');o.width=1080;o.height=1920;onStage(o.getContext('2d'),()=>plate(l));return pack(await new Promise(k=>o.toBlob(k,'image/png')),'Dragify.png')}
+async function shootFilm(l,live,tell){const s=await skill();let b=null;
+  // Un secondo tentativo: capita che il telefono fermi il lavoro quando cambi app.
+  for(let i=0;s.v&&i<2&&!b&&live();i++)try{b=await write(s,l,live,tell)}catch(e){console.warn('Dragify, video:',e);while(document.hidden)await nap(200);if(i){s.v=null;s.tape=tapeType()}}
+  if(!s.v&&s.tape&&live())b=await tape(s.tape,live,tell);return b&&pack(b,b.type==='video/mp4'?'Dragify.mp4':'Dragify.webm')}
+// L'anteprima del video va in scena dal vivo, con la sua musica.
+function unroll(){cancelAnimationFrame(reelRaf);reelRaf=0;if(reelCh)reelCh.cut();reelCh=null}
+function roll(at){unroll();const a=calm&&!at?null:wake(),p0=performance.now();if(a){reelCh=channel(a);reelAt=at||a.ctx.currentTime+.12;reelN=0}
+  const go=()=>{reelRaf=requestAnimationFrame(go);let b=10;if(a){const n=a.ctx.currentTime;if(a.ctx.state==='running'){while(n>reelAt+reelN*FILM*B-.3)filmScore(reelCh,reelAt+reelN++*FILM*B,drag);b=Math.max(0,n-reelAt-(a.ctx.outputLatency||0))/B%FILM}else b=(performance.now()-p0)/1000/B%FILM}onStage(rx,()=>film(LOOKS[tint],b))};go()}
+function busy(p){$('acts').hidden=true;$('bar').hidden=false;$('tip').hidden=true;const n=Math.round(Math.min(1,Math.max(0,p))*100);$('bar').style.setProperty('--p',n/100);$('bar').setAttribute('aria-valuenow',n);$('bar').lastElementChild.textContent='Preparo il video '+n+'%'}
+async function prepare(){const id=++job,k=(moves?'v':'l')+tint,l=LOOKS[tint],live=()=>id===job&&$('story').open;
+  $('still').setAttribute('aria-pressed',!moves);$('moving').setAttribute('aria-pressed',moves);[...$('looks').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===tint));$('card').hidden=moves;$('reel').hidden=!moves;$('send').disabled=$('save').disabled=true;
+  if(!done[k]){if(moves)busy(0);let f=null;try{f=moves?await shootFilm(l,live,p=>live()&&busy(p)):await shoot(l)}catch(e){console.warn('Dragify:',e)}if(f)done[k]=f}
+  if(!live())return;const f=done[k];$('bar').hidden=true;$('acts').hidden=false;
+  if(!f){moves=false;unroll();if(A&&!calm)party(A.ctx.currentTime+.05,drag);await prepare();$('tip').textContent='Qui il video non riesce';$('tip').hidden=false;return}
+  if(!moves){$('card').src=f.url;$('card').alt='Locandina con il nome '+drag+', colore '+l[0].toLowerCase()}else $('reel').setAttribute('aria-label','Video con il nome '+drag+', colore '+l[0].toLowerCase());
+  const can=!!(navigator.canShare&&navigator.canShare({files:[f.file]}));$('send').hidden=!can;$('send').disabled=$('save').disabled=false;
+  $('tip').hidden=!(iOS&&can);$('tip').textContent='Salva, poi «Salva '+(moves?'video':'immagine')+'»'}
+const picked=()=>done[(moves?'v':'l')+tint];
+LOOKS.forEach(([n,bg,fg],i)=>{const b=document.createElement('button');b.type='button';b.setAttribute('aria-label',n);b.textContent='D';b.style.cssText=`background:${bg};color:${fg}`+(bg===BK?`;box-shadow:inset 0 0 0 2px ${fg}`:'');b.addEventListener('click',()=>{if(tint===i)return;tint=i;prepare()});$('looks').append(b)});
+$('shr').addEventListener('click',()=>{$('story').showModal();skill().then(s=>$('moving').parentNode.hidden=!(s.v||s.tape));prepare()});
+$('still').addEventListener('click',()=>{if(!moves)return;moves=false;unroll();if(A&&!calm)party(A.ctx.currentTime+.05,drag);prepare()});
+$('moving').addEventListener('click',()=>{if(moves)return;moves=true;hush();roll();prepare()});
+$('story').addEventListener('close',()=>{job++;if(moves){moves=false;unroll();if(A&&!calm)party(A.ctx.currentTime+.05,drag)}});
+$('send').addEventListener('click',()=>navigator.share({files:[picked().file],text:'Per oggi ho dimenticato il mio nome: sono '+drag+', della House of Millerum! 👑✨ #Dragify '+URL_}).catch(()=>{}));
+// Su iPhone e iPad la via per Foto passa dal foglio di sistema; altrove il file si scarica.
+$('save').addEventListener('click',()=>{const f=picked();if(iOS&&navigator.canShare&&navigator.canShare({files:[f.file]}))return navigator.share({files:[f.file]}).catch(()=>{});const a=document.createElement('a');a.href=f.url;a.download=f.file.name;a.click()});
 $('inf').addEventListener('click',()=>$('info').showModal());$('shut').addEventListener('click',()=>$('info').close());$('bye').addEventListener('click',()=>$('story').close());
 for(const d of['info','story'])$(d).addEventListener('click',e=>{if(e.target===$(d))$(d).close()});
 
