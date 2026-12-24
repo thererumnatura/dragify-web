@@ -27,7 +27,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--pk)}
 body{font:700 1rem/1.3 Montserrat,Arial,sans-serif;color:var(--ink);-webkit-tap-highlight-color:transparent}
 canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-#ui{position:fixed;left:0;right:0;top:var(--o,0px);height:var(--h);display:flex;flex-direction:column;justify-content:space-between;pointer-events:none;transition:opacity .2s}
+#ui{position:fixed;left:0;right:0;top:var(--o,0px);height:var(--h);display:flex;flex-direction:column;justify-content:space-between;pointer-events:none;transition:opacity .35s}
 #ui>*{pointer-events:auto}#ui,.go,input{text-transform:uppercase}
 #ui.off{opacity:0}.tight small{display:none}.kb #top{visibility:hidden}.tight form,.tight #res{padding-bottom:.625rem}#ui.off *{pointer-events:none!important}
 #top{display:flex;justify-content:space-between;align-items:center;padding:.625rem 1.25rem;white-space:nowrap;font-weight:900;font-size:.8125rem;pointer-events:none}
@@ -52,18 +52,19 @@ dialog::backdrop{background:#000a}
 .in .pk{background:var(--pk);color:#fff}.in .line{background:#fff;color:#000}
 .seg{display:flex;border:2px solid #fff}.seg button{flex:1;min-height:2.75rem;border:0;background:none;color:#fff;font:900 .8125rem Montserrat,Arial,sans-serif;text-transform:uppercase;cursor:pointer}.seg [aria-pressed=true]{background:#fff;color:#000}
 /* La X, uguale nel banner, in Condividi e in Info. */
-.x{position:relative;flex:none;width:2.75rem;height:2.75rem;border:0;background:none;padding:0;cursor:pointer}.x::before,.x::after{content:"";position:absolute;left:.75rem;top:calc(50% - 1.5px);width:1.25rem;height:3px;background:#fff;transform:rotate(45deg)}.x::after{transform:rotate(-45deg)}#bye{margin-right:-.75rem}
-/* Condividi: a tutto schermo sul telefono, un pannello al centro sugli schermi grandi. */
+.x{position:relative;flex:none;width:2.75rem;height:2.75rem;border:0;background:none;padding:0;cursor:pointer}.x::before,.x::after{content:"";position:absolute;left:.75rem;top:calc(50% - 1.5px);width:1.25rem;height:3px;background:#fff;transform:rotate(45deg)}.x::after{transform:rotate(-45deg)}
+/* Condividi: a tutto schermo sul telefono, un pannello al centro sugli schermi grandi. La X sta da sola nell'angolo, i comandi sono in basso, larghi uguali. */
 #story{overflow:hidden}#story .in{padding:1rem;gap:.75rem;grid-template-rows:auto minmax(0,1fr)}
-#head{display:flex;align-items:center;justify-content:flex-end;gap:.25rem}#head .seg{flex:1}
-#show{position:relative;height:min(calc(100dvh - 17.5rem),46rem)}
+#bye{justify-self:end;margin:-.375rem -.75rem -.5rem 0}
+#show{position:relative;height:min(calc(100dvh - 20.5rem),46rem)}
 #card,#reel{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
 #looks{display:flex;justify-content:center;gap:clamp(4px,2.4vw,.625rem)}#looks button{width:2.75rem;height:2.75rem;border:0;padding:0;font:400 1.625rem/2.75rem Anton,sans-serif;cursor:pointer}#looks [aria-pressed=true]{outline:3px solid #fff;outline-offset:3px}
 #bar{position:relative;height:3.625rem;background:var(--in);overflow:hidden;display:grid;place-items:center}#bar i{position:absolute;inset:0;background:var(--pk);transform-origin:0 0;transform:scaleX(var(--p,0))}#bar b{position:relative;font-weight:900;font-size:.8125rem;text-transform:uppercase}
 #tip{text-align:center;text-transform:uppercase;font-size:.75rem!important;font-weight:700!important;margin:-.25rem 0!important}
 #lid{pointer-events:none}
 @media(max-width:600px){#story{width:100vw;max-width:none;height:100dvh;max-height:none;margin:0}#story .in{height:100%;padding:.625rem 1.25rem 1.125rem}#show{height:auto}}
-@media(max-height:560px) and (orientation:landscape){#story{width:min(52rem,100vw);max-width:none;height:100dvh;max-height:none;margin:auto}#story .in{height:100%;padding:.625rem 1.25rem;grid-template:1fr repeat(4,auto) 1fr/auto minmax(0,1fr);column-gap:1.75rem;row-gap:.625rem}#show{grid-column:1;grid-row:1/-1;height:calc(100dvh - 1.25rem);width:calc((100dvh - 1.25rem)*.5625)}#story .in>:not(#show):not(.sr):not(#lid){grid-column:2}#head{grid-row:2}#looks{grid-row:3}#acts,#bar{grid-row:4}#tip{grid-row:5}}
+@media(max-height:560px) and (orientation:landscape){#story{width:min(52rem,100vw);max-width:none;height:100dvh;max-height:none;margin:auto}#story .in{height:100%;padding:.625rem 1.25rem;grid-template:1fr repeat(4,auto) 1fr/auto minmax(0,1fr);column-gap:1.75rem;row-gap:.625rem}#show{grid-column:1;grid-row:1/-1;height:calc(100dvh - 1.25rem);width:calc((100dvh - 1.25rem)*.5625)}#story .in>:not(#show):not(.sr):not(#lid):not(#bye){grid-column:2}#bye{position:absolute;top:.25rem;right:.5rem;margin:0}#kind{grid-row:2}#looks{grid-row:3}#acts,#bar{grid-row:4}#tip{grid-row:5}}
+@media(max-height:275px) and (orientation:landscape){#story .in{grid-template-rows:1fr repeat(4,auto) 1fr;padding-right:3.5rem}}
 .in a{color:inherit;text-underline-offset:3px}
 /* Explicit: il testo scorre, i due pulsanti restano sempre in vista. */
 #gt{display:block;width:100%;fill:var(--pk)}#gate .in{padding-bottom:0}#gate p{font-size:.875rem;line-height:1.5;margin:0}#gate .age{display:inline-block;margin-left:.55em;padding:.12em .35em;border:2px solid;font-size:.86em;line-height:1.1}#gate .by{line-height:1.3}#gate .lead{font:400 clamp(26px,8vw,2rem)/1.12 Anton,sans-serif;text-transform:uppercase}#gate .by{font-weight:900;text-transform:uppercase;font-size:.8125rem}
@@ -73,12 +74,12 @@ dialog::backdrop{background:#000a}
 @media(max-width:360px){input{padding:0 12px;font-size:16px}.go{padding:0 14px;font-size:15px}}
 @media(max-width:350px){#top{font-size:12px;padding:10px 16px}#mark{height:20px}#top button{padding-left:11px}}
 @media(max-width:330px){.go{padding:0 10px;font-size:14px}}
-#ask{position:absolute;left:1.25rem;right:1.25rem;bottom:6.75rem;max-width:37.5rem;margin:0 auto;padding:.875rem;background:#000;display:grid;gap:.625rem;text-transform:none}
+#f,#ask{will-change:transform}
+#ask{position:absolute;left:1.25rem;right:1.25rem;bottom:1.125rem;max-width:37.5rem;margin:0 auto;padding:.875rem;background:#000;display:grid;gap:.625rem;text-transform:none}
 #ask h2{margin:0;text-wrap:balance;padding-right:2.25rem;font:400 1.375rem/1 Anton,sans-serif;text-transform:uppercase}#ask p{margin:0;font-size:.8125rem;font-weight:600;line-height:1.35}#ask .row{display:flex;gap:.625rem}#ask .go{flex:1;height:2.75rem;padding:0 .5rem;font-size:.875rem}
 #ask .x{position:absolute;top:0;right:0}
 .link{border:0;padding:0;background:none;color:inherit;font:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
-.kb #ask,.tight #ask{display:none}
-@media(max-height:560px) and (orientation:landscape){#ask{max-width:52rem;padding:.75rem 1rem;gap:.375rem 1.25rem;grid-template-columns:minmax(0,1fr) auto;padding-right:3rem}#ask h2{padding:0}#ask h2,#ask p{grid-column:1}#ask .row{grid-column:2;grid-row:1/3;align-self:center}#ask .go{min-width:7rem}}
+@media(max-height:560px) and (orientation:landscape){#ask{max-width:52rem;padding:.625rem .875rem;gap:.25rem 1rem;grid-template-columns:minmax(0,1fr) auto;padding-right:3rem}#ask h2{padding:0}#ask h2,#ask p{grid-column:1}#ask .row{grid-column:2;grid-row:1/3;align-self:center}#ask .go{min-width:5.75rem}}
 /* Info: la X resta in alto mentre si legge. Quando il testo le arriva sotto, la fascia si fa nera. */
 .bar{position:sticky;top:0;z-index:1;height:3.25rem;margin:-1.375rem -1.375rem -2.875rem;padding:.25rem .625rem;display:flex;justify-content:flex-end;pointer-events:none;transition:background .15s}.bar.on{background:#000}.bar .x{pointer-events:auto}
 .logo{fill:var(--ci);width:min(15rem,calc(100% - 3rem));display:block}#priv{scroll-margin-top:3.75rem}
@@ -92,15 +93,16 @@ dialog::backdrop{background:#000a}
 <p class="sr" id="live" aria-live="polite"></p>
 <div id="ui" class="off" inert>
   <div id="top"><svg id="mark" viewBox="0 0 986.3 300" role="img" aria-label="Dragify"><path/></svg><span id="lab" hidden></span><span><button id="exp" type="button" aria-label="Explicit" aria-pressed="false">Explicit no</button><button id="snd" type="button" aria-label="Audio" aria-pressed="true">Audio sì</button><button id="inf" type="button" aria-label="Info e privacy">Info</button></span></div>
+  <form id="f"><label class="sr" for="n">Il tuo nome</label><input id="n" maxlength="40" autocomplete="off" autocapitalize="words" autocorrect="off" spellcheck="false" enterkeyhint="go" data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other" placeholder="Il tuo nome"><button class="go" id="go" disabled>Good Luck</button><small>(and don’t f*ck it up)</small></form>
   <section id="ask" aria-labelledby="ak" hidden><h2 id="ak">Posso usare i cookie di Google per le statistiche?</h2><button class="x" id="ax" type="button" aria-label="Chiudi senza accettare"></button>
     <p>Niente pubblicità e non ti profilo. Se rifiuti o non rispondi, conto solo visite, partite e condivisioni, senza sapere di chi sono. <button class="link" id="more" type="button">Cookie policy</button></p>
     <div class="row"><button class="go" id="an" type="button">Rifiuta</button><button class="go" id="ay" type="button">Accetta</button></div></section>
-  <form id="f"><label class="sr" for="n">Il tuo nome</label><input id="n" maxlength="40" autocomplete="off" autocapitalize="words" autocorrect="off" spellcheck="false" enterkeyhint="go" data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other" placeholder="Il tuo nome"><button class="go" id="go" disabled>Good Luck</button><small>(and don’t f*ck it up)</small></form>
   <div id="res" hidden><button class="go" id="shr" type="button">Condividi</button><button class="go" id="again" type="button">Ancora!</button></div>
 </div>
 <dialog id="story" aria-labelledby="sh"><div class="in"><h2 class="sr" id="sh" tabindex="-1" autofocus>Condividi il tuo nome</h2>
-<div id="head"><div class="seg" role="group" aria-label="Formato"><button type="button" id="still" aria-pressed="true">Locandina</button><button type="button" id="moving" aria-pressed="false">Video</button></div><button class="x" id="bye" type="button" aria-label="Chiudi"></button></div>
+<button class="x" id="bye" type="button" aria-label="Chiudi"></button>
 <div id="show"><img id="card" alt=""><canvas id="reel" width="540" height="960" role="img" hidden></canvas></div>
+<div class="seg" id="kind" role="group" aria-label="Formato"><button type="button" id="still" aria-pressed="true">Locandina</button><button type="button" id="moving" aria-pressed="false">Video</button></div>
 <div id="looks" role="group" aria-label="Colore"></div>
 <div class="row" id="acts"><button class="go pk" id="send" type="button">Condividi</button><button class="go line" id="save" type="button">Salva</button></div>
 <div id="bar" role="progressbar" aria-label="Preparo il video" aria-valuemin="0" aria-valuemax="100" hidden><i></i><b></b></div>
@@ -158,14 +160,25 @@ const cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),ss=(t,a,b)=>{t=cl((t-a)/(b-a));r
 // W e H sono la tela com'è davvero sullo schermo. S è l'altezza libera dalla tastiera, O quanto Safari ha spostato la pagina
 // per mostrare il campo: titolo e controlli si dispongono con gli stessi S e O, quindi non si sovrappongono mai.
 // Z ingrandisce comandi, firme e ciglia sugli schermi grandi. Sui telefoni e sui tablet vale 1.
-let W=0,H=0,S=0,O=0,Z=1,aim=[0,0];
+let W=0,H=0,S=0,O=0,Z=1,aim=[0,0],wide=0;
 const tight=()=>S<300,typing=()=>document.activeElement===$('n'),snug=()=>typing()&&(tight()||S<H-100);
-let room=0;function lay(){const u=$('ui');document.documentElement.style.setProperty('--h',S+'px');document.documentElement.style.setProperty('--o',O+'px');u.classList.toggle('tight',tight());u.classList.toggle('kb',snug());room=$('ask').offsetHeight;
-  // Il banner si conta solo quando si vede davvero.
-  if(room&&!counts&&arrival&&!bannered&&mode==='home'){bannered=true;tot('mostrata')}}
+// Il banner sta in fondo e il campo gli sta sopra. `room` è lo spazio che occupa adesso, `goal` quello che deve occupare:
+// campo, banner e titolo leggono lo stesso numero, quindi salgono e scendono insieme, senza salti.
+let room=0,goal=0,tall=0,move=null,rise=1,riseT=0;const soft=t=>{t=cl(t)**.8;return t*t*t*(t*(6*t-15)+10)};
+const wanted=()=>!!GA&&!counts&&!later;
+function lay(snap){const u=$('ui'),a=$('ask');document.documentElement.style.setProperty('--h',S+'px');document.documentElement.style.setProperty('--o',O+'px');u.classList.toggle('tight',tight());u.classList.toggle('kb',snug());
+  if(mode!=='play'&&mode!=='result'){const on=wanted()&&!a.hidden&&!snug()&&!tight();if(!a.hidden)tall=a.offsetHeight+(H<430?6:14)*Z;const g=on?tall:0;a.inert=!on;
+    if(g!==goal){const from=goal;goal=g;if(snap||calm||mode!=='home'||(from&&g)){room=g;move=null}else move={a:room,b:g,t:performance.now(),ms:typing()?380:720}}
+    // Il banner si conta solo quando si vede davvero.
+    if(goal&&arrival&&!bannered&&mode==='home'){bannered=true;tot('mostrata')}}
+  place()}
+function place(){const a=$('ask');$('f').style.transform=room?`translateY(${-room}px)`:'';if(a.hidden)return;
+  a.style.transform=`translateY(${tall-room+(1-rise)*tall*.6}px)`;a.style.opacity=Math.min(cl(room/(tall||1)*1.7-.35),rise)}
+function settle(now){if(!move&&rise===1)return;if(riseT){rise=1-(1-cl((now-riseT)/800))**4;if(rise>.9995){rise=1;riseT=0}}
+  if(move){const k=(now-move.t)/move.ms;room=move.a+(move.b-move.a)*soft(k);if(k>=1){room=move.b;move=null;if(!room&&!wanted())$('ask').hidden=true}}place()}
 function size(){const d=Math.min(devicePixelRatio||1,2),v=visualViewport,w=cv.clientWidth,h=cv.clientHeight,zoom=v&&v.scale>1.01;
   if(w!==W||h!==H||cv.width!==Math.round(w*d)){const same=w===W;W=w;H=h;Z=cl(Math.min(W/1200,H/700),1,2);document.documentElement.style.setProperty('--z',Z.toFixed(3));cv.width=Math.round(w*d);cv.height=Math.round(h*d);c.setTransform(d,0,0,d,0,0);if(!same||!aim[0])S=0}
-  const s=v&&!zoom?Math.min(H,v.height):H;aim=[s,v&&!zoom?Math.max(0,Math.min(H-s,v.offsetTop)):0];if(!S||calm)[S,O]=aim;lay()}
+  const s=v&&!zoom?Math.min(H,v.height):H;aim=[s,v&&!zoom?Math.max(0,Math.min(H-s,v.offsetTop)):0];const turn=W!==wide;wide=W;if(!S||calm)[S,O]=aim;lay(turn)}
 // La tastiera sale e scende: i pezzi la seguono, invece di saltare.
 function glide(){if(S===aim[0]&&O===aim[1])return;const go=(a,b)=>Math.abs(b-a)<1?b:a+(b-a)*.3;S=go(S,aim[0]);O=go(O,aim[1]);lay()}
 addEventListener('resize',size);addEventListener('scroll',size);for(const e of['resize','scroll'])if(self.visualViewport)visualViewport.addEventListener(e,size);
@@ -206,6 +219,16 @@ function poster(name,x,y,w,h,col,o={}){
 
 // Una frase fissa può andare a capo in più modi: vince quello che riempie lo spazio stirando meno le lettere.
 const pick=(alts,w,h)=>{let best=null,min=1e9;for(const L of alts){const hs=L.map(l=>box(l).h*w/box(l).w),k=Math.log((h-w*.028*(L.length-1))/hs.reduce((a,b)=>a+b,0)/1.1),e=k<0?-k*1.2:k;if(e<min){min=e;best=L}}return best};
+
+// Dove sta ogni parola, con che scala: gli stessi conti di `poster`.
+function cells(L,x,y,w,h,o){const g=w*.028,n=L.length,hs=L.map(l=>box(l).h*w/box(l).w),ws=hs.map((v,i)=>v*(o.w&&o.w[i]||1)),sum=ws.reduce((a,v)=>a+v,0),tot=Math.min(h-g*(n-1),hs.reduce((a,v)=>a+v,0)*(o.max||2.5)),R=[];let yy=y+(h-tot-g*(n-1))/2;
+  c.save();c.font=AN;L.forEach((l,i)=>{const m=box(l),rh=ws[i]/sum*tot,sx=w/m.w,sy=rh/m.h;let pre='';for(const t of l.split(' ')){R.push([t,x+(m.l+c.measureText(pre).width)*sx,yy+m.a*sy,sx,sy]);pre+=t+' '}yy+=rh+g});c.restore();return R}
+// La home ricorda come era andata a capo, e sceglie le righe per lo spazio che avrà alla fine del movimento. Se cambiano, ogni parola va dal posto vecchio a quello nuovo: prima si fa largo in altezza, poi in larghezza.
+let was=null,turnT=0,old=null;
+function flow(L,x,y,w,h,col,o,now){const txt=L.join(' '),key=L.join('|');if(was&&was.txt===txt&&was.key!==key&&!calm&&mode==='home'){old=was.L;turnT=now}else if(!was||was.txt!==txt)old=null;was={txt,key,L};
+  const k=old?(now-turnT)/760:1;if(k>=1){old=null;return poster('',x,y,w,h,col,{...o,lines:L})}
+  const A=cells(old,x,y,w,h,o),B=cells(L,x,y,w,h,o),more=L.length>old.length,e1=soft(k/.68),e2=soft((k-.36)/.64),ky=more?e1:e2,kx=more?e2:e1,mix=(p,q,t)=>p+(q-p)*t;
+  c.save();c.font=AN;c.textAlign='left';c.textBaseline='alphabetic';c.fillStyle=col;A.forEach(([t,ax,ay,asx,asy],i)=>{const[,bx,by,bsx,bsy]=B[i];c.save();c.translate(mix(ax,bx,kx),mix(ay,by,ky));c.scale(mix(asx,bsx,kx),mix(asy,bsy,ky));c.fillText(t,0,0);c.restore()});c.restore()}
 
 // Una riga sola, larga e alta quanto serve.
 function row(t,x,y,w,h,col){const m=box(t);c.save();c.translate(x,y);c.scale(w/m.w,h/m.h);c.font=AN;c.textAlign='left';c.textBaseline='alphabetic';c.fillStyle=col;c.fillText(t,m.l,m.a);c.restore()}
@@ -344,7 +367,7 @@ const draw1=()=>hotOn&&turn++%3<2?spicy():plain();
 // Il nome estratto non passa mai nelle strisce: si vede solo quando si aprono gli occhi.
 const strips=()=>{const n=Math.max(5,Math.min(9,Math.round((H/118-1)/2)*2+1)),q=mix(NAMES.filter(x=>x!==drag));return[...Array(n)].map((_,i)=>({t:[...Array(5)].map((_,j)=>q[(i*5+j)%q.length].toUpperCase()),d:i%2?1:-1,v:.75+((i*37)%50)/100,p:[[PK,WH],[CI,BK],[IN,CI],[BK,PK]][Math.min(i,n-1-i)%4]}))};
 let ST=[];
-function begin(){letters($('n').value);guest=tidy($('n').value);if(!ok(guest)||mode!=='home')return;if(!counts)later=true;$('n').blur();drag=draw1();order('canto',drag);ST=strips();spring=[];mode='play';veil(1);typed=false;say('level_start',{level_name:'partita',version:version(),play_number:++round});
+function begin(){letters($('n').value);guest=tidy($('n').value);if(!ok(guest)||mode!=='home')return;if(!counts)later=true;mode='play';$('n').blur();drag=draw1();order('canto',drag);ST=strips();spring=[];veil(1);typed=false;say('level_start',{level_name:'partita',version:version(),play_number:++round});
   const a=wake();t0=performance.now()+50;hush();from=0;if(a){if(!calm&&sound)fetchSong();if(calm){const t=a.ctx.currentTime+.06;fan(a,t+.1);crash(a,t+3);serve(a,'canto',drag,t+3.1,1)}else{const t=a.ctx.currentTime+.05;serve(a,'partita','',t,1)}}
   startAt=a?a.ctx.currentTime+.05:0}
 const mark=on=>$('mark').toggleAttribute('hidden',!on);
@@ -390,9 +413,9 @@ function count(){window['ga-disable-'+GA]=false;
   else gtag('consent','update',{analytics_storage:'granted'})}
 function forget(){window['ga-disable-'+GA]=true;if(live)gtag('consent','update',{analytics_storage:'denied'});try{for(const k of document.cookie.split('; '))if(k.startsWith('dragify_ga'))document.cookie=k.split('=')[0]+'=;max-age=0;path=/'}catch(e){}}
 const shown=()=>{$('cy').setAttribute('aria-pressed',counts==='si');$('cn').setAttribute('aria-pressed',counts!=='si')};
-function choose(v){if(!counts)tot(v==='si'?'accettata':'rifiutata');mem('conta',v+' '+Date.now());counts=v;ask();shown();v==='si'?count():forget()}
+function choose(v){const f=document.activeElement,k=$('ask').contains(f)&&f.matches(':focus-visible');if(!counts)tot(v==='si'?'accettata':'rifiutata');mem('conta',v+' '+Date.now());counts=v;ask();shown();if(k)$('n').focus({preventScroll:true});v==='si'?count():forget()}
 // Se giochi senza rispondere, il banner torna alla visita dopo.
-const ask=()=>{$('ask').hidden=!GA||!!counts||later;lay()};
+const ask=()=>{const a=$('ask');if(wanted())a.hidden=false;else if(mode!=='home'||calm||!room)a.hidden=true;lay()};
 if(GA){shown();counts==='si'?count():forget();$('ay').addEventListener('click',()=>choose('si'));$('cy').addEventListener('click',()=>choose('si'));for(const i of['an','ax','cn'])$(i).addEventListener('click',()=>choose('no'))}
 $('more').addEventListener('click',()=>{$('info').showModal();$('full').open=true;$('priv').scrollIntoView({block:'start'})});
 
@@ -401,8 +424,8 @@ const pad=()=>Math.max(16,Math.min(W*.05,40*Z));
 // Le frasi del gioco vanno da un bordo all'altro, come i nomi. Su ogni schermo cambia solo dove vanno a capo.
 const full=(alts,y,h,col,o)=>{const p=pad(),w=W-2*p;return poster('',p,y,w,h,col,{max:4,...o,lines:pick(alts,w,h)})};
 function sceneHome(T){c.fillStyle=PK;c.fillRect(0,0,W,H);const p=pad(),v=tidy($('n').value),y=O+(snug()?14:tight()?48:58)*Z,free=S+O-y-(tight()?80:snug()?114:120)*Z,h=free-room;if(h<20)return;
-  if(ok(v)){pop*=.86;poster(v,p,y,W-2*p,h,WH,{max:2.6,w:[1,1,1,1,1,1,1,1].map((_,i)=>1+pop*(i%2?-.25:.3)),k:calm?null:i=>Math.sin(T*2.2+i)*.012+pop*.05*(i%2?1:-1)})}
-  else{const s=T-homeT/1000;full(HOME,y,h,WH,{w:HOME[0].map((_,i)=>calm?1:1+.42*Math.sin(T*1.7-i*1.15)),x:calm?null:i=>(i%2?1:-1)*W*1.15*(1-out(s,.05+i*.07,.75+i*.07))})}}
+  if(ok(v)){pop*=.86;const b=split(v,W-2*p,free-goal-(W-2*p)*.056);if(b)flow(b.L,p,y,W-2*p,h,WH,{max:2.6,w:[1,1,1,1,1,1,1,1].map((_,i)=>1+pop*(i%2?-.25:.3)),k:calm?null:i=>Math.sin(T*2.2+i)*.012+pop*.05*(i%2?1:-1)},T*1e3)}
+  else{const s=T-homeT/1000,w=W-2*p;flow(pick(HOME,w,free-goal),p,y,w,h,WH,{max:4,w:HOME[0].map((_,i)=>calm?1:1+.42*Math.sin(T*1.7-i*1.15)),x:calm?null:i=>(i%2?1:-1)*W*1.15*(1-out(s,.05+i*.07,.75+i*.07))},T*1e3)}}
 function sceneResult(T,since){c.fillStyle=PK;c.fillRect(0,0,W,H);// Dal basso: indirizzo, House, occhi chiusi. L'indirizzo c'è sempre, così ogni screenshot porta al gioco.
   const e=Math.min(W*.13,Math.max(54,H*.1),140),url=S+O-92*Z,by=url-17*Z,lid_=by-26*Z-e*.42,p=pad(),y=O+(tight()?48:58)*Z,h=(tight()?S+O-(76+22)*Z:lid_-14*Z)-y,n=(split(drag,W-2*p,h-W*.056)||{L:[]}).L.length;
   while(spring.length<n)spring.push({p:1,v:0});const hit=calm?0:Math.max(0,1-((since/1000/B)%1)*2.2);
@@ -427,13 +450,13 @@ function strip(T,b){const n=ST.length,h=H/n,mid=(n-1)/2,q=Math.min(b,9),d=slide(
     c.restore()})}
 // L'apertura: gli occhi sono chiusi, la House presenta, poi si aprono sulla locandina.
 const LW=986.3,LOGO=new Path2D($('logo').getAttribute('d'));$('mark').firstElementChild.setAttribute('d',$('logo').getAttribute('d'));let introT=0,openT=0;
-function sceneIntro(now){const s=(now-introT)/1000,o=openT?(now-openT)/1000:0;if(!openT&&s>(calm?1.6:2.9)){openT=now;homeT=now+120}
+function sceneIntro(now){const s=(now-introT)/1000,o=openT?(now-openT)/1000:0;if(!openT&&s>(calm?1.6:2.9)){openT=now;homeT=now+120;ask();if(goal&&!calm)rise=0}
   if(openT)sceneHome(now/1000);else{c.fillStyle=PK;c.fillRect(0,0,W,H)}
   const k=openT?(calm?0:1-ss(o,.12,.85)):1;eyes(k);const f=openT?1-ss(o,0,.16):1,up=Math.min(W*.23,H*.19),sag=Math.min(W*.17,H*.16),top=H/2+up*1.3,w=Math.min(W*.64,380*Z,(H/2-up*1.3-24)*2.6),h=w/LW*300;
   if(f>0){label('HOUSE OF MILLERUM PRESENTA',W/2,Math.max(30,(H/2-sag)*.62),Math.min(14*Z,W*.034),WH,2*Z,f*ss(s,.25,.7));
     c.save();c.globalAlpha=f*ss(s,.75,1.2);c.translate(W/2-w/2,top);c.scale(w/LW,w/LW);c.fillStyle=WH;c.fill(LOGO);c.restore();
     c.save();c.globalAlpha=f*ss(s,1.15,1.6);row('IL TUO BATTESIMO DRAG',W/2-w/2,top+h*1.045,w,h*.2,WH);c.restore()}
-  if(openT&&o>(calm?.1:.9)){mode='home';veil(0);ready=Math.round(introT);say('game_ready',{load_ms:ready});ask()}}
+  if(openT&&o>(calm?.1:.9)){mode='home';veil(0);if(rise<1)riseT=now;ready=Math.round(introT);say('game_ready',{load_ms:ready});ask()}}
 const BEC=['PERCHÉ','DA OGGI','IL TUO','NOME È'],BEC2=['PERCHÉ DA OGGI','IL TUO NOME È'];
 function play(T,ms){const b=ms/1000/B,p=pad(),w=W-2*p,y=p,h=H-2*p;
   if(calm){const s=ms/1000;if(s<1.5){c.fillStyle=IN;c.fillRect(0,0,W,H);poster(guest,p,y,w,h,CI)}else if(s<3){c.fillStyle=CI;c.fillRect(0,0,W,H);full([BEC,BEC2],y,h,BK)}else{sceneResult(T,0);if(s>3.4)finish()}return}
@@ -460,7 +483,7 @@ function sync(now){if(!A||calm||A.ctx.state!=='running')return;const d=now-t0-(A
 let around=PK;function wrap(){const b=mode==='play'&&!calm?(performance.now()-t0)/1000/B:99,q=mode==='play'&&calm?performance.now()-t0:9e3,x=q<1500?IN:q<3000?CI:shut||b<.62||b>=23.1?PK:b<5.95?IN:b<8?PK:b<12.4?CI:PK;if(x!==around){around=x;document.documentElement.style.background=document.body.style.background=x;$('tc').content=x}}
 let tickN=0;
 let cover=0;
-function frame(now){if($('story').open&&!cover&&tickN++%12)return requestAnimationFrame(frame);glide();shut=false;if(mode==='play')sync(now);const T=now/1000;c.clearRect(0,0,W,H);
+function frame(now){if($('story').open&&!cover&&tickN++%12)return requestAnimationFrame(frame);glide();shut=false;settle(now);if(mode==='play')sync(now);const T=now/1000;c.clearRect(0,0,W,H);
   if(mode==='intro')sceneIntro(now);else if(mode==='home')sceneHome(T);else if(mode==='play')play(T,Math.max(0,now-t0));else if(mode==='result')sceneResult(T,now-t0);
   else{const s=(now-back)/1000;if(calm){s<.15?sceneResult(T,0):sceneHome(T)}else{s<.42?sceneResult(T,0):sceneHome(T);eyes(s<.32?inn(s,0,.32):1-ss(s,.5,.95))}}
   if(cover)eyes(cover);wrap();requestAnimationFrame(frame)}
