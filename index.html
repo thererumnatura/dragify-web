@@ -26,7 +26,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:
 #ui{position:fixed;left:0;right:0;top:0;height:var(--h);display:flex;flex-direction:column;justify-content:space-between;pointer-events:none;transition:opacity .2s}
 #ui>*{pointer-events:auto}#ui,.go,input{text-transform:uppercase}
 #ui.off{opacity:0}#ui.off *{pointer-events:none!important}
-#top{display:flex;justify-content:space-between;align-items:center;padding:10px 20px;font-weight:900;font-size:13px;pointer-events:none}
+#top{display:flex;justify-content:space-between;align-items:center;padding:10px 20px;white-space:nowrap;font-weight:900;font-size:13px;pointer-events:none}
 form,#res{display:flex;gap:10px;padding:0 20px 18px;width:100%;max-width:640px;margin:0 auto}
 form{flex-wrap:wrap}form small{flex:1 0 100%;text-align:center;font-size:12px}
 #res .go{flex:1}
@@ -55,7 +55,7 @@ dialog::backdrop{background:#000a}
 <canvas id="c" aria-hidden="true"></canvas>
 <p class="sr" id="live" aria-live="polite"></p>
 <div id="ui" class="off">
-  <div id="top"><span id="lab">Dragify</span><span><button id="snd" type="button" aria-label="Audio" aria-pressed="true">Audio acceso</button><button id="inf" type="button">Info</button></span></div>
+  <div id="top"><span id="lab">Dragify</span><span><button id="snd" type="button" aria-label="Audio" aria-pressed="true">Audio sì</button><button id="inf" type="button">Info</button></span></div>
   <form id="f"><label class="sr" for="n">Il tuo nome</label><input id="n" maxlength="40" autocomplete="off" autocapitalize="words" spellcheck="false" placeholder="Il tuo nome"><button class="go" id="go" disabled>Good Luck</button><small>(and don't f*ck it up)</small></form>
   <div id="res" hidden><button class="go pk" id="shr" type="button">Condividi</button><button class="go" id="again" type="button">Ancora!</button></div>
 </div>
@@ -235,7 +235,7 @@ for(const d of['info','story'])$(d).addEventListener('click',e=>{if(e.target===$
 $('n').addEventListener('input',()=>{const v=$('n').value;pop=1;$('go').disabled=!ok(v);const a=wake();if(a)heel(a,a.ctx.currentTime+.005,v?v.charCodeAt(v.length-1):0,.9)});
 $('f').addEventListener('submit',e=>{e.preventDefault();begin()});
 $('again').addEventListener('click',home);
-$('snd').addEventListener('click',()=>{sound=!sound;$('snd').textContent=sound?'Audio acceso':'Audio spento';$('snd').setAttribute('aria-pressed',sound);wake()});
+$('snd').addEventListener('click',()=>{sound=!sound;$('snd').textContent=sound?'Audio sì':'Audio no';$('snd').setAttribute('aria-pressed',sound);wake()});
 function touch(e){if(mode!=='result')return;const i=rows.findIndex(r=>e.clientY>=r[0]&&e.clientY<=r[0]+r[1]);hx=(e.clientX/W-.5)*2;if(i!==hot){hot=i;const a=i>=0&&wake();if(a){bell(a,a.ctx.currentTime+.005,69+PENTA[(i*3+Math.floor((hx+1)*2.4))%10]);heel(a,a.ctx.currentTime+.005,i*2,.6);navigator.vibrate&&navigator.vibrate(8)}}}
 cv.addEventListener('pointerdown',touch);cv.addEventListener('pointermove',e=>{if(e.buttons||e.pointerType==='mouse')touch(e)});
 ['pointerup','pointercancel','pointerleave'].forEach(x=>cv.addEventListener(x,e=>{if(e.pointerType!=='mouse'||x==='pointerleave')hot=-1}));
