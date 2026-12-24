@@ -220,8 +220,8 @@ const inTime=(ev,t0=0)=>ev.map(([b,...r])=>[t0+b*B,...r]);
 // I brani pronti: [note, durata in battiti, volume].
 const DISHES={partita:()=>[score(''),29,.85],festa:()=>[[0,1,2,3].flatMap(i=>groove(i*4,i,1,i%2===1)).concat([[15,'crash',.35,.1]]),18,.8],canto:n=>[cry(n,0),8,.9],video:n=>[filmScore(n),16,.85],lettera:i=>[[[0,'tacco',.8,.12,57+PENTA[i%10]]],1.2,.9],nota:i=>[[[0,'corona',.5,.8,69+PENTA[i%10]]],5,.9],ventaglio:()=>[[[0,'ventaglio',.9,.1]],1.4,1],schianto:()=>[[[0,'crash',.7,.1]],5.5,1]};
 const cook=(k,a)=>{const[e,n,g]=DISHES[k](a);return SYN.mix(inTime(e),n*B,{gain:g})};
-return{SYN,BPM,B,PENTA,cook,filmScore,score,groove,cry,riff,inTime}}
-const KIT=synthKit(),{SYN,B,PENTA,riff,cook}=KIT;
+return{SYN,BPM,B,PENTA,HITS,cook,filmScore,score,groove,cry,riff,inTime}}
+const KIT=synthKit(),{SYN,B,PENTA,HITS,riff,cook}=KIT;
 // Dal vivo suona un brano alla volta, già mixato: sommare tanti suoni nel motore di Safari li fa distorcere.
 // I brani si preparano in un altro processo, così le immagini non si fermano mai.
 let A=null,cooker=null,ticket=0;const TABLE={},WAIT={},menu=(k,a='')=>k+'|'+a;
