@@ -152,6 +152,7 @@ function closedEye(x,y,w,col){const sag=w*.16;c.strokeStyle=c.fillStyle=col;c.li
 // ---------- Dragify Synth: sette strumenti, calcolati campione per campione ----------
 // Nessun oscillatore del browser: lo stesso numero esce uguale su ogni telefono, nel video, in Logic Pro e nel brano.
 // Ogni strumento restituisce due canali. PASSERELLA batteria, VENTAGLIO schiocco, TACCO passi, CORONA campana, CORSETTO basso, PARRUCCA accordi, SIPARIO salite.
+function synthKit(){
 const SYN=(()=>{const TAU=Math.PI*2,hz=m=>440*2**((m-69)/12);let SR=48000;
   const rnd=s=>()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/2147483648-1};
   const blep=(p,d)=>p<d?(p/=d,p+p-p*p-1):p>1-d?(p=(p-1)/d,p*p+p+p+1):0;
@@ -182,16 +183,17 @@ const SYN=(()=>{const TAU=Math.PI*2,hz=m=>440*2**((m-69)/12);let SR=48000;
     salita(d=3.1){const o=sawAt(0),q=sawAt(.5),a=svf(),b=svf();return make(d+.05,t=>{const u=t/d,f=110*8**u,c=500+5200*u*u,g=Math.min(1,u)**2;return[a(o(f)*.6+q(f*1.007)*.4,c,2.2).bp*g*.4,b(q(f*1.004)*.6+o(f*.997)*0,c,2.2).bp*g*.4]})},
     scatto(f=1400){const n=rnd(f|0),a=svf();return make(.05,t=>a(n(),f,1.8).bp*E(t,.0008,.009)*.9)}
   };
+  const MEMO={},shot=(k,...a)=>MEMO[k+a.join('|')]||(MEMO[k+a.join('|')]=I[k](...a));
   // Il mixer: somma gli eventi, aggiunge l'eco a tempo, stringe i picchi. Un evento è [secondi, strumento, volume, eco, ...note].
-  function mix(ev,len,o={}){const n=Math.round(len*SR),L=new Float32Array(n),R=new Float32Array(n),X=new Float32Array(n),Y=new Float32Array(n),K={};
-    for(const[t,k,v,send,...a]of ev){const id=k+a.join('|'),[l,r]=K[id]||(K[id]=I[k](...a)),s=Math.round(t*SR);for(let i=Math.max(0,-s);i<l.length&&s+i<n;i++){const j=s+i;L[j]+=l[i]*v;R[j]+=r[i]*v;if(send){X[j]+=l[i]*v*send;Y[j]+=r[i]*v*send}}}
+  function mix(ev,len,o={}){const n=Math.round(len*SR),L=new Float32Array(n),R=new Float32Array(n),X=new Float32Array(n),Y=new Float32Array(n);
+    for(const[t,k,v,send,...a]of ev){const[l,r]=shot(k,...a),s=Math.round(t*SR);for(let i=Math.max(0,-s);i<l.length&&s+i<n;i++){const j=s+i;L[j]+=l[i]*v;R[j]+=r[i]*v;if(send){X[j]+=l[i]*v*send;Y[j]+=r[i]*v*send}}}
     const D=Math.round((o.beat||60/126)*.75*SR),fb=.38,w=o.wet??.3;for(let i=D;i<n;i++){const a=X[i-D],b=Y[i-D];L[i]+=b*w;R[i]+=a*w;X[i]+=b*fb;Y[i]+=a*fb}
     return o.raw?[L,R]:limit(L,R,o.gain||1,o.ceil||.89)}
   // Il limitatore guarda avanti due millesimi e mezzo: tiene i picchi sotto il tetto senza spezzarli.
   function limit(L,R,gain,ceil){const n=L.length,la=Math.round(SR*.0025),rel=Math.exp(-1/(SR*.09)),need=new Float32Array(n);for(let i=0;i<n;i++){L[i]*=gain;R[i]*=gain;const p=Math.max(Math.abs(L[i]),Math.abs(R[i]));need[i]=p>ceil?ceil/p:1}
     const q=new Int32Array(n);let h=0,e=0,g=1,s=0;const box=new Float32Array(la).fill(1);let sum=la;const A=new Float32Array(n),B_=new Float32Array(n);
     for(let i=0;i<n+la;i++){if(i<n){while(e>h&&need[q[e-1]]>=need[i])e--;q[e++]=i}while(h<e&&q[h]<=i-la-1)h++;const m=h<e?need[q[h]]:1;g=m<g?m:m+(g-m)*rel;const k=i%la;sum+=g-box[k];box[k]=g;const j=i-la;if(j>=0){const z=Math.min(1,sum/la);A[j]=L[j]*z;B_[j]=R[j]*z}}return[A,B_]}
-  return{I,mix,limit,hz,get SR(){return SR},set SR(v){SR=v}}})();
+  return{I,shot,mix,limit,hz,get SR(){return SR},set SR(v){SR=v}}})();
 // ---------- La musica: 126 battiti al minuto, La minore ----------
 // Una nota è [battito, strumento, volume, eco, ...altezza e durata]. La stessa partitura serve al gioco, al video e al brano.
 const BPM=126,B=60/BPM,PENTA=[0,3,5,7,10,12,15,17,19,22];SYN.SR=48000;
@@ -215,26 +217,30 @@ function filmScore(name){const o=[[0,'cassa',.95,0],[0,'crash',.35,0],[0,'parruc
   HITS.forEach((b,i)=>o.push([b,'cassa',1,0],[b,'battimani',.5,.1],[b,'parrucca',.85,.25,[57,60,64][i],.14]));
   o.push([3.5,'piattoAperto',.42,0],...groove(4,0,.95),[6.2,'soffio',.55,.1,.78],[7.6,'ventaglio',.95,.1],[8,'crash',.7,.1],[8,'parrucca',.95,.4,57,.8],...groove(8,1,.95,false),...groove(12,3,.95),...cry(name,8.5));return o}
 const inTime=(ev,t0=0)=>ev.map(([b,...r])=>[t0+b*B,...r]);
-// Dal vivo: ogni suono si calcola una volta sola e poi si riusa.
-let A=null;const SHOTS={};
-const shot=(k,...a)=>SHOTS[k+a.join('|')]||(SHOTS[k+a.join('|')]=SYN.I[k](...a));
-function rig(ctx,out=ctx.destination){const master=ctx.createGain(),bus=ctx.createGain(),lim=ctx.createDynamicsCompressor(),echo=ctx.createDelay(1),fb=ctx.createGain(),wet=ctx.createGain();
-  lim.threshold.value=-7;lim.ratio.value=14;lim.knee.value=3;lim.attack.value=.002;lim.release.value=.09;echo.delayTime.value=B*.75;fb.gain.value=.38;wet.gain.value=.3;
-  echo.connect(fb).connect(echo);echo.connect(wet).connect(lim);bus.connect(lim).connect(master).connect(out);return{ctx,master,bus,echo,made:{}}}
-// Solo volumi fermi: niente inviluppi del browser, che su Safari uscivano fino a sei volte più forti.
-function fire(r,t,k,v,send,...a){const id=k+a.join('|');let b=r.made[id];if(!b){const[L,R]=shot(k,...a);b=r.ctx.createBuffer(2,L.length,SYN.SR);b.getChannelData(0).set(L);b.getChannelData(1).set(R);r.made[id]=b}
-  const s=r.ctx.createBufferSource(),g=r.ctx.createGain();s.buffer=b;g.gain.value=v;s.connect(g).connect(r.bus);if(send){const e=r.ctx.createGain();e.gain.value=v*send;s.connect(e).connect(r.echo)}s.start(Math.max(t,r.ctx.currentTime))}
-const perform=(r,ev,t0)=>inTime(ev,t0).forEach(e=>fire(r,...e));
-const fan=(r,t,v=1)=>fire(r,t,'ventaglio',.9*v,.1),heel=(r,t,n=0,v=1)=>fire(r,t,'tacco',.8*v,.12,57+PENTA[n%10]),bell=(r,t,m,v=1)=>fire(r,t,'corona',.5*v,.8,m),crash=(r,t,v=1)=>fire(r,t,'crash',.75*v,.1);
-// Il banco si prepara mentre guardi l'apertura, un suono alla volta.
-const RACK=[['ventaglio'],['cassa'],['battimani'],['piatto'],['piattoAperto'],['crash'],...PENTA.map(p=>['tacco',57+p]),...PENTA.map(p=>['corona',69+p]),...[45,41,43,52,48,50].map(m=>['corsetto',m,.16]),...[57,53,55].flatMap(m=>[['corsetto',m,.09],['parrucca',m,.2],['parrucca',m,.14]]),['corsetto',45,.15],['soffio',.42],['salita',3.16]];
-const rack=()=>{const k=RACK.shift();if(k){shot(...k);setTimeout(rack,12)}};setTimeout(rack,400);
+// I brani pronti: [note, durata in battiti, volume].
+const DISHES={partita:()=>[score(''),29,.85],festa:()=>[[0,1,2,3].flatMap(i=>groove(i*4,i,1,i%2===1)).concat([[15,'crash',.35,.1]]),18,.8],canto:n=>[cry(n,0),8,.9],video:n=>[filmScore(n),16,.85],lettera:i=>[[[0,'tacco',.8,.12,57+PENTA[i%10]]],1.2,.9],nota:i=>[[[0,'corona',.5,.8,69+PENTA[i%10]]],5,.9],ventaglio:()=>[[[0,'ventaglio',.9,.1]],1.4,1],schianto:()=>[[[0,'crash',.7,.1]],5.5,1]};
+const cook=(k,a)=>{const[e,n,g]=DISHES[k](a);return SYN.mix(inTime(e),n*B,{gain:g})};
+return{SYN,BPM,B,PENTA,cook,filmScore,score,groove,cry,riff,inTime}}
+const KIT=synthKit(),{SYN,B,PENTA,riff,cook}=KIT;
+// Dal vivo suona un brano alla volta, già mixato: sommare tanti suoni nel motore di Safari li fa distorcere.
+// I brani si preparano in un altro processo, così le immagini non si fermano mai.
+let A=null,cooker=null,ticket=0;const TABLE={},WAIT={},menu=(k,a='')=>k+'|'+a;
+try{cooker=new Worker(URL.createObjectURL(new Blob([synthKit+';const K=synthKit();onmessage=e=>{const[id,k,a]=e.data,o=K.cook(k,a);postMessage([id,o],o.map(x=>x.buffer))}'],{type:'text/javascript'})));cooker.onmessage=e=>{const[id,o]=e.data;TABLE[id]=TABLE[id]||o;(WAIT[id]||[]).forEach(f=>f());delete WAIT[id]};cooker.onerror=()=>{cooker=null}}catch(e){cooker=null}
+const order=(k,a='')=>{const id=menu(k,a);if(TABLE[id])return Promise.resolve();return new Promise(ok=>{if(!cooker){setTimeout(()=>{dish(k,a);ok()},0);return}if(WAIT[id])WAIT[id].push(ok);else{WAIT[id]=[ok];cooker.postMessage([id,k,a])}})};
+const dish=(k,a='')=>TABLE[menu(k,a)]||(TABLE[menu(k,a)]=cook(k,a));
+function rig(ctx,out=ctx.destination){const master=ctx.createGain(),bus=ctx.createGain();bus.connect(master).connect(out);return{ctx,master,bus,made:{}}}
+function play_(r,k,a,t,v=1){const id=menu(k,a);let b=r.made[id];if(!b){const[L,R]=dish(k,a);b=r.ctx.createBuffer(2,L.length,SYN.SR);b.getChannelData(0).set(L);b.getChannelData(1).set(R);r.made[id]=b}
+  const s=r.ctx.createBufferSource(),g=r.ctx.createGain(),late=Math.max(0,r.ctx.currentTime-t);s.buffer=b;g.gain.value=v;s.connect(g).connect(r.bus);if(late<b.duration)s.start(Math.max(t,r.ctx.currentTime),late)}
+// Se il brano non è ancora pronto entra appena può, al punto giusto.
+const serve=(r,k,a,t,v)=>TABLE[menu(k,a)]?play_(r,k,a,t,v):order(k,a).then(()=>play_(r,k,a,t,v));
+const fan=(r,t,v=1)=>serve(r,'ventaglio','',t,.9*v),heel=(r,t,n=0,v=1)=>serve(r,'lettera',n%10,t,v),crash=(r,t,v=1)=>serve(r,'schianto','',t,v);
+setTimeout(async()=>{for(const x of[['ventaglio'],['partita'],['festa'],['schianto'],...PENTA.map((_,i)=>['lettera',i]),...PENTA.map((_,i)=>['nota',i])])await order(...x)},250);
 // Un canale a parte, così una musica si può spegnere senza toccare le altre.
-function channel(r){const bus=r.ctx.createGain(),echo=r.ctx.createGain();bus.connect(r.bus);echo.connect(r.echo);return{...r,bus,echo,cut(){for(const g of[bus.gain,echo.gain]){g.setValueAtTime(1,r.ctx.currentTime);g.linearRampToValueAtTime(0,r.ctx.currentTime+.06)}}}}
+function channel(r){const bus=r.ctx.createGain();bus.connect(r.bus);return{...r,bus,cut(){const g=bus.gain,t=r.ctx.currentTime;g.setValueAtTime(g.value,t);g.linearRampToValueAtTime(0,t+.06)}}}
 let loop=0,band=null,sound=mem('audio')!=='no';
 function wake(){if(!A){const X=window.AudioContext||window.webkitAudioContext;if(!X)return null;A=rig(new X)}if(A.ctx.state!=='running')A.ctx.resume();A.master.gain.value=sound?.72:0;return A}
 function hush(){clearInterval(loop);if(band)band.cut();band=null}
-function party(t0,name){hush();band=channel(A);const r=band;let bar=0;const go=()=>{while(A&&t0+bar*4*B<A.ctx.currentTime+.9){const t=t0+bar*4*B,v=bar<14?.45:.45*(1-(bar-13)/4);if(bar>16){clearInterval(loop);return}if(v>0){perform(r,groove(0,bar,v,bar%2===1),t);if(bar%4===3)crash(r,t+3*B,.4);if(bar%4===1)riff(name).forEach(([k,m])=>bell(r,t+k*.25*B,m,.5))}bar++}};go();loop=setInterval(go,250)}
+function party(t0,name){hush();band=channel(A);const r=band,V=[.5,.5,.5,.32,.14];let n=0;const go=()=>{while(A&&t0+n*16*B<A.ctx.currentTime+.9){if(n>=V.length){clearInterval(loop);return}const t=t0+n*16*B;serve(r,'festa','',t,V[n]);serve(r,'canto',name,t+4*B,V[n]);serve(r,'canto',name,t+12*B,V[n]*.7);n++}};go();loop=setInterval(go,250)}
 // Se esci e torni, la partita riprende da dove era: si fermano insieme suono e immagini.
 let away=0;document.addEventListener('visibilitychange',()=>{if(document.hidden)away=performance.now();else if(away){const d=performance.now()-away;away=0;if(mode==='play')t0+=d}if(A)document.hidden?A.ctx.suspend():A.ctx.resume()});
 
@@ -246,8 +252,8 @@ let seen=(mem('visti')||'').split(',').filter(Boolean).map(Number);
 const draw1=()=>{if(!bag.length){bag=mix(NAMES.map((_,i)=>i).filter(i=>!seen.includes(i)));if(!bag.length){const last=seen.pop();seen=[];bag=mix(NAMES.map((_,i)=>i).filter(i=>i!==last))}}const i=bag.pop();seen.push(i);mem('visti',seen.join());return NAMES[i]};
 const strips=()=>{const n=Math.max(5,Math.min(9,Math.round(H/118))),q=mix(NAMES.slice());return[...Array(n)].map((_,i)=>({t:[...Array(5)].map((_,j)=>q[(i*5+j)%q.length].toUpperCase()),d:i%2?1:-1,v:.75+((i*37)%50)/100,p:[[PK,WH],[CI,BK],[IN,CI],[BK,PK]][i%4]}))};
 let ST=[];
-function begin(){guest=$('n').value.trim().replace(/\s+/g,' ');if(!ok(guest)||mode!=='home')return;$('n').blur();drag=draw1();ST=strips();spring=[];mode='play';veil(1);
-  const a=wake();t0=performance.now()+50;if(a){if(calm){const t=a.ctx.currentTime+.06;fan(a,t+.1);crash(a,t+3);riff(drag).forEach(([k,m])=>bell(a,t+3+k*.25*B,m))}else perform(a,score(drag),a.ctx.currentTime+.05)}
+function begin(){guest=$('n').value.trim().replace(/\s+/g,' ');if(!ok(guest)||mode!=='home')return;$('n').blur();drag=draw1();order('canto',drag);ST=strips();spring=[];mode='play';veil(1);
+  const a=wake();t0=performance.now()+50;if(a){if(calm){const t=a.ctx.currentTime+.06;fan(a,t+.1);crash(a,t+3);serve(a,'canto',drag,t+3.1,1)}else{const t=a.ctx.currentTime+.05;serve(a,'partita','',t,1);serve(a,'canto',drag,t+24.5*B,1)}}
   startAt=a?a.ctx.currentTime+.05:0}
 function finish(){mode='result';$('live').textContent='Il tuo nome da drag queen è '+drag+', della House of Millerum';$('f').hidden=true;$('res').hidden=false;$('lab').textContent='Condragulations!';fresh();hintT=setTimeout(()=>{if(mode==='result')$('lab').textContent='Tocca le lettere'},4200);veil(0);$('again').focus({preventScroll:true});if(A&&!calm)party(startAt+28*B,drag)}
 let hintT=0;
@@ -333,7 +339,7 @@ const u8=(...a)=>Uint8Array.from(a.flat()),n16=(...a)=>u8(a.flatMap(v=>[v>>8&255
   atom=(t,...p)=>glue([n32(p.reduce((a,x)=>a+x.length,8)),u8([...t].map(x=>x.charCodeAt(0))),...p]),raw=x=>new Uint8Array(x instanceof ArrayBuffer?x.slice(0):x.buffer.slice(x.byteOffset,x.byteOffset+x.byteLength)),
   EYE=n32(65536,0,0,0,65536,0,0,0,1073741824);
 // Chi codifica l'AAC mette un po' di silenzio davanti: `gap` dice al lettore quanto saltarne, così suono e immagini restano insieme.
-function mp4({w,h,avcc,cs,vid,rate,aud}){const vd=vid.length,ad=aud.length*1024,ms=Math.round(vd/FPS*1000),per=FPS/2,G=[],gap=/Mac|iP/.test(navigator.platform)?2112:1024;
+function mp4({w,h,avcc,cs,vid,rate,aud,gap}){const vd=vid.length,ad=aud.length*1024,ms=Math.round(vd/FPS*1000),per=FPS/2,G=[];
   // Mezzo secondo di immagini, mezzo di suono: così il file parte subito.
   for(let i=0,j=0;i<vd||j<aud.length;){const v=vid.slice(i,i+per);i+=per;const e=i>=vd?aud.length:Math.min(aud.length,Math.ceil(i/FPS*rate/1024));G.push([v,aud.slice(j,e)]);j=e}
   const mat={bt709:1,'bt470bg':5,smpte170m:6}[cs?.matrix]||1,pri={bt709:1,bt470bg:5,smpte170m:6}[cs?.primaries]||1,trc={bt709:1,smpte170m:6,'iec61966-2-1':13}[cs?.transfer]||1;
@@ -355,19 +361,21 @@ function mp4({w,h,avcc,cs,vid,rate,aud}){const vd=vid.length,ad=aud.length*1024,
 // Che cosa sa fare questo browser: scrivere il file, registrarlo dal vivo, o niente.
 let known=null;const tapeType=()=>self.MediaRecorder&&HTMLCanvasElement.prototype.captureStream?['video/mp4;codecs=avc1.42E028,mp4a.40.2','video/mp4;codecs=avc1,mp4a.40.2','video/mp4','video/webm;codecs=vp9,opus','video/webm'].find(t=>MediaRecorder.isTypeSupported(t)):null;
 const skill=()=>known||(known=(async()=>{try{const a={codec:'mp4a.40.2',sampleRate:48000,numberOfChannels:2,bitrate:160000};if((await AudioEncoder.isConfigSupported(a)).supported)for(const[width,height,level]of[[1080,1920,'28'],[720,1280,'1F']])for(const p of['42E0','4D00','6400']){const v={codec:'avc1.'+p+level,width,height,bitrate:width>1000?7e6:4e6,framerate:FPS,avc:{format:'avc'}};if((await VideoEncoder.isConfigSupported(v)).supported)return{v,a}}}catch(e){}return{tape:tapeType()}})());
-// Safari copia la tela lentamente: lì passo i pixel già letti.
-const slowCopy=/^((?!chrome|android|crios|fxios|edg).)*safari/i.test(navigator.userAgent)||/iP(hone|ad|od)/.test(navigator.userAgent),still=(o,x,timestamp)=>{const duration=Math.round(1e6/FPS);return slowCopy?new VideoFrame(x.getImageData(0,0,o.width,o.height).data,{format:'RGBX',codedWidth:o.width,codedHeight:o.height,timestamp,duration}):new VideoFrame(o,{timestamp,duration})};
-async function write({v,a},l,live,tell){const len=FILM*B,N=Math.round(len*FPS),o=document.createElement('canvas'),vid=[],aud=[];o.width=v.width;o.height=v.height;const x=o.getContext('2d',{alpha:false,willReadFrequently:slowCopy});let bad=null,avcc=null,cs=null;
-  const wav=SYN.mix(inTime(filmScore(drag)),len,{gain:.85}),size=wav[0].length;
+// Safari copia la tela lentamente, 88 millesimi a fotogramma: passando da un'immagine intermedia ne bastano cinque.
+const still=async(o,timestamp)=>{const duration=Math.round(1e6/FPS);if(!self.createImageBitmap)return new VideoFrame(o,{timestamp,duration});const b=await createImageBitmap(o),f=new VideoFrame(b,{timestamp,duration});b.close();return f};
+// Ogni codificatore mette davanti al suono un po' di silenzio, e alcuni browser lo tolgono da soli: riapro il file e misuro.
+async function drift(blob,wav){const D=(await new OfflineAudioContext(2,48000,48000).decodeAudioData(await blob.arrayBuffer())).getChannelData(0),r=wav[0],a=Math.round(4*B*48000)-600;let best=[0,0];const at=L=>{let c=0;for(let i=a;i<a+5000;i+=3)c+=(D[i+L]||0)*r[i];return c};for(let L=-2600;L<=2600;L+=4){const c=at(L);if(c>best[0])best=[c,L]}const m=best[1];for(let L=m-4;L<=m+4;L++){const c=at(L);if(c>best[0])best=[c,L]}return best[1]}
+async function write({v,a},l,live,tell){const len=FILM*B,N=Math.round(len*FPS),o=document.createElement('canvas'),vid=[],aud=[];o.width=v.width;o.height=v.height;const x=o.getContext('2d',{alpha:false});let bad=null,avcc=null,cs=null;
+  await order('video',drag);const wav=dish('video',drag),size=wav[0].length;
   const E=new AudioEncoder({output:k=>{const d=new Uint8Array(k.byteLength);k.copyTo(d);aud.push(d)},error:e=>bad=e});E.configure(a);
   for(let i=0;i<size;i+=4800){const n=Math.min(4800,size-i),d=new Float32Array(n*2);for(const q of[0,1])d.set(wav[q].subarray(i,i+n),q*n);const f=new AudioData({format:'f32-planar',sampleRate:48000,numberOfFrames:n,numberOfChannels:2,timestamp:Math.round(i/48000*1e6),data:d});E.encode(f);f.close()}
   const V=new VideoEncoder({output:(k,m)=>{const d=new Uint8Array(k.byteLength);k.copyTo(d);vid.push({d,key:k.type==='key'});const g=m?.decoderConfig;if(g?.description){avcc=raw(g.description);cs=g.colorSpace}},error:e=>bad=e});V.configure(v);
   const stop=()=>{for(const e of[E,V])if(e.state!=='closed')e.close()};
-  for(let i=0;i<N;i++){if(bad||!live()){stop();if(bad)throw bad;return null}onStage(x,()=>film(l,i/FPS/B));const f=still(o,x,Math.round(i*1e6/FPS));V.encode(f,{keyFrame:i%FPS===0});f.close();
+  for(let i=0;i<N;i++){if(bad||!live()){stop();if(bad)throw bad;return null}onStage(x,()=>film(l,i/FPS/B));const f=await still(o,Math.round(i*1e6/FPS));V.encode(f,{keyFrame:i%FPS===0});f.close();
     if(i%4===0){tell(i/N);await nap(0)}while(V.encodeQueueSize>8&&!bad)await nap(4)}
-  await Promise.all([V.flush(),E.flush()]);stop();if(bad||!avcc||vid.length!==N||!aud.length)throw bad||Error('video incompleto');return mp4({w:v.width,h:v.height,avcc,cs,vid,rate:48000,aud})}
+  await Promise.all([V.flush(),E.flush()]);stop();if(bad||!avcc||vid.length!==N||!aud.length)throw bad||Error('video incompleto');const p={w:v.width,h:v.height,avcc,cs,vid,rate:48000,aud,gap:2112};let f=mp4(p);try{const d=await drift(f,wav);if(Math.abs(d)>48){p.gap=Math.max(0,p.gap+d);f=mp4(p)}}catch(e){}return f}
 // Il piano B: registra l'anteprima mentre va in scena. Se esci dalla pagina, ricomincia quando torni.
-async function tape(type,live,tell){Object.assign($('reel'),{width:720,height:1280});const a=wake(),out=a.ctx.createMediaStreamDestination(),t=a.ctx.currentTime+.3,st=$('reel').captureStream(FPS),bits=[];st.addTrack(out.stream.getAudioTracks()[0]);perform(rig(a.ctx,out),filmScore(drag),t);roll(t);
+async function tape(type,live,tell){Object.assign($('reel'),{width:720,height:1280});const a=wake(),out=a.ctx.createMediaStreamDestination(),t=a.ctx.currentTime+.3,st=$('reel').captureStream(FPS),bits=[];st.addTrack(out.stream.getAudioTracks()[0]);play_(rig(a.ctx,out),'video',drag,t,1);roll(t);
   const m=new MediaRecorder(st,{mimeType:type,videoBitsPerSecond:6e6,audioBitsPerSecond:160000}),end=new Promise(k=>m.onstop=k);m.ondataavailable=e=>e.data.size&&bits.push(e.data);await nap(200);m.start();
   while(a.ctx.currentTime<t+FILM*B){if(!live()||document.hidden){m.stop();while(document.hidden)await nap(200);return live()?tape(type,live,tell):null}tell((a.ctx.currentTime-t)/FILM/B);await nap(50)}m.stop();await end;return new Blob(bits,{type:type.split(';')[0]})}
 
@@ -384,7 +392,7 @@ async function shootFilm(l,live,tell){const s=await skill();let b=null;
 // L'anteprima del video va in scena dal vivo, con la sua musica.
 function unroll(){cancelAnimationFrame(reelRaf);reelRaf=0;if(reelCh)reelCh.cut();reelCh=null}
 function roll(at){unroll();const a=calm&&!at?null:wake(),p0=performance.now();if(a){reelCh=channel(a);reelAt=at||a.ctx.currentTime+.12;reelN=0}
-  const go=()=>{reelRaf=requestAnimationFrame(go);let b=10;if(a){const n=a.ctx.currentTime;if(a.ctx.state==='running'){while(n>reelAt+reelN*FILM*B-.3)perform(reelCh,filmScore(drag),reelAt+reelN++*FILM*B);b=Math.max(0,n-reelAt-(a.ctx.outputLatency||0))/B%FILM}else b=(performance.now()-p0)/1000/B%FILM}onStage(rx,()=>film(LOOKS[tint],b))};go()}
+  const go=()=>{reelRaf=requestAnimationFrame(go);let b=10;if(a){const n=a.ctx.currentTime;if(a.ctx.state==='running'){while(n>reelAt+reelN*FILM*B-.3)serve(reelCh,'video',drag,reelAt+reelN++*FILM*B,1);b=Math.max(0,n-reelAt-(a.ctx.outputLatency||0))/B%FILM}else b=(performance.now()-p0)/1000/B%FILM}onStage(rx,()=>film(LOOKS[tint],b))};go()}
 function busy(p){$('acts').hidden=true;$('bar').hidden=false;$('tip').hidden=true;const n=Math.round(Math.min(1,Math.max(0,p))*100);$('bar').style.setProperty('--p',n/100);$('bar').setAttribute('aria-valuenow',n);$('bar').lastElementChild.textContent='Preparo il video '+n+'%'}
 async function prepare(){const id=++job,k=(moves?'v':'l')+tint,l=LOOKS[tint],live=()=>id===job&&$('story').open;
   $('still').setAttribute('aria-pressed',!moves);$('moving').setAttribute('aria-pressed',moves);[...$('looks').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===tint));$('card').hidden=moves;$('reel').hidden=!moves;$('send').disabled=$('save').disabled=true;
@@ -396,7 +404,7 @@ async function prepare(){const id=++job,k=(moves?'v':'l')+tint,l=LOOKS[tint],liv
   $('tip').hidden=!iOS;$('tip').textContent=can?'Salva, poi «Salva '+(moves?'video':'immagine')+'»':moves?'Per salvare il video apri il sito in Safari':'Tieni premuta la locandina per salvarla'}
 const picked=()=>done[(moves?'v':'l')+tint];
 LOOKS.forEach(([n,bg,fg],i)=>{const b=document.createElement('button');b.type='button';b.setAttribute('aria-label',n);b.textContent='D';b.style.cssText=`background:${bg};color:${fg}`+(bg===BK?`;box-shadow:inset 0 0 0 2px ${fg}`:'');b.addEventListener('click',()=>{if(tint===i)return;tint=i;prepare()});$('looks').append(b)});
-$('shr').addEventListener('click',()=>{$('story').showModal();skill().then(s=>$('moving').parentNode.hidden=!(s.v||s.tape));prepare()});
+$('shr').addEventListener('click',()=>{order('video',drag);$('story').showModal();skill().then(s=>$('moving').parentNode.hidden=!(s.v||s.tape));prepare()});
 $('still').addEventListener('click',()=>{if(!moves)return;moves=false;unroll();if(A&&!calm)party(A.ctx.currentTime+.05,drag);prepare()});
 $('moving').addEventListener('click',()=>{if(moves)return;moves=true;hush();roll();prepare()});
 $('story').addEventListener('close',()=>{job++;if(moves){moves=false;unroll();if(A&&!calm)party(A.ctx.currentTime+.05,drag)}});
@@ -413,7 +421,7 @@ $('f').addEventListener('submit',e=>{e.preventDefault();begin()});
 $('again').addEventListener('click',home);
 const audio=()=>{$('snd').textContent=sound?'Audio sì':'Audio no';$('snd').setAttribute('aria-pressed',sound)};audio();
 $('snd').addEventListener('click',()=>{sound=!sound;mem('audio',sound?'si':'no');audio();wake()});
-function touch(e){if(mode!=='result')return;const i=rows.findIndex(r=>e.offsetY>=r[0]&&e.offsetY<=r[0]+r[1]);hx=(e.clientX/W-.5)*2;if(i!==hot){hot=i;const a=i>=0&&wake();if(a){bell(a,a.ctx.currentTime+.005,69+PENTA[(i*3+Math.floor((hx+1)*2.4))%10]);heel(a,a.ctx.currentTime+.005,i*2,.6);navigator.vibrate&&navigator.vibrate(8)}}}
+function touch(e){if(mode!=='result')return;const i=rows.findIndex(r=>e.offsetY>=r[0]&&e.offsetY<=r[0]+r[1]);hx=(e.clientX/W-.5)*2;if(i!==hot){hot=i;const a=i>=0&&wake();if(a){serve(a,'nota',(i*3+Math.floor((hx+1)*2.4))%10,a.ctx.currentTime+.005,1);heel(a,a.ctx.currentTime+.005,i*2,.6);navigator.vibrate&&navigator.vibrate(8)}}}
 cv.addEventListener('pointerdown',touch);cv.addEventListener('pointermove',e=>{if(e.buttons||e.pointerType==='mouse')touch(e)});
 ['pointerup','pointercancel','pointerleave'].forEach(x=>cv.addEventListener(x,e=>{if(e.pointerType!=='mouse'||x==='pointerleave')hot=-1}));
 size();
