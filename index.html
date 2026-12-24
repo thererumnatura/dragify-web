@@ -58,7 +58,7 @@ dialog::backdrop{background:#000a}
 @media(max-width:360px){input{padding:0 12px;font-size:16px}.go{padding:0 14px;font-size:15px}}
 @media(max-width:330px){#top{font-size:11px;padding:10px 16px}.go{padding:0 10px;font-size:14px}}
 #ask{position:absolute;left:20px;right:20px;bottom:112px;max-width:600px;margin:0 auto;padding:18px;background:#000;display:grid;gap:12px;text-transform:none}
-#ask h2{margin:0;padding-right:40px;font:400 28px/1 Anton,sans-serif;text-transform:uppercase}#ask p{margin:0;font-size:14px;font-weight:600;line-height:1.4}#ask .row{display:flex;gap:10px}#ask .go{flex:1;padding:0 8px}
+#ask h2{margin:0;text-wrap:balance;padding-right:40px;font:400 28px/1 Anton,sans-serif;text-transform:uppercase}#ask p{margin:0;font-size:14px;font-weight:600;line-height:1.4}#ask .row{display:flex;gap:10px}#ask .go{flex:1;padding:0 8px}
 #ask .x{position:absolute;top:4px;right:4px;width:48px;height:48px;border:0;background:none;color:#fff;font:900 38px/1 Montserrat,Arial,sans-serif;cursor:pointer}
 #lab:not([hidden])~span #inf span{display:none}
 .link{border:0;padding:0;background:none;color:inherit;font:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
@@ -73,9 +73,9 @@ dialog::backdrop{background:#000a}
 <p class="sr" id="live" aria-live="polite"></p>
 <div id="ui" class="off" inert>
   <div id="top"><button id="exp" type="button" aria-label="Versione explicit" aria-pressed="false">Explicit no</button><span id="lab" hidden></span><span><button id="snd" type="button" aria-label="Audio" aria-pressed="true">Audio sì</button><button id="inf" type="button">Info<span> e privacy</span></button></span></div>
-  <section id="ask" aria-labelledby="ak" hidden><h2 id="ak">Posso contare?</h2><button class="x" id="ax" type="button" aria-label="Chiudi senza accettare">×</button>
-    <p>Con il tuo sì uso Google Analytics e i suoi cookie. Mi dicono quali nomi piacciono e dove ci si ferma. Il nome che scrivi non lo vede nessuno, nemmeno Mother. Se dici no, o chiudi con la X, giochi lo stesso, senza cookie. <button class="link" id="more" type="button">Privacy e cookie</button></p>
-    <div class="row"><button class="go" id="ay" type="button">Conta pure</button><button class="go" id="an" type="button">No, grazie</button></div></section>
+  <section id="ask" aria-labelledby="ak" hidden><h2 id="ak">Posso contare le partite?</h2><button class="x" id="ax" type="button" aria-label="Chiudi senza accettare">×</button>
+    <p>Se mi dici di sì, uso Google Analytics per capire quali nomi piacciono di più e a che punto si smette di giocare. Per farlo servono due cookie. Il nome che scrivi non lo vedo. Se dici di no, o chiudi questo riquadro, giochi lo stesso. <button class="link" id="more" type="button">Privacy e cookie</button></p>
+    <div class="row"><button class="go" id="ay" type="button">Sì, va bene</button><button class="go" id="an" type="button">No, grazie</button></div></section>
   <form id="f"><label class="sr" for="n">Il tuo nome</label><input id="n" maxlength="40" autocomplete="off" autocapitalize="words" autocorrect="off" spellcheck="false" enterkeyhint="go" data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other" placeholder="Il tuo nome"><button class="go" id="go" disabled>Good Luck</button><small>(and don't f*ck it up)</small></form>
   <div id="res" hidden><button class="go pk" id="shr" type="button">Condividi</button><button class="go" id="again" type="button">Ancora!</button></div>
 </div>
@@ -99,25 +99,25 @@ dialog::backdrop{background:#000a}
 <p>Dragify è un generatore di nomi da drag queen. Tutti i nomi vengono da una lista curata a mano.</p>
 <div><h3>Gianluca Fazio</h3><p>Ho ideato Dragify e ho scelto i nomi uno per uno. Se uno ti ferisce, <a href="mailto:gianluca@gianlucafazio.com?subject=Dragify">scrivimi</a>: lo tolgo.</p><p><a href="https://gianlucafazio.com" target="_blank" rel="noopener">gianlucafazio.com</a></p></div>
 <div><h3>House of Millerum</h3><p>Ti diamo il benvenuto nella House of Millerum. Da oggi sei di famiglia.</p><p>Firmato, Mother of the House</p></div>
-<div id="priv"><h3>Privacy e cookie</h3><p>Il nome che scrivi non lo vede nessuno, nemmeno Mother. Resta sul tuo dispositivo, come la locandina e il video.</p>
-<p>Con il tuo sì conto le partite con Google Analytics, che usa due cookie. Se dici no giochi lo stesso, e a Google non arriva niente. Pubblicità, mai.</p>
-<div class="seg" role="group" aria-label="La tua scelta sui cookie di Google Analytics"><button type="button" id="cy" aria-pressed="false">Conta pure</button><button type="button" id="cn" aria-pressed="true">Non contare</button></div>
-<p>Puoi cambiare idea qui, quando vuoi.</p>
+<div id="priv"><h3>Privacy e cookie</h3><p>Il nome che scrivi non viene inviato a nessuno: resta sul tuo telefono o sul tuo computer. Lo stesso vale per la locandina e il video.</p>
+<p>Se accetti i cookie, uso Google Analytics per sapere quante partite si giocano e quali nomi piacciono di più. Se non li accetti, il gioco funziona allo stesso modo e a Google non arriva nulla. In ogni caso, niente pubblicità.</p>
+<div class="seg" role="group" aria-label="La tua scelta sui cookie di Google Analytics"><button type="button" id="cy" aria-pressed="false">Cookie sì</button><button type="button" id="cn" aria-pressed="true">Cookie no</button></div>
+<p>Puoi cambiare idea quando vuoi, da qui.</p>
 <details id="full"><summary>Informativa completa</summary>
-<p>Qui l'unico trucco è quello sugli occhi. Il resto è scritto chiaro.</p>
-<p><b>Chi tiene i conti.</b> Gianluca Fazio, Mother of the House e titolare del trattamento dei dati. Per qualsiasi domanda: <a href="mailto:gianluca@gianlucafazio.com?subject=Dragify%2C%20privacy">gianluca@gianlucafazio.com</a>.</p>
-<p><b>Cosa resta sul tuo dispositivo.</b> Il nome che scrivi, la locandina e il video. Escono solo se li condividi tu. Il browser ricorda anche i nomi drag già usciti, la scelta dell'audio e la tua risposta sui cookie. Serve a giocare, e a me non arriva.</p>
-<p><b>Se dici no, o non rispondi.</b> Lo spettacolo va avanti, senza cookie. GitHub, che ospita le pagine negli Stati Uniti, registra comunque l'indirizzo IP di chi le apre, per motivi di sicurezza. La base giuridica è il legittimo interesse a proteggere il sito. Qui c'è <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener">l'informativa di GitHub</a>.</p>
-<p><b>Se dici sì.</b> Prendo carta e penna, e conto:</p>
-<ul><li>quante partite fai e dove ti fermi;</li><li>i nomi drag che escono e quelli che condividi;</li><li>se giochi a Classic o a Explicit;</li><li>il formato e il colore che scegli, l'audio acceso o spento, se apri Info;</li><li>quanto tempo serve a caricare il gioco e a preparare il video;</li><li>il sito o il link da cui arrivi, il tipo di dispositivo, il browser, la lingua e la zona in cui sei, più o meno. Google ricava la zona dall'indirizzo IP, poi lo scarta.</li></ul>
-<p>Mi serve a capire quali nomi piacciono e che cosa sistemare. La base giuridica è il tuo consenso. Se hai meno di 14 anni, tocca «Non contare».</p>
-<p><b>I due cookie.</b> <i>dragify_ga</i> riconosce il browser quando torni. <i>dragify_ga_</i> seguito da un codice tiene insieme i passaggi della stessa visita. Nessuno dei due contiene il tuo nome. Durano 12 mesi dall'ultima visita.</p>
-<p><b>Chi riceve i dati.</b> Google Ireland Limited, che li tratta per mio conto. Possono arrivare anche negli Stati Uniti, con le garanzie del Data Privacy Framework e delle clausole contrattuali standard. Qui c'è <a href="https://policies.google.com/technologies/partner-sites?hl=it" target="_blank" rel="noopener">come Google usa i dati</a>.</p>
-<p><b>Per quanto tempo.</b> I dati di ogni visita restano 14 mesi, poi rimangono solo i totali. Un sì vale 12 mesi, poi te lo richiedo. Dopo un no non te lo chiedo per 6 mesi.</p>
-<p><b>Se cambi idea.</b> Si fa come con le parrucche: quando vuoi. Tocca «Non contare» qui sopra. Smetto subito e i due cookie vengono cancellati. Quello che ho già contato resta fino alla scadenza, a meno che tu mi chieda di toglierlo prima.</p>
-<p><b>I tuoi diritti.</b> L'ultima parola è tua. Puoi chiedermi di vedere, correggere, cancellare o ricevere i tuoi dati, di limitarne l'uso, oppure opporti. Basta scrivermi. Io non so chi sei: per trovare i tuoi dati mi serve il codice scritto nel cookie <i>dragify_ga</i>. Copialo prima di toccare «Non contare», che lo cancella. Puoi anche rivolgerti al <a href="https://www.garanteprivacy.it" target="_blank" rel="noopener">Garante per la protezione dei dati personali</a>.</p>
-<p>Fine della parte seria. Good luck.</p>
-<p>Aggiornata il 24 dicembre 2026.</p>
+<p>Lo so, le informative non le legge nessuno. Questa almeno si capisce.</p>
+<p><b>Chi c'è dietro Dragify.</b> Mi chiamo Gianluca Fazio, qui dentro sono la Mother of the House e per la legge sono il titolare del trattamento dei dati. Per qualsiasi domanda puoi scrivermi a <a href="mailto:gianluca@gianlucafazio.com?subject=Dragify%2C%20privacy">gianluca@gianlucafazio.com</a>.</p>
+<p><b>Che cosa resta sul tuo dispositivo.</b> Il nome che scrivi, la locandina e il video restano sul tuo dispositivo, a meno che non sia tu a condividerli. Il browser tiene in memoria anche i nomi drag già usciti, così non si ripetono, la scelta dell'audio e la tua risposta sui cookie. Sono informazioni che servono a far funzionare il gioco, e io non le vedo.</p>
+<p><b>Se non accetti i cookie.</b> Giochi normalmente e il sito non ne usa nessuno. L'unica cosa che viene registrata è l'indirizzo IP: lo fa GitHub, il servizio americano che ospita il sito, per motivi di sicurezza, e succede a chiunque apra la pagina. La base giuridica è il legittimo interesse a proteggere il sito. Trovi i dettagli nell'<a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener">informativa di GitHub</a>.</p>
+<p><b>Se accetti i cookie.</b> Google Analytics mi dice:</p>
+<ul><li>quante partite giochi e a che punto smetti;</li><li>quali nomi drag ti escono e quali condividi;</li><li>se giochi alla versione Classic o a quella Explicit;</li><li>che formato e che colore scegli per condividere il nome, se tieni l'audio acceso e se apri le informazioni sul gioco;</li><li>quanto ci mettono a caricarsi il gioco e il video;</li><li>da quale sito o link arrivi, che dispositivo e che browser usi, in che lingua, e più o meno da dove ti colleghi. La zona la ricava Google dall'indirizzo IP, che poi non conserva.</li></ul>
+<p>Queste informazioni mi servono per capire quali nomi funzionano e che cosa posso migliorare. La base giuridica è il tuo consenso. Se hai meno di 14 anni, scegli «Cookie no».</p>
+<p><b>Quali sono i cookie.</b> Sono due. Il primo si chiama <i>dragify_ga</i> e serve a riconoscere il tuo browser quando torni a giocare. Il secondo si chiama <i>dragify_ga_</i> seguito da un codice, e serve a collegare quello che fai durante la stessa visita. Nessuno dei due contiene il tuo nome. Scadono dodici mesi dopo l'ultima visita.</p>
+<p><b>A chi arrivano i dati.</b> A Google Ireland Limited, che li elabora per conto mio. Possono essere trasferiti anche negli Stati Uniti, con le garanzie previste dal Data Privacy Framework e dalle clausole contrattuali standard. Se vuoi approfondire, <a href="https://policies.google.com/technologies/partner-sites?hl=it" target="_blank" rel="noopener">Google spiega qui come usa i dati</a>.</p>
+<p><b>Per quanto tempo li conservo.</b> I dati di ogni visita vengono cancellati dopo 14 mesi, e a quel punto restano solo i numeri complessivi. Se accetti i cookie, te lo richiedo dopo un anno. Se non li accetti, dopo sei mesi.</p>
+<p><b>Se cambi idea.</b> Si può cambiare idea come si cambia parrucca. Torna qui e scegli «Cookie no»: i due cookie vengono cancellati e da quel momento non registro più niente. I dati raccolti fino ad allora restano fino alla scadenza, ma se me lo chiedi li cancello prima.</p>
+<p><b>I tuoi diritti.</b> Puoi chiedermi di vedere i tuoi dati, di correggerli, di cancellarli o di averne una copia. Puoi anche chiedermi di limitarne l'uso, oppure opporti. Basta un'email. C'è solo un dettaglio pratico: non sapendo chi sei, per trovare i tuoi dati ho bisogno del codice contenuto nel cookie <i>dragify_ga</i>. Copialo prima di scegliere «Cookie no», perché poi il cookie non c'è più. Se pensi che qualcosa non vada, puoi rivolgerti anche al <a href="https://www.garanteprivacy.it" target="_blank" rel="noopener">Garante per la protezione dei dati personali</a>.</p>
+<p>Fine delle cose serie. Good luck!</p>
+<p>Ultimo aggiornamento: 24 dicembre 2026.</p>
 </details></div>
 <div><h3>Font</h3><p>Anton e Montserrat, con licenza SIL Open Font License 1.1.</p></div>
 <p>I nomi sono giochi di parole. Le persone famose a cui somigliano non hanno a che fare con Dragify e non lo hanno approvato.</p>
