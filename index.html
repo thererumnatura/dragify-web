@@ -8,7 +8,7 @@
 <link rel="canonical" href="https://dragify.gianlucafazio.com/">
 <meta property="og:type" content="website"><meta property="og:locale" content="it_IT"><meta property="og:url" content="https://dragify.gianlucafazio.com/">
 <meta property="og:title" content="Dragify, il tuo battesimo drag"><meta property="og:description" content="Scrivi il tuo nome e scopri il tuo nome da drag queen.">
-<meta property="og:image" content="https://dragify.gianlucafazio.com/anteprima.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Due occhi chiusi con ciglia lunghissime, il logotipo Dragify e la scritta Il tuo battesimo drag">
+<meta property="og:image" content="https://dragify.gianlucafazio.com/anteprima.png?2"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Un nome da drag queen a lettere giganti, Tosca da Queen, e sotto il logotipo Dragify con la scritta Il tuo battesimo drag">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" id="tc" content="#E6007A"><meta name="color-scheme" content="dark">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Dragify">
@@ -17,53 +17,71 @@
 <style>
 @font-face{font-family:Anton;src:url(fonts/Anton.woff2) format("woff2");font-display:block}
 @font-face{font-family:Montserrat;font-weight:100 900;src:url(fonts/Montserrat.woff2) format("woff2");font-display:swap}
-:root{color-scheme:dark;--pk:#E6007A;--ci:#E8C9D8;--in:#2A1352;--ink:#fff;--h:100dvh}
+/* Le lettere dell'Europa centrale e orientale: si scaricano solo se un nome le usa. */
+@font-face{font-family:Anton;src:url(fonts/Anton-ext.woff2) format("woff2");font-display:block;unicode-range:U+0100-0130,U+0132-0151,U+0154-024F,U+1E00-1EFF}
+@font-face{font-family:Montserrat;font-weight:100 900;src:url(fonts/Montserrat-ext.woff2) format("woff2");font-display:swap;unicode-range:U+0100-0130,U+0132-0151,U+0154-024F,U+1E00-1EFF}
+/* Tutte le misure dei comandi sono in rem: sui telefoni 1rem vale 16 punti, sugli schermi grandi cresce con --z. */
+:root{color-scheme:dark;--pk:#E6007A;--ci:#E8C9D8;--in:#2A1352;--ink:#fff;--h:100dvh;--z:1;font-size:calc(16px*var(--z))}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;height:100%;overflow:hidden;background:var(--pk)}
-body{font:700 16px/1.3 Montserrat,Arial,sans-serif;color:var(--ink);-webkit-tap-highlight-color:transparent}
+body{font:700 1rem/1.3 Montserrat,Arial,sans-serif;color:var(--ink);-webkit-tap-highlight-color:transparent}
 canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 #ui{position:fixed;left:0;right:0;top:var(--o,0px);height:var(--h);display:flex;flex-direction:column;justify-content:space-between;pointer-events:none;transition:opacity .2s}
 #ui>*{pointer-events:auto}#ui,.go,input{text-transform:uppercase}
-#ui.off{opacity:0}.tight small{display:none}.kb #top{visibility:hidden}.tight form,.tight #res{padding-bottom:10px}#ui.off *{pointer-events:none!important}
-#top{display:flex;justify-content:space-between;align-items:center;padding:10px 20px;white-space:nowrap;font-weight:900;font-size:13px;pointer-events:none}
-form,#res{display:flex;gap:10px;padding:0 20px 18px;width:100%;max-width:640px;margin:0 auto}
-form{flex-wrap:wrap}form small{flex:1 0 100%;text-align:center;font-size:12px}
+#ui.off{opacity:0}.tight small{display:none}.kb #top{visibility:hidden}.tight form,.tight #res{padding-bottom:.625rem}#ui.off *{pointer-events:none!important}
+#top{display:flex;justify-content:space-between;align-items:center;padding:.625rem 1.25rem;white-space:nowrap;font-weight:900;font-size:.8125rem;pointer-events:none}
+#mark{height:1.5rem;width:auto;fill:#fff;display:block}
+form,#res{display:flex;gap:.625rem;padding:0 1.25rem 1.125rem;width:100%;max-width:40rem;margin:0 auto}
+form{flex-wrap:wrap}form small{flex:1 0 100%;text-align:center;font-size:.75rem}
 #res .go{flex:1}
-input{flex:1;height:58px;border:0;border-radius:0;background:#000;color:#fff;font:700 18px Montserrat,Arial,sans-serif;padding:0 18px;outline:0}
+input{flex:1;height:3.625rem;border:0;border-radius:0;background:#000;color:#fff;font:700 1.125rem Montserrat,Arial,sans-serif;padding:0 1.125rem;outline:0}
 input:autofill,input:-webkit-autofill{-webkit-text-fill-color:#fff;-webkit-box-shadow:inset 0 0 0 99px #000;box-shadow:inset 0 0 0 99px #000;caret-color:#fff}
 input::placeholder{color:var(--ci);opacity:1}
-.go{height:58px;border:0;background:#fff;color:#000;font:900 16px Montserrat,Arial,sans-serif;padding:0 22px;cursor:pointer;white-space:nowrap}
+.go{height:3.625rem;border:0;background:#fff;color:#000;font:900 1rem Montserrat,Arial,sans-serif;padding:0 1.375rem;cursor:pointer;white-space:nowrap}
 .go[disabled]{background:#0006;color:#fff;cursor:default}
 .go:active:not([disabled]){transform:scale(.97)}
-input:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
-#res .pk{background:#000;color:#fff}
-#top button{text-transform:inherit;pointer-events:auto;border:0;background:none;color:inherit;font:inherit;min-height:44px;padding:0 0 0 16px;cursor:pointer;white-space:nowrap}
-dialog{--ink:#fff;border:0;padding:0;margin:auto;background:#000;color:#fff;width:min(420px,calc(100vw - 32px));max-height:calc(100dvh - 32px);overflow:auto}
+input:focus-visible,button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+#again{background:#000;color:#fff}
+#top button{text-transform:inherit;pointer-events:auto;border:0;background:none;color:inherit;font:inherit;min-height:2.75rem;padding:0 0 0 1rem;cursor:pointer;white-space:nowrap}
+dialog{--ink:#fff;border:0;padding:0;margin:auto;background:#000;color:#fff;width:min(26.25rem,calc(100vw - 32px));max-height:calc(100dvh - 32px);overflow:auto}
 dialog::backdrop{background:#000a}
-.in{padding:22px;display:grid;gap:16px}
-.in h2,.in h3,.in p{margin:0}.in h2:focus{outline:0}.in h2{font:400 34px/1 Anton,sans-serif;text-transform:uppercase}.in h3{text-transform:uppercase;font-size:13px;font-weight:900;color:var(--ci)}.in p{font-size:15px;font-weight:600;margin-top:4px}
-.in .row{display:flex;gap:10px}.in .row .go{flex:1;text-align:center;text-decoration:none;display:grid;place-items:center}
+.in{padding:1.375rem;display:grid;gap:1rem}
+.in h2,.in h3,.in p{margin:0}.in h2:focus{outline:0}.in h2{font:400 2.125rem/1 Anton,sans-serif;text-transform:uppercase}.in h3{text-transform:uppercase;font-size:.8125rem;font-weight:900;color:var(--ci)}.in p{font-size:.9375rem;font-weight:600;margin-top:.25rem}
+.in .row{display:flex;gap:.625rem}.in .row .go{flex:1;text-align:center;text-decoration:none;display:grid;place-items:center}
 .in .pk{background:var(--pk);color:#fff}.in .line{background:#fff;color:#000}
-#show{display:grid;place-items:center}#card,#reel{display:block;position:static;width:auto;height:min(calc(100dvh - 344px),620px);max-width:100%;aspect-ratio:9/16;object-fit:contain}
-.seg{display:flex;border:2px solid #fff}.seg button{flex:1;min-height:44px;border:0;background:none;color:#fff;font:900 13px Montserrat,Arial,sans-serif;text-transform:uppercase;cursor:pointer}.seg [aria-pressed=true]{background:#fff;color:#000}
-#looks{display:flex;justify-content:center;gap:clamp(4px,2.4vw,10px)}#looks button{width:44px;height:44px;border:0;padding:0;font:400 26px/44px Anton,sans-serif;cursor:pointer}#looks [aria-pressed=true]{outline:3px solid #fff;outline-offset:3px}
-#bar{position:relative;height:58px;background:var(--in);overflow:hidden;display:grid;place-items:center}#bar i{position:absolute;inset:0;background:var(--pk);transform-origin:0 0;transform:scaleX(var(--p,0))}#bar b{position:relative;font-weight:900;font-size:13px;text-transform:uppercase}
-#tip{text-align:center;text-transform:uppercase;font-size:12px!important;font-weight:700!important;margin:-4px 0!important}
-@media(max-width:330px){#story .in{padding:14px}}
-@media(max-height:560px) and (orientation:landscape){#story{width:min(720px,calc(100vw - 32px))}#story .in{grid-template-columns:auto minmax(0,1fr);align-content:center;column-gap:28px}#show{grid-column:1;grid-row:1/9}#story .in>:not(#show):not(.sr){grid-column:2}#card,#reel{height:calc(100dvh - 76px)}}
-.logo{fill:var(--ci);width:240px;display:block}
-.in a{color:inherit;text-underline-offset:3px}#gt{display:block;width:100%;fill:var(--pk)}#gate p{font-size:14px;line-height:1.5;margin:0}#gate .age{display:inline-block;margin-left:.55em;padding:.12em .35em;border:2px solid;font-size:.86em;line-height:1.1}@media(max-width:340px){#gate .go{font-size:12px}}#gate .by{line-height:1.3}#gate .lead{font:400 clamp(26px,8vw,32px)/1.12 Anton,sans-serif;text-transform:uppercase}#gate .by{font-weight:900;text-transform:uppercase;font-size:13px}.col{display:grid;gap:10px}.col .go{width:100%;padding:0 8px;font-size:clamp(13px,4vw,16px)}#top #exp{padding:0 16px 0 0}
-.shut{border:0;background:none;color:#fff;font:900 13px Montserrat,Arial,sans-serif;text-transform:uppercase;min-height:44px;margin:-6px 0 -12px;cursor:pointer}
+.seg{display:flex;border:2px solid #fff}.seg button{flex:1;min-height:2.75rem;border:0;background:none;color:#fff;font:900 .8125rem Montserrat,Arial,sans-serif;text-transform:uppercase;cursor:pointer}.seg [aria-pressed=true]{background:#fff;color:#000}
+.shut{border:0;background:none;color:#fff;font:900 .8125rem Montserrat,Arial,sans-serif;text-transform:uppercase;min-height:2.75rem;padding:0 0 0 .75rem;cursor:pointer}
+/* Condividi: a tutto schermo sul telefono, un pannello al centro sugli schermi grandi. */
+#story{overflow:hidden}#story .in{padding:1rem;gap:.75rem;grid-template-rows:auto minmax(0,1fr)}
+#head{display:flex;align-items:center;justify-content:flex-end;gap:.25rem}#head .seg{flex:1}
+#show{position:relative;height:min(calc(100dvh - 17.5rem),46rem)}
+#card,#reel{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+#looks{display:flex;justify-content:center;gap:clamp(4px,2.4vw,.625rem)}#looks button{width:2.75rem;height:2.75rem;border:0;padding:0;font:400 1.625rem/2.75rem Anton,sans-serif;cursor:pointer}#looks [aria-pressed=true]{outline:3px solid #fff;outline-offset:3px}
+#bar{position:relative;height:3.625rem;background:var(--in);overflow:hidden;display:grid;place-items:center}#bar i{position:absolute;inset:0;background:var(--pk);transform-origin:0 0;transform:scaleX(var(--p,0))}#bar b{position:relative;font-weight:900;font-size:.8125rem;text-transform:uppercase}
+#tip{text-align:center;text-transform:uppercase;font-size:.75rem!important;font-weight:700!important;margin:-.25rem 0!important}
+#lid{pointer-events:none}
+@media(max-width:600px){#story{width:100vw;max-width:none;height:100dvh;max-height:none;margin:0}#story .in{height:100%;padding:.625rem 1.25rem 1.125rem}#show{height:auto}}
+@media(max-height:560px) and (orientation:landscape){#story{width:min(52rem,100vw);max-width:none;height:100dvh;max-height:none;margin:auto}#story .in{height:100%;padding:.625rem 1.25rem;grid-template:1fr repeat(4,auto) 1fr/auto minmax(0,1fr);column-gap:1.75rem;row-gap:.625rem}#show{grid-column:1;grid-row:1/-1;height:calc(100dvh - 1.25rem);width:calc((100dvh - 1.25rem)*.5625)}#story .in>:not(#show):not(.sr):not(#lid){grid-column:2}#head{grid-row:2}#looks{grid-row:3}#acts,#bar{grid-row:4}#tip{grid-row:5}}
+.in a{color:inherit;text-underline-offset:3px}
+/* Explicit: il testo scorre, i due pulsanti restano sempre in vista. */
+#gt{display:block;width:100%;fill:var(--pk)}#gate .in{padding-bottom:0}#gate p{font-size:.875rem;line-height:1.5;margin:0}#gate .age{display:inline-block;margin-left:.55em;padding:.12em .35em;border:2px solid;font-size:.86em;line-height:1.1}#gate .by{line-height:1.3}#gate .lead{font:400 clamp(26px,8vw,2rem)/1.12 Anton,sans-serif;text-transform:uppercase}#gate .by{font-weight:900;text-transform:uppercase;font-size:.8125rem}
+.col{display:grid;gap:.625rem;position:sticky;bottom:0;margin:0 -1.375rem;padding:.875rem 1.375rem 1.375rem;background:#000;border-top:2px solid transparent}.col.more{border-color:#fff}.col .go{width:100%;padding:0 .5rem;font-size:clamp(13px,4vw,1rem)}#gate .col p{text-align:center;font-weight:700}
+@media(max-width:340px){#gate .go{font-size:12px}}
+@media(max-height:560px) and (orientation:landscape){#gate{width:min(40rem,calc(100vw - 32px))}#gt{width:15rem}.col{grid-template-columns:1fr 1fr;padding-bottom:.875rem}#gate .col p{grid-column:1/3}.col .go{height:2.75rem;font-size:.75rem}}@media(max-height:330px){#gt{display:none}}
 @media(max-width:360px){input{padding:0 12px;font-size:16px}.go{padding:0 14px;font-size:15px}}
-@media(max-width:330px){#top{font-size:11px;padding:10px 16px}.go{padding:0 10px;font-size:14px}}
-#ask{position:absolute;left:20px;right:20px;bottom:112px;max-width:600px;margin:0 auto;padding:18px;background:#000;display:grid;gap:12px;text-transform:none}
-#ask h2{margin:0;text-wrap:balance;padding-right:40px;font:400 28px/1 Anton,sans-serif;text-transform:uppercase}#ask p{margin:0;font-size:14px;font-weight:600;line-height:1.4}#ask .row{display:flex;gap:10px}#ask .go{flex:1;padding:0 8px}
-#ask .x{position:absolute;top:4px;right:4px;width:48px;height:48px;border:0;background:none;color:#fff;font:900 38px/1 Montserrat,Arial,sans-serif;cursor:pointer}
-#lab:not([hidden])~span #inf span{display:none}
+@media(max-width:350px){#top{font-size:12px;padding:10px 16px}#mark{height:20px}#top button{padding-left:11px}}
+@media(max-width:330px){.go{padding:0 10px;font-size:14px}}
+#ask{position:absolute;left:1.25rem;right:1.25rem;bottom:6.75rem;max-width:37.5rem;margin:0 auto;padding:.875rem;background:#000;display:grid;gap:.625rem;text-transform:none}
+#ask h2{margin:0;text-wrap:balance;padding-right:2.25rem;font:400 1.375rem/1 Anton,sans-serif;text-transform:uppercase}#ask p{margin:0;font-size:.8125rem;font-weight:600;line-height:1.35}#ask .row{display:flex;gap:.625rem}#ask .go{flex:1;height:2.75rem;padding:0 .5rem;font-size:.875rem}
+#ask .x{position:absolute;top:0;right:0;width:2.75rem;height:2.75rem;border:0;background:none;padding:0;cursor:pointer}#ask .x::before,#ask .x::after{content:"";position:absolute;left:.75rem;top:calc(50% - 1.5px);width:1.25rem;height:3px;background:#fff;transform:rotate(45deg)}#ask .x::after{transform:rotate(-45deg)}
 .link{border:0;padding:0;background:none;color:inherit;font:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
-.kb #ask,.tight #ask{display:none}@media(max-width:330px){#ask{padding:14px}#ask p{font-size:13px}}@media(max-height:560px) and (orientation:landscape){#ask{bottom:104px;padding:14px;gap:8px}#ask .go{height:48px}}
-#info .seg{margin-top:10px}#info summary{font-size:15px;font-weight:900;min-height:44px;line-height:44px;cursor:pointer}#info details p,#info details ul{font-size:14px;margin:10px 0 0}#info details ul{padding-left:18px;font-weight:600}#info details li{margin-top:4px}
+.kb #ask,.tight #ask{display:none}
+@media(max-height:560px) and (orientation:landscape){#ask{max-width:52rem;padding:.75rem 1rem;gap:.375rem 1.25rem;grid-template-columns:minmax(0,1fr) auto;padding-right:3rem}#ask h2{padding:0}#ask h2,#ask p{grid-column:1}#ask .row{grid-column:2;grid-row:1/3;align-self:center}#ask .go{min-width:7rem}}
+/* Info: «Chiudi» resta in alto mentre si legge. */
+.bar{position:sticky;top:0;z-index:1;margin:-1.375rem -1.375rem -.75rem;padding:.25rem 1.375rem;background:#000;display:flex;justify-content:flex-end}
+.logo{fill:var(--ci);width:15rem;display:block}#priv{scroll-margin-top:3.75rem}
+#info .seg{margin-top:.625rem}#info summary{font-size:.9375rem;font-weight:900;min-height:2.75rem;line-height:2.75rem;cursor:pointer}#info details p,#info details ul{font-size:.875rem;margin:.625rem 0 0}#info details ul{padding-left:1.125rem;font-weight:600}#info details li{margin-top:.25rem}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -72,29 +90,28 @@ dialog::backdrop{background:#000a}
 <canvas id="c" aria-hidden="true"></canvas>
 <p class="sr" id="live" aria-live="polite"></p>
 <div id="ui" class="off" inert>
-  <div id="top"><button id="exp" type="button" aria-label="Versione explicit" aria-pressed="false">Explicit no</button><span id="lab" hidden></span><span><button id="snd" type="button" aria-label="Audio" aria-pressed="true">Audio sì</button><button id="inf" type="button">Info<span> e privacy</span></button></span></div>
-  <section id="ask" aria-labelledby="ak" hidden><h2 id="ak">Posso usare i cookie di Google per le statistiche?</h2><button class="x" id="ax" type="button" aria-label="Chiudi senza accettare">×</button>
+  <div id="top"><svg id="mark" viewBox="0 0 986.3 300" role="img" aria-label="Dragify"><path/></svg><span id="lab" hidden></span><span><button id="exp" type="button" aria-label="Explicit" aria-pressed="false">Explicit no</button><button id="snd" type="button" aria-label="Audio" aria-pressed="true">Audio sì</button><button id="inf" type="button" aria-label="Info e privacy">Info</button></span></div>
+  <section id="ask" aria-labelledby="ak" hidden><h2 id="ak">Posso usare i cookie di Google per le statistiche?</h2><button class="x" id="ax" type="button" aria-label="Chiudi senza accettare"></button>
     <p>Niente pubblicità e non ti profilo. Se rifiuti o non rispondi, conto solo visite, partite e condivisioni, senza sapere di chi sono. <button class="link" id="more" type="button">Cookie policy</button></p>
     <div class="row"><button class="go" id="an" type="button">Rifiuta</button><button class="go" id="ay" type="button">Accetta</button></div></section>
-  <form id="f"><label class="sr" for="n">Il tuo nome</label><input id="n" maxlength="40" autocomplete="off" autocapitalize="words" autocorrect="off" spellcheck="false" enterkeyhint="go" data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other" placeholder="Il tuo nome"><button class="go" id="go" disabled>Good Luck</button><small>(and don't f*ck it up)</small></form>
-  <div id="res" hidden><button class="go pk" id="shr" type="button">Condividi</button><button class="go" id="again" type="button">Ancora!</button></div>
+  <form id="f"><label class="sr" for="n">Il tuo nome</label><input id="n" maxlength="40" autocomplete="off" autocapitalize="words" autocorrect="off" spellcheck="false" enterkeyhint="go" data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other" placeholder="Il tuo nome"><button class="go" id="go" disabled>Good Luck</button><small>(and don’t f*ck it up)</small></form>
+  <div id="res" hidden><button class="go" id="shr" type="button">Condividi</button><button class="go" id="again" type="button">Ancora!</button></div>
 </div>
 <dialog id="story" aria-labelledby="sh"><div class="in"><h2 class="sr" id="sh" tabindex="-1" autofocus>Condividi il tuo nome</h2>
-<div class="seg" role="group" aria-label="Formato"><button type="button" id="still" aria-pressed="true">Locandina</button><button type="button" id="moving" aria-pressed="false">Video</button></div>
+<div id="head"><div class="seg" role="group" aria-label="Formato"><button type="button" id="still" aria-pressed="true">Locandina</button><button type="button" id="moving" aria-pressed="false">Video</button></div><button class="shut" id="bye" type="button">Chiudi</button></div>
 <div id="show"><img id="card" alt=""><canvas id="reel" width="540" height="960" role="img" hidden></canvas></div>
 <div id="looks" role="group" aria-label="Colore"></div>
 <div class="row" id="acts"><button class="go pk" id="send" type="button">Condividi</button><button class="go line" id="save" type="button">Salva</button></div>
 <div id="bar" role="progressbar" aria-label="Preparo il video" aria-valuemin="0" aria-valuemax="100" hidden><i></i><b></b></div>
-<p id="tip" hidden></p>
-<button class="shut" id="bye" type="button">Chiudi</button></div></dialog>
+<p id="tip" hidden></p><p class="sr" id="told" aria-live="polite"></p><canvas id="lid" aria-hidden="true" hidden></canvas></div></dialog>
 <dialog id="gate" aria-labelledby="gh"><div class="in"><svg id="gt" viewBox="0 0 986 300" aria-hidden="true"><text x="0" y="296" font-family="Anton" font-size="350" textLength="986" lengthAdjust="spacingAndGlyphs">EXPLICIT</text></svg>
 <h2 class="sr" id="gh" tabindex="-1" autofocus>Versione explicit</h2>
 <p class="lead">In questa versione ci sono nomi che potresti trovare offensivi.</p>
-<p>Alcuni richiamano insulti che le persone queer si sentono gridare per strada ogni giorno. Ma la potenza del drag è anche questa: prendere la parola con cui volevano umiliarti, metterle una parrucca, farne un nome d'arte e riderci sopra.</p>
-<p>A volte, però, una parola continua a fare male, anche dentro un gioco. Se non te la senti, c'è Dragify Classic, con oltre 150 nomi più leggeri e lo stesso spirito. E se un nome ti ferisce, <a href="mailto:gianluca@gianlucafazio.com?subject=Dragify">scrivimi</a>: lo tolgo.</p>
+<p>Alcuni richiamano insulti che le persone queer si sentono gridare per strada ogni giorno. Ma la potenza del drag è anche questa: prendere la parola con cui volevano umiliarti, metterle una parrucca, farne un nome d’arte e riderci sopra.</p>
+<p>A volte, però, una parola continua a fare male, anche dentro un gioco. Se non te la senti, c’è Dragify Classic, con oltre 150 nomi più leggeri e lo stesso spirito. E se un nome ti ferisce, <a href="mailto:gianluca@gianlucafazio.com?subject=Dragify">scrivimi</a>: lo tolgo.</p>
 <p class="by">Gianluca<br>Mother of the House</p>
-<div class="col"><button class="go pk" id="enter" type="button" aria-label="Gioca a Dragify Explicit, dai 18 anni in su">Gioca a Dragify Explicit<span class="age">18+</span></button><button class="go line" id="stay" type="button">Gioca a Dragify Classic</button></div></div></dialog>
-<dialog id="info" aria-labelledby="ih"><div class="in"><svg class="logo" viewBox="0 0 986.3 374" role="img" aria-label="Dragify"><path id="logo" d="M0 300V0H134.15Q186.81 0 213.41 17.98Q240.02 35.97 240.02 70.57V211.02Q240.02 253.64 215.77 276.82Q191.52 300 130.82 300ZM98.12 246.99H115.02Q141.91 246.99 141.91 230.97V76.19Q141.91 61.19 135.39 56.85Q128.88 52.5 108.92 52.5H98.12ZM252.02 300V0H329.34Q348.67 0 358.55 10.48Q368.43 20.97 371.79 39.8Q375.16 58.64 375.16 84.03Q375.16 108.58 369.93 123.24Q364.71 137.9 350.24 143.52Q362.13 146.42 366.93 157.59Q371.72 168.75 371.72 186.48V300H322.04V182.56Q322.04 169.43 317.53 166.28Q313.02 163.12 302.99 163.12V300ZM303.28 111.14H315.45Q325.9 111.14 325.9 84.03Q325.9 66.48 323.61 61.02Q321.32 55.57 315.02 55.57H303.28ZM387.16 300 411.5 0H496.98L520.89 300H473.21L469.63 251.59H439.28L436.13 300ZM442.86 203.69H465.77L454.74 51.14H452.45ZM586.87 300Q532.89 300 532.89 209.6V82.53Q532.89 0 594.74 0Q620.23 0 633.83 11.97Q647.44 23.94 652.59 46.88Q657.74 69.81 657.74 102.79H608.49V76.67Q608.49 67.13 606.27 60.69Q604.05 54.24 597.04 54.24Q588.3 54.24 585.51 61.1Q582.72 67.97 582.72 76.17V218.97Q582.72 230.86 585.37 238.31Q588.02 245.76 595.75 245.76Q603.77 245.76 606.41 238.31Q609.06 230.86 609.06 218.64V176.62H595.6V125.73H657.17V297.32H636.98L628.39 272.54Q615.22 300 586.87 300ZM669.74 300V0H718.43V300ZM730.43 300V0H831.23V58.47H781.11V106.19H828.65V163.98H781.11V300ZM888.25 300V201.31L843.23 0H899.15L914.85 101.59L930.55 0H986.31L941.45 201.31V300Z"/><text x="0" y="373" font-family="Anton" font-size="69.8" textLength="986.3" lengthAdjust="spacingAndGlyphs">IL TUO BATTESIMO DRAG</text></svg>
+<div class="col"><p id="off" role="alert" hidden>Manca la connessione: i nomi non sono arrivati. Riprova.</p><button class="go pk" id="enter" type="button" aria-label="Gioca a Dragify Explicit, dai 18 anni in su">Gioca a Dragify Explicit<span class="age">18+</span></button><button class="go line" id="stay" type="button">Gioca a Dragify Classic</button></div></div></dialog>
+<dialog id="info" aria-labelledby="ih"><div class="in"><div class="bar"><button class="shut" id="shut" type="button">Chiudi</button></div><svg class="logo" viewBox="0 0 986.3 374" role="img" aria-label="Dragify"><path id="logo" d="M0 300V0H134.15Q186.81 0 213.41 17.98Q240.02 35.97 240.02 70.57V211.02Q240.02 253.64 215.77 276.82Q191.52 300 130.82 300ZM98.12 246.99H115.02Q141.91 246.99 141.91 230.97V76.19Q141.91 61.19 135.39 56.85Q128.88 52.5 108.92 52.5H98.12ZM252.02 300V0H329.34Q348.67 0 358.55 10.48Q368.43 20.97 371.79 39.8Q375.16 58.64 375.16 84.03Q375.16 108.58 369.93 123.24Q364.71 137.9 350.24 143.52Q362.13 146.42 366.93 157.59Q371.72 168.75 371.72 186.48V300H322.04V182.56Q322.04 169.43 317.53 166.28Q313.02 163.12 302.99 163.12V300ZM303.28 111.14H315.45Q325.9 111.14 325.9 84.03Q325.9 66.48 323.61 61.02Q321.32 55.57 315.02 55.57H303.28ZM387.16 300 411.5 0H496.98L520.89 300H473.21L469.63 251.59H439.28L436.13 300ZM442.86 203.69H465.77L454.74 51.14H452.45ZM586.87 300Q532.89 300 532.89 209.6V82.53Q532.89 0 594.74 0Q620.23 0 633.83 11.97Q647.44 23.94 652.59 46.88Q657.74 69.81 657.74 102.79H608.49V76.67Q608.49 67.13 606.27 60.69Q604.05 54.24 597.04 54.24Q588.3 54.24 585.51 61.1Q582.72 67.97 582.72 76.17V218.97Q582.72 230.86 585.37 238.31Q588.02 245.76 595.75 245.76Q603.77 245.76 606.41 238.31Q609.06 230.86 609.06 218.64V176.62H595.6V125.73H657.17V297.32H636.98L628.39 272.54Q615.22 300 586.87 300ZM669.74 300V0H718.43V300ZM730.43 300V0H831.23V58.47H781.11V106.19H828.65V163.98H781.11V300ZM888.25 300V201.31L843.23 0H899.15L914.85 101.59L930.55 0H986.31L941.45 201.31V300Z"/><text x="0" y="373" font-family="Anton" font-size="69.8" textLength="986.3" lengthAdjust="spacingAndGlyphs">IL TUO BATTESIMO DRAG</text></svg>
 <h2 id="ih" class="sr" tabindex="-1" autofocus>Dragify, il tuo battesimo drag</h2>
 <p>Dragify è un generatore di nomi da drag queen. Tutti i nomi vengono da una lista curata a mano.</p>
 <div><h3>Gianluca Fazio</h3><p>Ho ideato Dragify e ho scelto i nomi uno per uno. Se uno ti ferisce, <a href="mailto:gianluca@gianlucafazio.com?subject=Dragify">scrivimi</a>: lo tolgo.</p><p><a href="https://gianlucafazio.com" target="_blank" rel="noopener">gianlucafazio.com</a></p></div>
@@ -104,32 +121,32 @@ dialog::backdrop{background:#000a}
 <div class="seg" role="group" aria-label="La tua scelta sui cookie di Google Analytics"><button type="button" id="cy" aria-pressed="false">Cookie sì</button><button type="button" id="cn" aria-pressed="true">Cookie no</button></div>
 <p>Puoi cambiare idea quando vuoi, da qui.</p>
 <details id="full"><summary>Informativa completa</summary>
-<p><b>Chi c'è dietro Dragify.</b> Mi chiamo Gianluca Fazio, qui dentro sono la Mother of the House e per la legge sono il titolare del trattamento dei dati. Per qualsiasi domanda puoi scrivermi a <a href="mailto:gianluca@gianlucafazio.com?subject=Dragify%2C%20privacy">gianluca@gianlucafazio.com</a>.</p>
-<p><b>Che cosa resta sul tuo dispositivo.</b> Il nome che scrivi, la locandina e il video restano sul tuo dispositivo, a meno che non sia tu a condividerli. Il browser tiene in memoria anche i nomi drag già usciti, così non si ripetono, la scelta dell'audio e la tua risposta sui cookie. Sono informazioni che servono a far funzionare il gioco, e io non le vedo.</p>
+<p><b>Chi c’è dietro Dragify.</b> Mi chiamo Gianluca Fazio, qui dentro sono la Mother of the House e per la legge sono il titolare del trattamento dei dati. Per qualsiasi domanda puoi scrivermi a <a href="mailto:gianluca@gianlucafazio.com?subject=Dragify%2C%20privacy">gianluca@gianlucafazio.com</a>.</p>
+<p><b>Che cosa resta sul tuo dispositivo.</b> Il nome che scrivi, la locandina e il video restano sul tuo dispositivo, a meno che non sia tu a condividerli. Il browser tiene in memoria anche i nomi drag già usciti, così non si ripetono, la scelta dell’audio e la tua risposta sui cookie. Sono informazioni che servono a far funzionare il gioco, e io non le vedo.</p>
 <p><b>Che cosa conto sempre, senza cookie.</b> Conto le visite, le partite iniziate e finite, le condivisioni e quante persone accettano o rifiutano i cookie. Divido questi numeri per versione del gioco, tipo di dispositivo e sito da cui si arriva. Il conteggio lo fa il server di gianlucafazio.com, ospitato da Aruba: non salva il tuo indirizzo IP, non ti assegna un codice e, se torni, non ti riconosce. Una volta al giorno manda a Google Analytics solo i totali. La base giuridica è il legittimo interesse a sapere quanto si gioca.</p>
 <p><b>Se non accetti i cookie.</b> Giochi normalmente e il sito non ne usa nessuno. Il tuo browser non si collega a Google: a Google arrivano solo i totali del giorno.</p>
-<p><b>Chi ospita il gioco.</b> Il sito sta su GitHub, un servizio americano che registra l'indirizzo IP di chiunque apra la pagina, per motivi di sicurezza. La base giuridica è il legittimo interesse a proteggere il sito. Trovi i dettagli nell'<a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener">informativa di GitHub</a>.</p>
+<p><b>Chi ospita il gioco.</b> Il sito sta su GitHub, un servizio americano che registra l’indirizzo IP di chiunque apra la pagina, per motivi di sicurezza. La base giuridica è il legittimo interesse a proteggere il sito. Trovi i dettagli nell’<a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener">informativa di GitHub</a>.</p>
 <p><b>Se accetti i cookie.</b> Google Analytics mi dice:</p>
-<ul><li>quante partite giochi e a che punto smetti;</li><li>quali nomi drag ti escono e quali condividi;</li><li>se giochi alla versione Classic o a quella Explicit;</li><li>che formato e che colore scegli per condividere il nome, se tieni l'audio acceso e se apri le informazioni sul gioco;</li><li>quanto ci mettono a caricarsi il gioco e il video;</li><li>da quale sito o link arrivi, che dispositivo e che browser usi, in che lingua, e più o meno da dove ti colleghi. La zona la ricava Google dall'indirizzo IP, che poi non conserva.</li></ul>
+<ul><li>quante partite giochi e a che punto smetti;</li><li>quali nomi drag ti escono e quali condividi;</li><li>se giochi alla versione Classic o a quella Explicit;</li><li>che formato e che colore scegli per condividere il nome, se tieni l’audio acceso e se apri le informazioni sul gioco;</li><li>quanto ci mettono a caricarsi il gioco e il video;</li><li>da quale sito o link arrivi, che dispositivo e che browser usi, in che lingua, e più o meno da dove ti colleghi. La zona la ricava Google dall’indirizzo IP, che poi non conserva.</li></ul>
 <p>Queste informazioni mi servono per capire quali nomi funzionano e che cosa posso migliorare. La base giuridica è il tuo consenso. Se hai meno di 14 anni, scegli «Cookie no».</p>
-<p><b>Quali sono i cookie.</b> Sono due. Il primo si chiama <i>dragify_ga</i> e serve a riconoscere il tuo browser quando torni a giocare. Il secondo si chiama <i>dragify_ga_</i> seguito da un codice, e serve a collegare quello che fai durante la stessa visita. Nessuno dei due contiene il tuo nome. Scadono dodici mesi dopo l'ultima visita.</p>
+<p><b>Quali sono i cookie.</b> Sono due. Il primo si chiama <i>dragify_ga</i> e serve a riconoscere il tuo browser quando torni a giocare. Il secondo si chiama <i>dragify_ga_</i> seguito da un codice, e serve a collegare quello che fai durante la stessa visita. Nessuno dei due contiene il tuo nome. Scadono dodici mesi dopo l’ultima visita.</p>
 <p><b>A chi arrivano i dati.</b> A Google Ireland Limited, che li elabora per conto mio. Possono essere trasferiti anche negli Stati Uniti, con le garanzie previste dal Data Privacy Framework e dalle clausole contrattuali standard. Se vuoi approfondire, <a href="https://policies.google.com/technologies/partner-sites?hl=it" target="_blank" rel="noopener">Google spiega qui come usa i dati</a>.</p>
 <p><b>Per quanto tempo li conservo.</b> I dati di ogni visita vengono cancellati dopo 14 mesi, e a quel punto restano solo i numeri complessivi. I totali del conteggio senza cookie restano sul server per due anni, poi si cancellano da soli. Se accetti i cookie, te lo richiedo dopo un anno. Se non li accetti, dopo sei mesi.</p>
 <p><b>Se cambi idea.</b> Torna qui e scegli «Cookie no»: i due cookie vengono cancellati e da quel momento resta solo il conteggio senza cookie. I dati raccolti fino ad allora restano fino alla scadenza, ma se me lo chiedi li cancello prima.</p>
-<p><b>I tuoi diritti.</b> Puoi chiedermi di vedere i tuoi dati, di correggerli, di cancellarli o di averne una copia. Puoi anche chiedermi di limitarne l'uso, oppure opporti. Basta un'email. Non sapendo chi sei, per trovare i tuoi dati ho bisogno del codice contenuto nel cookie <i>dragify_ga</i>. Copialo prima di scegliere «Cookie no», perché poi il cookie non c'è più. Se pensi che qualcosa non vada, puoi rivolgerti anche al <a href="https://www.garanteprivacy.it" target="_blank" rel="noopener">Garante per la protezione dei dati personali</a>.</p>
+<p><b>I tuoi diritti.</b> Puoi chiedermi di vedere i tuoi dati, di correggerli, di cancellarli o di averne una copia. Puoi anche chiedermi di limitarne l’uso, oppure opporti. Basta un’email. Non sapendo chi sei, per trovare i tuoi dati ho bisogno del codice contenuto nel cookie <i>dragify_ga</i>. Copialo prima di scegliere «Cookie no», perché poi il cookie non c’è più. Se pensi che qualcosa non vada, puoi rivolgerti anche al <a href="https://www.garanteprivacy.it" target="_blank" rel="noopener">Garante per la protezione dei dati personali</a>.</p>
 <p>Ultimo aggiornamento: 24 dicembre 2026.</p>
 </details></div>
 <div><h3>Font</h3><p>Anton e Montserrat, con licenza SIL Open Font License 1.1.</p></div>
 <p>I nomi sono giochi di parole. Le persone famose a cui somigliano non hanno a che fare con Dragify e non lo hanno approvato.</p>
-<p>Dragify è un progetto indipendente, non affiliato a RuPaul's Drag Race né ai suoi titolari.</p>
-<div class="row"><button class="go line" id="shut" type="button">Chiudi</button></div></div></dialog>
+<p>Dragify è un progetto indipendente, non affiliato a RuPaul’s Drag Race né ai suoi titolari.</p></div></dialog>
 <script>
 {
 // ---------- Dati e colori ----------
 const PK='#E6007A',CI='#E8C9D8',IN='#2A1352',BK='#000',WH='#fff',AC='#E6FF00';
 // I vestiti della locandina: fondo e tinta. Nel gioco il risultato è sempre rosa, gli altri si scelgono quando condividi.
 const LOOKS=[['Rosa',PK,WH],['Cipria',CI,BK],['Indaco',IN,CI],['Acido',AC,BK],['Nero',BK,PK]];
-const CLEAN=["Monica di Monza", "Judy Gardaland", "Jane Sfonda", "Katy Perdy", "Rita Dalla in Chiesa", "Flavia col Vento", "Antonella Credici", "Santa Rita S'Accascia", "Tosca da Queen", "Gioia Tauro", "Martina Franca", "Franca Villa", "Nel mio intimo Cecilia", "Charlize Terròn", "Sabrina Salerno-Reggio Calabria", "Conchita ma anche Contarzan", "Juliette Finoche", "Meryl Strippa", "Virna Leasing", "Loredana L’houcciso", "Kitty GaGa", "Ke$ha Quetta", "Kelly Clacson", "Ficona Pop", "Annamaria Friendzone", "Fraida Kahlo", "Orgetta Berti", "Laura Freddi Kruger", "Lana Del Reykjavík", "Maria Teresa Rutta", "Aida Lyesbica", "Gina LOL La Frigida", "Hannah Mentana", "Maina Gioia", "Morta sui Tubi", "Rosanna La Bertuccia", "Christina In Galera", "Xenax", "Alicia Chi?", "Tamara de Lesbika", "Alyssa Milano Marittima", "Salsa di Sonia", "Drag Dealer", "Ivana In Spagna", "Claudia Swiffer", "Diletta Milano", "Naomi in Camper", "Vegan Gayle", "Pazza di Spagna", "Virna Khaleesi", "Ru Pollon", "Sophie Guetta", "Alessandra Carnale", "Brienne de Tartare", "Drag Cula", "Mary Per Caso", "Smarrita Franklin", "Laura Chiatta", "Ara Nelle Vigne", "Maria Teresa Brutal", "Maria Elena nei Boschi", "Rihanna Fallace", "Adriana Golpe", "Whitney Hustion", "Claudia Kolma", "Rumena Power", "Fiona Gay", "Araba Felice", "Moira Cinese", "Juicy Ferreri", "Ivana Kedavra", "Ornella Vagoni", "Ansia Argento", "Ivana Drunk", "Milva Jovovich", "Sandra Mandarini", "Tenia Lady", "Leather Parisi", "Larissa Cassi", "Parcella Bella", "Greta Tumblr", "Shania Taiwan", "Shania Twerk", "Shania Twink", "Shania Twinings", "Shania Twilight", "Barbara d’URSS", "Stefania Urlando", "Cher Nobyl", "Michelle Pfizer", "Bree Va Nei Kampi", "Jessica Scialba", "Kylie Misnob", "Viakal Vento", "Sushi Blady", "Silk Evìl", "Ambra Kadabra", "Diletta Galeotta", "Loretta Gorgeous", "Raglia’n Air", "Diletta Leprotta", "Cher Costanza", "Icardi B", "Carla Brownie", "~ Swinton", "Madre Matura", "Margherita Crack", "Piena degli Esposti", "Occidentali’s Carla", "Amara Maionchi", "Lista Evangelinda", "Brigitte Merlot", "Agguerrita Montalcini", "Uma Pullman", "Nicky Lista", "Nicky L’Insta", "Dolly Parto", "Non m’Elodie", "Chill Cooper", "Nicole Minnette", "Sportiva Zanicchi", "Lorella Cucchiaini", "Sudan Sarandon", "Lola Ponzu", "Rina Zina", "Judy Lee", "Smascella Bella", "Catering Zeta Jones", "Betty Poop", "Hello Spank", "Money Goldie", "Lara Clette", "Didi Domodossola", "Penny Ciellina", "Katia Marano", "Veuve Cliché", "Hornella Mou", "Samantha Degradé", "Pere Lisa", "PrEP à Pig", "Ornella Mutui", "Skin Claire", "Matura Morta", "Rossa Valentina", "Chili e Gina", "Sansa Star", "Marie En Toilette", "Party Gianna", "Marta Igienica", "Agatha Christicchi", "Giuliana the CEO"];
+const curl=x=>x.replace(/'/g,'’');
+const CLEAN=["Monica di Monza", "Judy Gardaland", "Jane Sfonda", "Katy Perdy", "Rita Dalla in Chiesa", "Flavia col Vento", "Antonella Credici", "Santa Rita S'Accascia", "Tosca da Queen", "Gioia Tauro", "Martina Franca", "Franca Villa", "Nel mio intimo Cecilia", "Charlize Terròn", "Sabrina Salerno-Reggio Calabria", "Conchita ma anche Contarzan", "Juliette Finoche", "Meryl Strippa", "Virna Leasing", "Loredana L’houcciso", "Kitty GaGa", "Ke$ha Quetta", "Kelly Clacson", "Ficona Pop", "Annamaria Friendzone", "Fraida Kahlo", "Orgetta Berti", "Laura Freddi Kruger", "Lana Del Reykjavík", "Maria Teresa Rutta", "Aida Lyesbica", "Gina LOL La Frigida", "Hannah Mentana", "Maina Gioia", "Morta sui Tubi", "Rosanna La Bertuccia", "Christina In Galera", "Xenax", "Alicia Chi?", "Tamara de Lesbika", "Alyssa Milano Marittima", "Salsa di Sonia", "Drag Dealer", "Ivana In Spagna", "Claudia Swiffer", "Diletta Milano", "Naomi in Camper", "Vegan Gayle", "Pazza di Spagna", "Virna Khaleesi", "Ru Pollon", "Sophie Guetta", "Alessandra Carnale", "Brienne de Tartare", "Drag Cula", "Mary Per Caso", "Smarrita Franklin", "Laura Chiatta", "Ara Nelle Vigne", "Maria Teresa Brutal", "Maria Elena nei Boschi", "Rihanna Fallace", "Adriana Golpe", "Whitney Hustion", "Claudia Kolma", "Rumena Power", "Fiona Gay", "Araba Felice", "Moira Cinese", "Juicy Ferreri", "Ivana Kedavra", "Ornella Vagoni", "Ansia Argento", "Ivana Drunk", "Milva Jovovich", "Sandra Mandarini", "Tenia Lady", "Leather Parisi", "Larissa Cassi", "Parcella Bella", "Greta Tumblr", "Shania Taiwan", "Shania Twerk", "Shania Twink", "Shania Twinings", "Shania Twilight", "Barbara d’URSS", "Stefania Urlando", "Cher Nobyl", "Michelle Pfizer", "Bree Va Nei Kampi", "Jessica Scialba", "Kylie Misnob", "Viakal Vento", "Sushi Blady", "Silk Evìl", "Ambra Kadabra", "Diletta Galeotta", "Loretta Gorgeous", "Raglia’n Air", "Diletta Leprotta", "Cher Costanza", "Icardi B", "Carla Brownie", "~ Swinton", "Madre Matura", "Margherita Crack", "Piena degli Esposti", "Occidentali’s Carla", "Amara Maionchi", "Lista Evangelinda", "Brigitte Merlot", "Agguerrita Montalcini", "Uma Pullman", "Nicky Lista", "Nicky L’Insta", "Dolly Parto", "Non m’Elodie", "Chill Cooper", "Nicole Minnette", "Sportiva Zanicchi", "Lorella Cucchiaini", "Sudan Sarandon", "Lola Ponzu", "Rina Zina", "Judy Lee", "Smascella Bella", "Catering Zeta Jones", "Betty Poop", "Hello Spank", "Money Goldie", "Lara Clette", "Didi Domodossola", "Penny Ciellina", "Katia Marano", "Veuve Cliché", "Hornella Mou", "Samantha Degradé", "Pere Lisa", "PrEP à Pig", "Ornella Mutui", "Skin Claire", "Matura Morta", "Rossa Valentina", "Chili e Gina", "Sansa Star", "Marie En Toilette", "Party Gianna", "Marta Igienica", "Agatha Christicchi", "Giuliana the CEO"].map(curl);
 const $=i=>document.getElementById(i),cv=$('c');
 const veil=x=>{$('ui').classList.toggle('off',!!x);$('ui').inert=!!x};
 // Nel browser restano solo i nomi già usciti, la scelta dell'audio e quella sui cookie.
@@ -139,11 +156,14 @@ const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),ss=(t,a,b)=>{t=cl((t-a)/(b-a));return t*t*(3-2*t)},out=(t,a,b)=>1-(1-cl((t-a)/(b-a)))**4,inn=(t,a,b)=>cl((t-a)/(b-a))**3;
 // W e H sono la tela com'è davvero sullo schermo. S è l'altezza libera dalla tastiera, O quanto Safari ha spostato la pagina
 // per mostrare il campo: titolo e controlli si dispongono con gli stessi S e O, quindi non si sovrappongono mai.
-let W=0,H=0,S=0,O=0,aim=[0,0];
+// Z ingrandisce comandi, firme e ciglia sugli schermi grandi. Sui telefoni e sui tablet vale 1.
+let W=0,H=0,S=0,O=0,Z=1,aim=[0,0];
 const tight=()=>S<300,typing=()=>document.activeElement===$('n'),snug=()=>typing()&&(tight()||S<H-100);
-let room=0;function lay(){const u=$('ui');document.documentElement.style.setProperty('--h',S+'px');document.documentElement.style.setProperty('--o',O+'px');u.classList.toggle('tight',tight());u.classList.toggle('kb',snug());room=$('ask').offsetHeight}
+let room=0;function lay(){const u=$('ui');document.documentElement.style.setProperty('--h',S+'px');document.documentElement.style.setProperty('--o',O+'px');u.classList.toggle('tight',tight());u.classList.toggle('kb',snug());room=$('ask').offsetHeight;
+  // Il banner si conta solo quando si vede davvero.
+  if(room&&!counts&&arrival&&!bannered&&mode==='home'){bannered=true;tot('mostrata')}}
 function size(){const d=Math.min(devicePixelRatio||1,2),v=visualViewport,w=cv.clientWidth,h=cv.clientHeight,zoom=v&&v.scale>1.01;
-  if(w!==W||h!==H||cv.width!==Math.round(w*d)){const same=w===W;W=w;H=h;cv.width=Math.round(w*d);cv.height=Math.round(h*d);c.setTransform(d,0,0,d,0,0);if(!same||!aim[0])S=0}
+  if(w!==W||h!==H||cv.width!==Math.round(w*d)){const same=w===W;W=w;H=h;Z=cl(Math.min(W/1200,H/700),1,2);document.documentElement.style.setProperty('--z',Z.toFixed(3));cv.width=Math.round(w*d);cv.height=Math.round(h*d);c.setTransform(d,0,0,d,0,0);if(!same||!aim[0])S=0}
   const s=v&&!zoom?Math.min(H,v.height):H;aim=[s,v&&!zoom?Math.max(0,Math.min(H-s,v.offsetTop)):0];if(!S||calm)[S,O]=aim;lay()}
 // La tastiera sale e scende: i pezzi la seguono, invece di saltare.
 function glide(){if(S===aim[0]&&O===aim[1])return;const go=(a,b)=>Math.abs(b-a)<1?b:a+(b-a)*.3;S=go(S,aim[0]);O=go(O,aim[1]);lay()}
@@ -151,17 +171,26 @@ addEventListener('resize',size);addEventListener('scroll',size);for(const e of['
 $('n').addEventListener('focus',()=>setTimeout(size,60));$('n').addEventListener('blur',()=>{size();setTimeout(()=>{scrollTo(0,0);size()},80);setTimeout(size,500)});
 
 // ---------- Il manifesto: ogni riga da un bordo all'altro ----------
-const ink={};
-function box(s){if(ink[s])return ink[s];c.save();c.font='100px Anton';c.textAlign='left';c.textBaseline='alphabetic';const m=c.measureText(s);c.restore();
+// Le lettere che mancano ad Anton passano a un altro carattere pesante. Quelle dell'Europa centrale e orientale hanno un file loro.
+const AN='100px Anton,"Arial Black",Impact,sans-serif',ink={};
+const letters=t=>{if(/[\u0100-\u024f\u1e00-\u1eff]/.test(t))Promise.all([document.fonts.load('100px Anton',t.toUpperCase()),document.fonts.load('900 14px Montserrat',t.toUpperCase())]).then(()=>{for(const k in ink)delete ink[k];memo.clear()}).catch(()=>{})};
+// Ripulisce quello che si scrive: spazi doppi, trattini di fila o in fondo, apostrofi dritti.
+const tidy=t=>curl(t).trim().replace(/\s+/g,' ').replace(/[-‐‑‒–—―]+/g,'-').replace(/(^|\s)-+|-+(?=\s|$)/g,'$1').trim();
+function box(s){if(ink[s])return ink[s];c.save();c.font=AN;c.textAlign='left';c.textBaseline='alphabetic';const m=c.measureText(s);c.restore();
   return ink[s]={l:m.actualBoundingBoxLeft,w:m.actualBoundingBoxLeft+m.actualBoundingBoxRight,a:m.actualBoundingBoxAscent,h:m.actualBoundingBoxAscent+m.actualBoundingBoxDescent}}
+// Una preposizione da sola su una riga diventerebbe la parola più grande del nome.
+const JOIN=/^(DA|DI|DE|DEL|D[’E]|DEGLI|DALLA|IN|NEI|NELLE|LA|IL|LO|E|À|MA|CON|COL|SUI|THE|EN|VA|MIO|PER)$/;
 const memo=new Map();
 function split(name,w,h){const key=name+'|'+Math.round(w)+'|'+Math.round(h);if(memo.has(key))return memo.get(key);
-  const p=[];name.toUpperCase().trim().split(/\s+/).forEach(x=>x.split('-').forEach((y,i,a)=>p.push([y+(i<a.length-1?'-':''),i===0])));
+  const p=[],q=name.toUpperCase().trim().split(/\s+/);
+  // Un segno da solo, come la tilde di «~ Swinton», resta attaccato alla parola che segue.
+  for(let i=q.length-2;i>=0;i--)if(/^[^\p{L}\p{N}\p{Extended_Pictographic}]+$/u.test(q[i]))q.splice(i,2,q[i]+' '+q[i+1]);
+  q.forEach(x=>x.split('-').forEach((y,i,a)=>p.push([y+(i<a.length-1?'-':''),i===0])));
   let best=null;const n=Math.min(p.length,8);
   for(let k=0;k<1<<(n-1);k++){const L=[p[0][0]];for(let i=1;i<p.length;i++)if(i<n&&k>>(i-1)&1)L.push(p[i][0]);else L[L.length-1]+=(p[i][1]?' ':'')+p[i][0];
     if(L.some(l=>!l))continue;
     const hs=L.map(l=>box(l).h*w/box(l).w),need=h/hs.reduce((a,b)=>a+b,0),st=cl(need,.75,1.9),e=Math.log(need/st);
-    const cost=(e>0?e*1.5:-e*6)+Math.abs(Math.log(st))+.8*Math.log(Math.max(...hs)/Math.min(...hs));
+    const cost=(e>0?e*1.5:-e*6)+Math.abs(Math.log(st))+.8*Math.log(Math.max(...hs)/Math.min(...hs))+(L.some(l=>JOIN.test(l))?1.2:0);
     if(!best||cost<best.cost)best={L,hs,cost}}
   if(memo.size>400)memo.clear();memo.set(key,best);return best}
 // Disegna le righe in un riquadro; `o.w[i]` allarga una riga, `o.x(i)` la sposta, `o.k(i)` la inclina.
@@ -170,12 +199,15 @@ function poster(name,x,y,w,h,col,o={}){
   const n=b.L.length,free=h-g*(n-1),max=o.max||2.5;let ws=b.hs.map((v,i)=>v*(o.w&&o.w[i]||1)),sum=ws.reduce((a,v)=>a+v,0);
   const nat=b.hs.reduce((a,v)=>a+v,0),tot=Math.min(free,nat*max);let yy=y+(h-tot-g*(n-1))/2;const R=[];
   for(let i=0;i<n;i++){const m=box(b.L[i]),rh=ws[i]/sum*tot;R.push([yy,rh]);const dx=o.x?o.x(i,n):0;
-    if(dx>-W*1.2&&dx<W*1.2){c.save();c.translate(x+dx,yy);if(o.k)c.transform(1,0,o.k(i,n),1,-o.k(i,n)*rh/2,0);c.scale(w/m.w,rh/m.h);c.font='100px Anton';c.textAlign='left';c.textBaseline='alphabetic';c.fillStyle=col;c.fillText(b.L[i],m.l,m.a);c.restore()}
+    if(dx>-W*1.2&&dx<W*1.2){c.save();c.translate(x+dx,yy);if(o.k)c.transform(1,0,o.k(i,n),1,-o.k(i,n)*rh/2,0);c.scale(w/m.w,rh/m.h);c.font=AN;c.textAlign='left';c.textBaseline='alphabetic';c.fillStyle=col;c.fillText(b.L[i],m.l,m.a);c.restore()}
     yy+=rh+g}
   return R}
 
+// Una frase fissa può andare a capo in più modi: vince quello che riempie lo spazio stirando meno le lettere.
+const pick=(alts,w,h)=>{let best=null,min=1e9;for(const L of alts){const hs=L.map(l=>box(l).h*w/box(l).w),k=Math.log((h-w*.028*(L.length-1))/hs.reduce((a,b)=>a+b,0)/1.1),e=k<0?-k*1.2:k;if(e<min){min=e;best=L}}return best};
+
 // Una riga sola, larga e alta quanto serve.
-function row(t,x,y,w,h,col){const m=box(t);c.save();c.translate(x,y);c.scale(w/m.w,h/m.h);c.font='100px Anton';c.textAlign='left';c.textBaseline='alphabetic';c.fillStyle=col;c.fillText(t,m.l,m.a);c.restore()}
+function row(t,x,y,w,h,col){const m=box(t);c.save();c.translate(x,y);c.scale(w/m.w,h/m.h);c.font=AN;c.textAlign='left';c.textBaseline='alphabetic';c.fillStyle=col;c.fillText(t,m.l,m.a);c.restore()}
 
 // ---------- Le ciglia ----------
 let shut=false;const X0=c;
@@ -301,22 +333,28 @@ let away=0;document.addEventListener('visibilitychange',()=>{if(document.hidden)
 
 // ---------- Stato ----------
 let mode='intro',t0=0,guest='',drag='',pop=0,rows=[],spring=[],hot=-1,hx=0,homeT=performance.now(),back=0,startAt=0;
-const HOME=['SCOPRI','IL TUO NOME','DA DRAG','QUEEN'],ok=s=>/[\p{L}\p{N}\p{Extended_Pictographic}]/u.test(s);
+const HOME=[['SCOPRI','IL TUO NOME DA','DRAG','QUEEN'],['SCOPRI','IL TUO NOME DA','DRAG QUEEN'],['SCOPRI IL TUO NOME DA','DRAG QUEEN'],['SCOPRI IL TUO NOME DA DRAG QUEEN']],BYE=[['SASHAY','AWAY'],['SASHAY AWAY']],ok=s=>/[\p{L}\p{N}\p{Extended_Pictographic}]/u.test(s);
 const mix=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 // Le due versioni hanno ognuna la sua memoria. In EXPLICIT escono due nomi spinti ogni nome classico.
 let NAMES=CLEAN,HOT=null,hotOn=false,turn=0;
 const deck=(L,k)=>{let bag=[],seen=(mem(k)||'').split('|').filter(x=>L.includes(x));return()=>{if(!bag.length){bag=mix(L.filter(x=>!seen.includes(x)));if(!bag.length){const last=seen.pop();seen=[];bag=mix(L.filter(x=>x!==last))}}const x=bag.pop();seen.push(x);mem(k,seen.join('|'));return x}};
 const plain=deck(CLEAN,'usciti');let spicy=null;
 const draw1=()=>hotOn&&turn++%3<2?spicy():plain();
-const strips=()=>{const n=Math.max(5,Math.min(9,Math.round((H/118-1)/2)*2+1)),q=mix(NAMES.slice());return[...Array(n)].map((_,i)=>({t:[...Array(5)].map((_,j)=>q[(i*5+j)%q.length].toUpperCase()),d:i%2?1:-1,v:.75+((i*37)%50)/100,p:[[PK,WH],[CI,BK],[IN,CI],[BK,PK]][Math.min(i,n-1-i)%4]}))};
+// Il nome estratto non passa mai nelle strisce: si vede solo quando si aprono gli occhi.
+const strips=()=>{const n=Math.max(5,Math.min(9,Math.round((H/118-1)/2)*2+1)),q=mix(NAMES.filter(x=>x!==drag));return[...Array(n)].map((_,i)=>({t:[...Array(5)].map((_,j)=>q[(i*5+j)%q.length].toUpperCase()),d:i%2?1:-1,v:.75+((i*37)%50)/100,p:[[PK,WH],[CI,BK],[IN,CI],[BK,PK]][Math.min(i,n-1-i)%4]}))};
 let ST=[];
-function begin(){guest=$('n').value.trim().replace(/\s+/g,' ');if(!ok(guest)||mode!=='home')return;$('n').blur();drag=draw1();order('canto',drag);ST=strips();spring=[];mode='play';veil(1);typed=false;say('level_start',{level_name:'partita',version:version(),play_number:++round});
+function begin(){letters($('n').value);guest=tidy($('n').value);if(!ok(guest)||mode!=='home')return;if(!counts)later=true;$('n').blur();drag=draw1();order('canto',drag);ST=strips();spring=[];mode='play';veil(1);typed=false;say('level_start',{level_name:'partita',version:version(),play_number:++round});
   const a=wake();t0=performance.now()+50;hush();from=0;if(a){if(!calm&&sound)fetchSong();if(calm){const t=a.ctx.currentTime+.06;fan(a,t+.1);crash(a,t+3);serve(a,'canto',drag,t+3.1,1)}else{const t=a.ctx.currentTime+.05;serve(a,'partita','',t,1)}}
   startAt=a?a.ctx.currentTime+.05:0}
-function finish(){mode='result';$('ask').hidden=true;say('level_end',{level_name:'partita',success:true,version:version(),drag_name:drag,play_number:round});$('live').textContent='Il tuo nome da drag queen è '+drag+', della House of Millerum';$('f').hidden=true;$('res').hidden=false;$('exp').hidden=true;$('lab').hidden=false;$('lab').textContent='Condragulations!';fresh();hintT=setTimeout(()=>{if(mode==='result')$('lab').textContent='Tocca le lettere'},4200);veil(0);$('again').focus({preventScroll:true});if(A&&!calm&&!band)party(startAt+24*B,drag)}
-let hintT=0;
+const mark=on=>$('mark').toggleAttribute('hidden',!on);
+function finish(){mode='result';mark(false);$('ask').hidden=true;say('level_end',{level_name:'partita',success:true,version:version(),drag_name:drag,play_number:round});$('live').textContent='Il tuo nome da drag queen è '+drag+', della House of Millerum';$('f').hidden=true;$('res').hidden=false;$('exp').hidden=true;$('lab').hidden=false;$('lab').textContent='Condragulations!';fresh();
+  // In alto a sinistra: prima la festa, poi il suggerimento, poi il marchio, che resta.
+  hintT=setTimeout(()=>{$('lab').textContent='Tocca le lettere';hintT=setTimeout(()=>{$('lab').hidden=true;mark(true)},4200)},4200);veil(0);$('shr').focus({preventScroll:true});if(A&&!calm&&!band)party(startAt+24*B,drag)}
+let hintT=0,later=false,keyed=false;
+// Chi gioca con la tastiera ritrova il cursore nel campo.
+addEventListener('keydown',()=>{keyed=true},true);addEventListener('pointerdown',()=>{keyed=false},true);
 function home(){if(mode!=='result')return;mode='back';clearTimeout(hintT);back=performance.now();veil(1);clearInterval(loop);if(A){fan(A,A.ctx.currentTime+.2);const g=A.master.gain,t=A.ctx.currentTime;g.setValueAtTime(g.value,t+.35);g.linearRampToValueAtTime(0,t+.75);g.setValueAtTime(sound?.72:0,t+1.2);setTimeout(hush,800)}
-  setTimeout(()=>{$('f').hidden=false;$('res').hidden=true;$('lab').hidden=true;$('exp').hidden=false;ask();homeT=performance.now()},calm?150:480);setTimeout(()=>{mode='home';veil(0)},calm?250:900)}
+  setTimeout(()=>{$('f').hidden=false;$('res').hidden=true;$('lab').hidden=true;mark(true);$('exp').hidden=false;ask();homeT=performance.now()},calm?150:480);setTimeout(()=>{mode='home';veil(0);if(keyed)$('n').focus({preventScroll:true})},calm?250:900)}
 
 // ---------- I conti: Google Analytics, solo dopo un sì ----------
 // Prima del sì, e dopo un no, il browser non si collega mai a Google: nemmeno il suo codice viene scaricato.
@@ -352,47 +390,64 @@ function count(){window['ga-disable-'+GA]=false;
 function forget(){window['ga-disable-'+GA]=true;if(live)gtag('consent','update',{analytics_storage:'denied'});try{for(const k of document.cookie.split('; '))if(k.startsWith('dragify_ga'))document.cookie=k.split('=')[0]+'=;max-age=0;path=/'}catch(e){}}
 const shown=()=>{$('cy').setAttribute('aria-pressed',counts==='si');$('cn').setAttribute('aria-pressed',counts!=='si')};
 function choose(v){if(!counts)tot(v==='si'?'accettata':'rifiutata');mem('conta',v+' '+Date.now());counts=v;ask();shown();v==='si'?count():forget()}
-const ask=()=>{$('ask').hidden=!GA||!!counts;if(!counts&&arrival&&!bannered&&mode==='home'){bannered=true;tot('mostrata')}lay()};
+// Se giochi senza rispondere, il banner torna alla visita dopo.
+const ask=()=>{$('ask').hidden=!GA||!!counts||later;lay()};
 if(GA){shown();counts==='si'?count():forget();$('ay').addEventListener('click',()=>choose('si'));$('cy').addEventListener('click',()=>choose('si'));for(const i of['an','ax','cn'])$(i).addEventListener('click',()=>choose('no'))}
-$('more').addEventListener('click',()=>{$('info').showModal();$('full').open=true;$('priv').scrollIntoView()});
+$('more').addEventListener('click',()=>{$('info').showModal();$('full').open=true;$('priv').scrollIntoView({block:'start'})});
 
 // ---------- Le scene ----------
-const pad=()=>Math.max(16,Math.min(W*.05,40));
-// Sugli schermi larghi le frasi restano strette al centro, così le lettere non si allargano.
-const slim=(name,y,h,col,o)=>{const w=Math.min(W-2*pad(),h*1.15);return poster(name,(W-w)/2,y,w,h,col,o)};
-function sceneHome(T){c.fillStyle=PK;c.fillRect(0,0,W,H);const p=pad(),v=$('n').value.trim(),y=O+(snug()?14:tight()?48:58),free=S+O-y-(tight()?80:snug()?114:120),h=free-room;if(h<(room?90:30))return;
-  if(v){pop*=.86;poster(v,p,y,W-2*p,h,WH,{max:2.6,w:[1,1,1,1,1,1,1,1].map((_,i)=>1+pop*(i%2?-.25:.3)),k:calm?null:i=>Math.sin(T*2.2+i)*.012+pop*.05*(i%2?1:-1)})}
-  else{const s=T-homeT/1000;slim('',y,h,WH,{lines:HOME,max:4,w:HOME.map((_,i)=>calm?1:1+.42*Math.sin(T*1.7-i*1.15)),x:calm?null:i=>(i%2?1:-1)*W*1.15*(1-out(s,.05+i*.07,.75+i*.07))})}}
-function sceneResult(T,since){c.fillStyle=PK;c.fillRect(0,0,W,H);const p=pad(),y=O+(tight()?48:58),h=S+O-y-(tight()?84:160),n=(split(drag,W-2*p,h-W*.056)||{L:[]}).L.length;
+const pad=()=>Math.max(16,Math.min(W*.05,40*Z));
+// Le frasi del gioco vanno da un bordo all'altro, come i nomi. Su ogni schermo cambia solo dove vanno a capo.
+const full=(alts,y,h,col,o)=>{const p=pad(),w=W-2*p;return poster('',p,y,w,h,col,{max:4,...o,lines:pick(alts,w,h)})};
+function sceneHome(T){c.fillStyle=PK;c.fillRect(0,0,W,H);const p=pad(),v=tidy($('n').value),y=O+(snug()?14:tight()?48:58)*Z,free=S+O-y-(tight()?80:snug()?114:120)*Z,h=free-room;if(h<20)return;
+  if(ok(v)){pop*=.86;poster(v,p,y,W-2*p,h,WH,{max:2.6,w:[1,1,1,1,1,1,1,1].map((_,i)=>1+pop*(i%2?-.25:.3)),k:calm?null:i=>Math.sin(T*2.2+i)*.012+pop*.05*(i%2?1:-1)})}
+  else{const s=T-homeT/1000;full(HOME,y,h,WH,{w:HOME[0].map((_,i)=>calm?1:1+.42*Math.sin(T*1.7-i*1.15)),x:calm?null:i=>(i%2?1:-1)*W*1.15*(1-out(s,.05+i*.07,.75+i*.07))})}}
+function sceneResult(T,since){c.fillStyle=PK;c.fillRect(0,0,W,H);// Dal basso: indirizzo, House, occhi chiusi. L'indirizzo c'è sempre, così ogni screenshot porta al gioco.
+  const e=Math.min(W*.13,Math.max(54,H*.1),140),url=S+O-92*Z,by=url-17*Z,lid_=by-26*Z-e*.42,p=pad(),y=O+(tight()?48:58)*Z,h=(tight()?S+O-(76+22)*Z:lid_-14*Z)-y,n=(split(drag,W-2*p,h-W*.056)||{L:[]}).L.length;
   while(spring.length<n)spring.push({p:1,v:0});const hit=calm?0:Math.max(0,1-((since/1000/B)%1)*2.2);
   spring.forEach((s,i)=>{const g=hot<0?1+(calm?0:.13*Math.sin(T*1.4-i*1.3)+hit*.05*(i%2?-1:1)):hot===i?2.1:.62;s.v+=(g-s.p)*.13;s.v*=.74;s.p+=s.v});
   rows=poster(drag,p,y,W-2*p,h,WH,{max:2.6,w:spring.map(s=>s.p),k:i=>hot===i?hx*.12:0});
-  if(tight())return;const e=Math.min(54,W*.13);closedEye(W/2-e-9,O+S-146,e,WH);closedEye(W/2+9,O+S-146,e,WH);label('DELLA HOUSE OF MILLERUM',W/2,O+S-94,12,WH,2)}
+  if(tight())return label(SITE_,W/2,S+O-78,11,WH,.6);
+  closedEye(W/2-e*1.12,lid_,e,WH);closedEye(W/2+e*.12,lid_,e,WH);label('DELLA HOUSE OF MILLERUM',W/2,by,12*Z,WH,2*Z);label(SITE_,W/2,url,11*Z,WH,.6*Z)}
+const SITE_='DRAGIFY.GIANLUCAFAZIO.COM';
 function label(t,x,y,z,col,sp=0,a=1){c.save();c.globalAlpha*=a;c.font='800 '+z+'px Montserrat';if('letterSpacing'in c)c.letterSpacing=sp+'px';c.textAlign='center';c.textBaseline='alphabetic';c.fillStyle=col;c.fillText(t,x+sp/2,y);c.restore()}
-function strip(T,b){const n=ST.length,h=H/n,q=b<9?b:9,d=(b-.055*b*b)*W*.62*(1);c.save();
-  ST.forEach((s,i)=>{const y=i*h,inx=(1-out(b,i*.09,i*.09+.8))*W*(s.d);c.fillStyle=s.p[0];c.fillRect(inx,y,W,h+1);c.save();c.beginPath();c.rect(Math.max(0,inx),y,W,h);c.clip();
-    const fs=h*.78/.86/100;let ws=s.t.map(x=>box(x).w*fs+h*1.15),tot=ws.reduce((a,x)=>a+x,0);let x=((s.d*d*s.v)%tot+tot)%tot-tot+inx;c.fillStyle=s.p[1];
-    for(let r=0;r<3;r++)for(let j=0;j<s.t.length;j++){if(x<W&&x+ws[j]>0){const m=box(s.t[j]);c.save();c.translate(x,y+h/2+43*fs);c.scale(fs,fs);c.font='100px Anton';c.textAlign='left';c.textBaseline='alphabetic';c.fillStyle=s.p[1];c.fillText(s.t[j],m.l,0);c.restore();closedEye(x+ws[j]-h*.87,y+h*.4,h*.6,s.p[1])}x+=ws[j]}
-    c.restore()});c.restore()}
+// Le strisce rallentano e si fermano. Quella al centro finisce su un posto vuoto, con due occhi chiusi: è il posto del tuo nome.
+const slide=b=>(b-.055*b*b)*W*.62;
+function strip(T,b){const n=ST.length,h=H/n,mid=(n-1)/2,q=Math.min(b,9),d=slide(q),fs=h*.72/.86/100,In=i=>(1-out(b,i*.09,i*.09+.8))*W*ST[i].d;
+  // Prima tutti i fondi, poi tutte le scritte: gli accenti possono uscire di poco sulla striscia sopra, senza essere tagliati.
+  ST.forEach((s,i)=>{c.fillStyle=s.p[0];c.fillRect(In(i),i*h,W,h+1)});
+  ST.forEach((s,i)=>{const y=i*h,inx=In(i),base=y+h*.53+43*fs,eye=h*.6,gap=h*1.15,wide=t=>box(t).w*fs;c.save();c.beginPath();c.rect(Math.max(0,inx),0,W,H);c.clip();
+    const word=(t,x)=>{const m=box(t);c.save();c.translate(x,base);c.scale(fs,fs);c.font=AN;c.textAlign='left';c.textBaseline='alphabetic';c.fillStyle=s.p[1];c.fillText(t,m.l,0);c.restore()},shut_=x=>closedEye(x,y+h*.4,eye,s.p[1]);
+    if(i===mid){const r=s.d*(d-slide(9))*s.v+inx,k=1+(b>9?.16*Math.exp(-((b%1)*5)):0),E=eye*1.25*k;closedEye(r+W/2-E*1.12,y+h*.36,E,s.p[1]);closedEye(r+W/2+E*.12,y+h*.36,E,s.p[1]);
+      // I nomi stanno prima del posto vuoto, dalla parte da cui arrivano.
+      let x=s.d>0?r+W:r,j=0;while(j<60&&(s.d>0?x<W:x>0)){const t=s.t[j++%s.t.length],w=wide(t);if(s.d>0){if(x+w>0)word(t,x);shut_(x+w+gap-h*.87);x+=w+gap}else{x-=w+gap;if(x<W)word(t,x+gap);shut_(x+gap-h*.87)}}}
+    else{const ws=s.t.map(t=>wide(t)+gap),tot=ws.reduce((a,x)=>a+x,0);let x=((s.d*d*s.v)%tot+tot)%tot-tot+inx;
+      for(let k=0;k<3;k++)for(let m=0;m<s.t.length;m++){if(x<W&&x+ws[m]>0){word(s.t[m],x);shut_(x+ws[m]-h*.87)}x+=ws[m]}}
+    c.restore()})}
 // L'apertura: gli occhi sono chiusi, la House presenta, poi si aprono sulla locandina.
-const LW=986.3,LOGO=new Path2D($('logo').getAttribute('d'));let introT=0,openT=0;
+const LW=986.3,LOGO=new Path2D($('logo').getAttribute('d'));$('mark').firstElementChild.setAttribute('d',$('logo').getAttribute('d'));let introT=0,openT=0;
 function sceneIntro(now){const s=(now-introT)/1000,o=openT?(now-openT)/1000:0;if(!openT&&s>(calm?1.6:2.9)){openT=now;homeT=now+120}
   if(openT)sceneHome(now/1000);else{c.fillStyle=PK;c.fillRect(0,0,W,H)}
-  const k=openT?(calm?0:1-ss(o,.12,.85)):1;eyes(k);const f=openT?1-ss(o,0,.16):1,up=Math.min(W*.23,H*.19),sag=Math.min(W*.17,H*.16),top=H/2+up*1.3,w=Math.min(W*.64,380,(H/2-up*1.3-24)*2.6),h=w/LW*300;
-  if(f>0){label('HOUSE OF MILLERUM PRESENTA',W/2,Math.max(30,(H/2-sag)*.62),Math.min(14,W*.034),WH,2,f*ss(s,.25,.7));
+  const k=openT?(calm?0:1-ss(o,.12,.85)):1;eyes(k);const f=openT?1-ss(o,0,.16):1,up=Math.min(W*.23,H*.19),sag=Math.min(W*.17,H*.16),top=H/2+up*1.3,w=Math.min(W*.64,380*Z,(H/2-up*1.3-24)*2.6),h=w/LW*300;
+  if(f>0){label('HOUSE OF MILLERUM PRESENTA',W/2,Math.max(30,(H/2-sag)*.62),Math.min(14*Z,W*.034),WH,2*Z,f*ss(s,.25,.7));
     c.save();c.globalAlpha=f*ss(s,.75,1.2);c.translate(W/2-w/2,top);c.scale(w/LW,w/LW);c.fillStyle=WH;c.fill(LOGO);c.restore();
     c.save();c.globalAlpha=f*ss(s,1.15,1.6);row('IL TUO BATTESIMO DRAG',W/2-w/2,top+h*1.045,w,h*.2,WH);c.restore()}
   if(openT&&o>(calm?.1:.9)){mode='home';veil(0);ready=Math.round(introT);say('game_ready',{load_ms:ready});ask()}}
-const BEC=['PERCHÉ','DA OGGI','IL TUO','NOME È'];
-function play(T,ms){const b=ms/1000/B,p=pad(),w=W-2*p,y=p,h=H-2*p,lid=(a,z,o,e)=>b<z?inn(b,a,z):1-ss(b,o,e);
-  if(calm){const s=ms/1000;if(s<1.5){c.fillStyle=IN;c.fillRect(0,0,W,H);poster(guest,p,y,w,h,CI)}else if(s<3){c.fillStyle=CI;c.fillRect(0,0,W,H);slim('',y,h,BK,{lines:BEC,max:4})}else{sceneResult(T,0);if(s>3.4)finish()}return}
+const BEC=['PERCHÉ','DA OGGI','IL TUO','NOME È'],BEC2=['PERCHÉ DA OGGI','IL TUO NOME È'];
+function play(T,ms){const b=ms/1000/B,p=pad(),w=W-2*p,y=p,h=H-2*p;
+  if(calm){const s=ms/1000;if(s<1.5){c.fillStyle=IN;c.fillRect(0,0,W,H);poster(guest,p,y,w,h,CI)}else if(s<3){c.fillStyle=CI;c.fillRect(0,0,W,H);full([BEC,BEC2],y,h,BK)}else{sceneResult(T,0);if(s>3.4)finish()}return}
   if(b<.62)sceneHome(T);
   else if(b<8){c.fillStyle=IN;c.fillRect(0,0,W,H);
     if(b<6)poster(guest,p,y,w,h,CI,{max:2.6,x:(i)=>{const g=inn(b,4.7+i*.12,5.9+i*.1);return Math.sin((b-2)*Math.PI/1+i*.9)*Math.min(18,W*.035)*ss(b,1.8,2.4)+(i%2?1:-1)*g*W*1.15},k:i=>Math.sin((b-2)*Math.PI+i*.9+.6)*.055*ss(b,1.8,2.4)});
-    if(b>=5.8){c.fillStyle=PK;const u=out(b,5.8,6.35);c.fillRect(0,H/2-H/2*u,W,H*u);slim('',y,h,WH,{lines:['SASHAY','AWAY'],max:4,x:i=>(i?1:-1)*W*1.15*(1-out(b,5.85+i*.12,6.5+i*.12)),w:[1+.35*Math.sin((b-6)*Math.PI),1-.35*Math.sin((b-6)*Math.PI)]})}}
-  else if(b<12){c.fillStyle=CI;c.fillRect(0,0,W,H);const w4=BEC.map((_,i)=>Math.max(.001,out(b,8+i-.02,8.35+i))*(1+.5*Math.max(0,1-(b-8-i)*1.6)*(b>8+i?1:0)));const n=Math.min(4,Math.floor(b-8+.02)+1);slim('',y,h,BK,{lines:BEC.slice(0,n),max:6,w:w4.slice(0,n)})}
+    if(b>=5.8){c.fillStyle=PK;const u=out(b,5.8,6.35);c.fillRect(0,H/2-H/2*u,W,H*u);full(w/h>1.6?[BYE[1]]:[BYE[0]],y,h,WH,{x:i=>(i?1:-1)*W*1.15*(1-out(b,5.85+i*.12,6.5+i*.12)),w:[1+.35*Math.sin((b-6)*Math.PI),1-.35*Math.sin((b-6)*Math.PI)]})}}
+  else if(b<12){c.fillStyle=CI;c.fillRect(0,0,W,H);
+    // Sugli schermi larghi le quattro parti si leggono su due righe, sempre una per battito.
+    if(pick([BEC,BEC2],w,h)===BEC2){const k=Math.min(3,Math.floor(b-8+.02)),kick=1+.35*Math.max(0,1-(b-8-k)*1.6),L=[['PERCHÉ'],['PERCHÉ DA OGGI'],['PERCHÉ DA OGGI','IL TUO'],BEC2][k];poster('',p,y,w,h,BK,{lines:L,max:6,w:k<2?[1]:[1,Math.max(.001,out(b,9.98,10.35))*kick]});return shade(b)}
+    const w4=BEC.map((_,i)=>Math.max(.001,out(b,8+i-.02,8.35+i))*(1+.5*Math.max(0,1-(b-8-i)*1.6)*(b>8+i?1:0)));const n=Math.min(4,Math.floor(b-8+.02)+1);poster('',p,y,w,h,BK,{lines:BEC.slice(0,n),max:6,w:w4.slice(0,n)})}
   else if(b<23.1)strip(T,b-12);
   else sceneResult(T,ms);
+  shade(b)}
+function shade(b){const lid=(a,z,o,e)=>b<z?inn(b,a,z):1-ss(b,o,e);
   let k=0;if(b<3)k=lid(0,.62,1,2);else if(b>22){if(b<23)k=inn(b,22.2,22.8);else if(b<23.35)k=1;else if(b<23.7)k=1-.42*ss(b,23.35,23.62);else if(b<24)k=.58+.42*ss(b,23.7,23.95);else k=1-ss(b,24,25)}
   // Il brano attacca sul battito 24, quando gli occhi si aprono sul nome.
   if(b>23.2&&!band&&A)party(startAt+24*B,drag);
@@ -403,10 +458,11 @@ function sync(now){if(!A||calm||A.ctx.state!=='running')return;const d=now-t0-(A
 // rosa quando la palpebra copre il bordo, altrimenti quello della scena. Così la pagina arriva fino in cima senza stacchi.
 let around=PK;function wrap(){const b=mode==='play'&&!calm?(performance.now()-t0)/1000/B:99,q=mode==='play'&&calm?performance.now()-t0:9e3,x=q<1500?IN:q<3000?CI:shut||b<.62||b>=23.1?PK:b<5.95?IN:b<8?PK:b<12.4?CI:PK;if(x!==around){around=x;document.documentElement.style.background=document.body.style.background=x;$('tc').content=x}}
 let tickN=0;
-function frame(now){if($('story').open&&tickN++%12)return requestAnimationFrame(frame);glide();shut=false;if(mode==='play')sync(now);const T=now/1000;c.clearRect(0,0,W,H);
+let cover=0;
+function frame(now){if($('story').open&&!cover&&tickN++%12)return requestAnimationFrame(frame);glide();shut=false;if(mode==='play')sync(now);const T=now/1000;c.clearRect(0,0,W,H);
   if(mode==='intro')sceneIntro(now);else if(mode==='home')sceneHome(T);else if(mode==='play')play(T,Math.max(0,now-t0));else if(mode==='result')sceneResult(T,now-t0);
   else{const s=(now-back)/1000;if(calm){s<.15?sceneResult(T,0):sceneHome(T)}else{s<.42?sceneResult(T,0):sceneHome(T);eyes(s<.32?inn(s,0,.32):1-ss(s,.5,.95))}}
-  wrap();requestAnimationFrame(frame)}
+  if(cover)eyes(cover);wrap();requestAnimationFrame(frame)}
 
 // ---------- La condivisione: locandina o video, nel colore che vuoi ----------
 const URL_='https://dragify.gianlucafazio.com',FILM=16,FPS=30,nap=ms=>new Promise(k=>setTimeout(k,ms));
@@ -419,11 +475,13 @@ const SX=60,SY=92,SW=240,SB=398,TX=69,TW=222;
 function brow(fg,b=0){const d=b>8&&b<15.5?3*Math.sin(b*Math.PI/2)*ss(b,8.8,9.6)*(1-ss(b,14.6,15.4)):0,at=u=>432+d+64*(1-u*u);c.save();c.fillStyle=c.strokeStyle=fg;c.lineWidth=17;c.beginPath();c.moveTo(-40,at(-1.22));for(let u=-1.2;u<=1.23;u+=.05)c.lineTo(180+u*180,at(u));c.stroke();
   c.beginPath();for(let i=-5;i<=5;i++){const u=i/4.6,x=180+u*180,y=at(u),l=(104-20*u*u)+d*2,tx=x+u*58,ty=y+l,w=9.5;c.moveTo(x-w,y);c.quadraticCurveTo(x-w*.2+u*10,y+l*.55,tx,ty);c.quadraticCurveTo(x+w*1.1+u*22,y+l*.5,x+w,y)}c.fill();c.restore()}
 // La locandina. Con `b`, in battiti, il nome si muove a tempo.
-function plate([,bg,fg],b=0){const n=split(drag,SW,184-SW*.056).L.length,live=ss(b,8.8,9.6)*(1-ss(b,15.2,15.9)),fit=(t,y,z,sp)=>{c.font='900 '+z+'px Montserrat';const w=c.measureText(t).width+sp*t.length;label(t,180,y,Math.min(z,z*TW/w),fg,sp)};
+function plate([,bg,fg],b=0){const n=split(drag,SW,172-SW*.056).L.length,live=ss(b,8.8,9.6)*(1-ss(b,15.2,15.9)),fit=(t,y,z,sp)=>{c.font='900 '+z+'px Montserrat';const w=c.measureText(t).width+sp*t.length;label(t,180,y,Math.min(z,z*TW/w),fg,sp)};
   c.fillStyle=bg;c.fillRect(0,0,360,640);brow(fg,b);
-  fit('NON CHIAMATEMI PIÙ '+guest.toUpperCase()+'.',SY+9.5,13,0);fit('PERCHÉ DA OGGI IL MIO NOME È',SY+25,11.5,.4);
-  poster(drag,SX,SY+34,SW,184,fg,{max:1.8,w:[...Array(8)].map((_,i)=>1+live*(.14*Math.sin(b*Math.PI/2-i*1.3)+(i===Math.floor(b)%n?.8*Math.exp(-(b%1)*2.4):0)))});
-  fit('DELLA HOUSE OF MILLERUM',326.5,11.5,2);const lw=88,bw=HOT&&HOT.includes(drag)?52:0,x0=180-(lw+(bw?bw+6:0))/2;if(bw){const lh=lw*300/LW;c.fillStyle=fg;c.fillRect(x0+lw+6,334.5,bw,lh);row('EXPLICIT',x0+lw+10,334.5+4,bw-8,lh-8,bg)}c.save();c.translate(x0,334.5);c.scale(lw/LW,lw/LW);c.fillStyle=fg;c.fill(LOGO);c.restore();fit('DRAGIFY.GIANLUCAFAZIO.COM',375.5,10.5,.5);fit('© GIANLUCA FAZIO',388,7.5,1.8)}
+  // Un nome vero molto lungo va a capo, invece di rimpicciolirsi fino a sparire.
+  const no='NON CHIAMATEMI PIÙ',me=guest.toUpperCase()+'.';c.font='900 13px Montserrat';const long=c.measureText(no+' '+me).width>TW*1.35,up=long?14:0;
+  if(long){fit(no,SY+9.5,13,0);fit(me,SY+24,13,0)}else fit(no+' '+me,SY+9.5,13,0);fit('PERCHÉ DA OGGI IL MIO NOME È',SY+25+up,11.5,.4);
+  poster(drag,SX,SY+34+up,SW,172-up,fg,{max:1.8,w:[...Array(8)].map((_,i)=>1+live*(.14*Math.sin(b*Math.PI/2-i*1.3)+(i===Math.floor(b)%n?.8*Math.exp(-(b%1)*2.4):0)))});
+  fit('DELLA HOUSE OF MILLERUM',314.5,11.5,2);const lw=118,ly=329,bw=HOT&&HOT.includes(drag)?70:0,x0=180-(lw+(bw?bw+7:0))/2;if(bw){const lh=lw*300/LW;c.fillStyle=fg;c.fillRect(x0+lw+7,ly,bw,lh);row('EXPLICIT',x0+lw+12.5,ly+5.5,bw-11,lh-11,bg)}c.save();c.translate(x0,ly);c.scale(lw/LW,lw/LW);c.fillStyle=fg;c.fill(LOGO);c.restore();fit(SITE_,379.5,10.5,.5);fit('© GIANLUCA FAZIO',392,7.5,1.8)}
 // Il video: 16 battiti che girano in tondo. Comincia e finisce sulla locandina, così l'anteprima è già lei.
 function film(l,b){const [bg,fg]=l[1]===IN?[PK,WH]:[IN,CI];
   if(b<1.2||b>=7.9)plate(l,b);
@@ -493,7 +551,7 @@ function unroll(){cancelAnimationFrame(reelRaf);reelRaf=0;if(reelCh)reelCh.cut()
 function roll(at){unroll();const a=calm&&!at?null:wake(),p0=performance.now();if(a){reelCh=channel(a);reelAt=at||a.ctx.currentTime+.12;reelN=0}
   const go=()=>{reelRaf=requestAnimationFrame(go);let b=10;if(a){const n=a.ctx.currentTime;if(a.ctx.state==='running'){while(n>reelAt+reelN*FILM*B-.3)serve(reelCh,'video',drag,reelAt+reelN++*FILM*B,1);b=Math.max(0,n-reelAt-(a.ctx.outputLatency||0))/B%FILM}else b=(performance.now()-p0)/1000/B%FILM}onStage(rx,()=>film(LOOKS[tint],b))};go()}
 function busy(p){$('acts').hidden=true;$('bar').hidden=false;$('tip').hidden=true;const n=Math.round(Math.min(1,Math.max(0,p))*100);$('bar').style.setProperty('--p',n/100);$('bar').setAttribute('aria-valuenow',n);$('bar').lastElementChild.textContent='Preparo il video '+n+'%'}
-async function prepare(){const id=++job,k=(moves?'v':'l')+tint,l=LOOKS[tint],live=()=>id===job&&$('story').open;
+async function prepare(){const id=++job,k=(moves?'v':'l')+tint,l=LOOKS[tint],live=()=>id===job&&want;plainSave();
   $('still').setAttribute('aria-pressed',!moves);$('moving').setAttribute('aria-pressed',moves);[...$('looks').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===tint));$('card').hidden=moves;$('reel').hidden=!moves;$('send').disabled=$('save').disabled=true;
   if(!done[k]){if(moves)busy(0);const t=performance.now(),reeling=moves;let f=null;try{f=moves?await shootFilm(l,live,p=>live()&&busy(p)):await shoot(l)}catch(e){console.warn('Dragify:',e)}if(f)done[k]=f;if(reeling&&(f||live()))say('video_ready',{result:f?'ok':'errore',render_ms:Math.round(performance.now()-t)})}
   if(!live())return;const f=done[k];$('bar').hidden=true;$('acts').hidden=false;
@@ -503,26 +561,37 @@ async function prepare(){const id=++job,k=(moves?'v':'l')+tint,l=LOOKS[tint],liv
   $('tip').hidden=!iOS;$('tip').textContent=can?'Salva, poi «Salva '+(moves?'video':'immagine')+'»':moves?'Per salvare il video apri il sito in Safari':'Tieni premuta la locandina per salvarla'}
 const picked=()=>done[(moves?'v':'l')+tint],shared=method=>say('share',{method,content_type:moves?'video':'locandina',item_id:drag,drag_name:drag,color:LOOKS[tint][0].toLowerCase(),version:version()});
 LOOKS.forEach(([n,bg,fg],i)=>{const b=document.createElement('button');b.type='button';b.setAttribute('aria-label',n);b.textContent='D';b.style.cssText=`background:${bg};color:${fg}`+(bg===BK?`;box-shadow:inset 0 0 0 2px ${fg}`:'');b.addEventListener('click',()=>{if(tint===i)return;tint=i;say('select_content',{content_type:'colore',content_id:n.toLowerCase()});prepare()});$('looks').append(b)});
-$('shr').addEventListener('click',()=>{say('share_open',{version:version(),drag_name:drag});order('video',drag).catch(()=>{});$('story').showModal();skill().then(s=>$('moving').parentNode.hidden=!(s.v||s.tape));prepare()});
+// Condividi si apre e si chiude con le ciglia, come ogni altra scena. La palpebra chiude sulla tela del gioco e si riapre sopra il pannello.
+let want=false,moving=false;const tween=(ms,f)=>new Promise(end=>{const t=performance.now(),go=n=>{const k=cl((n-t)/ms);f(k);k<1?requestAnimationFrame(go):end()};requestAnimationFrame(go)});
+function lids(k){const o=$('lid');o.hidden=k<=0;if(k<=0)return;const d=Math.min(devicePixelRatio||1,2),w=Math.round(W*d),h=Math.round(H*d),m=c;if(o.width!==w||o.height!==h){o.width=w;o.height=h}c=o.getContext('2d');c.setTransform(d,0,0,d,0,0);c.clearRect(0,0,W,H);try{eyes(k)}finally{c=m}}
+async function openStory(){if(moving||want)return;want=moving=true;say('share_open',{version:version(),drag_name:drag});order('video',drag).catch(()=>{});skill().then(s=>$('moving').parentNode.hidden=!(s.v||s.tape));prepare();
+  if(calm)$('story').showModal();else{veil(1);if(A)fan(A,A.ctx.currentTime+.18);await tween(300,k=>{cover=k**3});lids(1);$('story').showModal();cover=0;veil(0);await tween(420,k=>lids(1-ss(k,0,1)))}
+  moving=false}
+async function closeStory(){if(moving||!$('story').open)return;if(calm)return $('story').close();moving=true;veil(1);if(A)fan(A,A.ctx.currentTime+.14);await tween(260,k=>lids(k**3));cover=1;await tween(40,()=>{});$('story').close();lids(0);tween(200,()=>{}).then(()=>{veil(0);$('shr').focus({preventScroll:true})});await tween(420,k=>{cover=1-ss(k,0,1)});cover=0;moving=false}
+$('shr').addEventListener('click',openStory);$('story').addEventListener('cancel',e=>{e.preventDefault();closeStory()});
+// «Salva» risponde.
+let savedT=0;const plainSave=()=>{clearTimeout(savedT);$('save').textContent='Salva'},saved=()=>{plainSave();$('save').textContent=$('told').textContent=moves?'Salvato!':'Salvata!';savedT=setTimeout(plainSave,1800);shared('salva')};
 $('still').addEventListener('click',()=>{if(!moves)return;moves=false;say('select_content',{content_type:'formato',content_id:'locandina'});unroll();if(A&&!calm)party(A.ctx.currentTime+.05,drag);prepare()});
 $('moving').addEventListener('click',()=>{if(moves)return;moves=true;say('select_content',{content_type:'formato',content_id:'video'});hush();roll();prepare()});
-$('story').addEventListener('close',()=>{job++;if(moves){moves=false;unroll();if(A&&!calm)party(A.ctx.currentTime+.05,drag)}});
-$('send').addEventListener('click',()=>navigator.share({files:[picked().file],text:'Per oggi ho dimenticato il mio nome: sono '+drag+', della House of Millerum! 👑✨ #Dragify'+(HOT&&HOT.includes(drag)?' EXPLICIT ':' ')+URL_+'/?'+(moves?'v':'l')+(hotOn?'x':'')}).then(()=>shared('condividi')).catch(()=>{}));
+$('story').addEventListener('close',()=>{job++;want=false;if(moves){moves=false;unroll();if(A&&!calm)party(A.ctx.currentTime+.05,drag)}});
+$('send').addEventListener('click',()=>navigator.share({files:[picked().file],text:'Da oggi ho un nome nuovo: sono '+drag+', della House of Millerum! 👑✨ #Dragify'+(HOT&&HOT.includes(drag)?' EXPLICIT ':' ')+URL_+'/?'+(moves?'v':'l')+(hotOn?'x':'')}).then(()=>shared('condividi')).catch(()=>{}));
 // Su iPhone e iPad la via per Foto passa dal foglio di sistema; altrove il file si scarica.
-$('save').addEventListener('click',()=>{const f=picked();if(iOS&&navigator.canShare&&navigator.canShare({files:[f.file]}))return navigator.share({files:[f.file]}).then(()=>shared('salva')).catch(()=>{});const a=document.createElement('a');a.href=f.url;a.download=f.file.name;a.click();shared('salva')});
+$('save').addEventListener('click',()=>{const f=picked();if(iOS&&navigator.canShare&&navigator.canShare({files:[f.file]}))return navigator.share({files:[f.file]}).then(saved).catch(()=>{});const a=document.createElement('a');a.href=f.url;a.download=f.file.name;a.click();saved()});
 // EXPLICIT: prima si legge, poi si sceglie. Il sì vale finché la pagina resta aperta.
 const TXT='extra.txt';let yes=false;
 const swap=on=>{hotOn=on;NAMES=on?[...HOT,...CLEAN]:CLEAN;$('exp').textContent=on?'Explicit sì':'Explicit no';$('exp').setAttribute('aria-pressed',on);$('live').textContent=on?'Dragify Explicit':'Dragify Classic';if(on&&A)fan(A,A.ctx.currentTime+.02)};
-$('exp').addEventListener('click',()=>{if(hotOn)return swap(false);if(yes)return swap(true);door='chiude';$('gate').showModal()});
+$('exp').addEventListener('click',()=>{if(hotOn)return swap(false);if(yes)return swap(true);door='chiude';$('gate').showModal();more()});
 $('gate').addEventListener('close',()=>say('explicit_gate',{choice:door}));
 $('stay').addEventListener('click',()=>{door='resta';$('gate').close()});
-$('enter').addEventListener('click',async()=>{const b=$('enter');b.disabled=true;try{HOT=HOT||JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(await(await fetch(TXT)).text()),k=>k.charCodeAt(0))));spicy=spicy||deck(HOT,'usciti.x');yes=true;wake();swap(true);door='entra';$('gate').close()}catch(e){b.textContent='Riprova';b.removeAttribute('aria-label')}b.disabled=false});
-$('inf').addEventListener('click',()=>{say('info_open');$('info').showModal()});$('shut').addEventListener('click',()=>$('info').close());$('bye').addEventListener('click',()=>$('story').close());
-for(const d of['info','story','gate'])$(d).addEventListener('click',e=>{if(e.target===$(d))$(d).close()});
+$('enter').addEventListener('click',async()=>{const b=$('enter');b.disabled=true;try{if(!HOT){const a=await fetch(TXT);if(!a.ok)throw 0;HOT=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(await a.text()),k=>k.charCodeAt(0)))).map(curl)}spicy=spicy||deck(HOT,'usciti.x');yes=true;wake();swap(true);door='entra';$('off').hidden=true;$('gate').close()}catch(e){$('off').hidden=false;more()}b.disabled=false});
+// Quando sotto c'è altro testo da leggere, una riga bianca lo segnala.
+const more=()=>{const g=$('gate');g.querySelector('.col').classList.toggle('more',g.scrollHeight-g.scrollTop-g.clientHeight>8)};$('gate').addEventListener('scroll',more);addEventListener('resize',more);
+$('inf').addEventListener('click',()=>{say('info_open');$('info').showModal()});$('shut').addEventListener('click',()=>$('info').close());$('bye').addEventListener('click',closeStory);
+for(const d of['info','story','gate'])$(d).addEventListener('click',e=>{if(e.target===$(d))d==='story'?closeStory():$(d).close()});
 
 // ---------- Mani ----------
 $('n').addEventListener('focus',()=>$('n').select());
-$('n').addEventListener('input',()=>{const v=$('n').value;pop=1;if(v&&!typed){typed=true;say('name_start')}$('go').disabled=!ok(v);const a=wake();if(a)heel(a,a.ctx.currentTime+.005,v?v.charCodeAt(v.length-1):0,.9)});
+$('n').addEventListener('input',()=>{const v=$('n').value;pop=1;letters(v);if(v&&!typed){typed=true;say('name_start')}$('go').disabled=!ok(v);const a=wake();if(a)heel(a,a.ctx.currentTime+.005,v?v.charCodeAt(v.length-1):0,.9)});
 $('f').addEventListener('submit',e=>{e.preventDefault();begin()});
 $('again').addEventListener('click',home);
 const audio=()=>{$('snd').textContent=sound?'Audio sì':'Audio no';$('snd').setAttribute('aria-pressed',sound)};audio();
