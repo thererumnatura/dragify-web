@@ -276,11 +276,12 @@ const u8=(...a)=>Uint8Array.from(a.flat()),n16=(...a)=>u8(a.flatMap(v=>[v>>8&255
   glue=p=>{const o=new Uint8Array(p.reduce((a,x)=>a+x.length,0));let i=0;for(const x of p){o.set(x,i);i+=x.length}return o},
   atom=(t,...p)=>glue([n32(p.reduce((a,x)=>a+x.length,8)),u8([...t].map(x=>x.charCodeAt(0))),...p]),raw=x=>new Uint8Array(x instanceof ArrayBuffer?x.slice(0):x.buffer.slice(x.byteOffset,x.byteOffset+x.byteLength)),
   EYE=n32(65536,0,0,0,65536,0,0,0,1073741824);
-function mp4({w,h,avcc,cs,vid,rate,aud}){const vd=vid.length,ad=aud.length*1024,ms=Math.round(vd/FPS*1000),per=FPS/2,G=[];
+// Chi codifica l'AAC mette un po' di silenzio davanti: `gap` dice al lettore quanto saltarne, così suono e immagini restano insieme.
+function mp4({w,h,avcc,cs,vid,rate,aud}){const vd=vid.length,ad=aud.length*1024,ms=Math.round(vd/FPS*1000),per=FPS/2,G=[],gap=/Mac|iP/.test(navigator.platform)?2112:1024;
   // Mezzo secondo di immagini, mezzo di suono: così il file parte subito.
   for(let i=0,j=0;i<vd||j<aud.length;){const v=vid.slice(i,i+per);i+=per;const e=i>=vd?aud.length:Math.min(aud.length,Math.ceil(i/FPS*rate/1024));G.push([v,aud.slice(j,e)]);j=e}
   const mat={bt709:1,'bt470bg':5,smpte170m:6}[cs?.matrix]||1,pri={bt709:1,bt470bg:5,smpte170m:6}[cs?.primaries]||1,trc={bt709:1,smpte170m:6,'iec61966-2-1':13}[cs?.transfer]||1;
-  const trak=(id,dur,ts,snd,entry,sizes,delta,off,cnt,key)=>atom('trak',atom('tkhd',n32(3,0,0,id,0,ms,0,0),n16(0,0,snd?256:0,0),EYE,n32(snd?0:w<<16>>>0,snd?0:h<<16>>>0)),
+  const trak=(id,dur,ts,snd,entry,sizes,delta,off,cnt,key)=>atom('trak',atom('tkhd',n32(3,0,0,id,0,ms,0,0),n16(0,0,snd?256:0,0),EYE,n32(snd?0:w<<16>>>0,snd?0:h<<16>>>0)),...(snd?[atom('edts',atom('elst',n32(0,1,Math.min(ms,Math.floor((dur-gap)/ts*1000)),gap,65536)))]:[]),
     atom('mdia',atom('mdhd',n32(0,0,0,ts,dur),n16(0x55c4,0)),atom('hdlr',n32(0,0),u8([...(snd?'soun':'vide')].map(x=>x.charCodeAt(0))),n32(0,0,0),u8(68,0)),
       atom('minf',snd?atom('smhd',n32(0,0)):atom('vmhd',n32(1,0,0)),atom('dinf',atom('dref',n32(0,1),atom('url ',n32(1)))),
         atom('stbl',atom('stsd',n32(0,1),entry),atom('stts',n32(0,1,sizes.length,delta)),...(key?[atom('stss',n32(0,key.length,...key))]:[]),
