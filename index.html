@@ -51,7 +51,8 @@ dialog::backdrop{background:#000a}
 .in .row{display:flex;gap:.625rem}.in .row .go{flex:1;text-align:center;text-decoration:none;display:grid;place-items:center}
 .in .pk{background:var(--pk);color:#fff}.in .line{background:#fff;color:#000}
 .seg{display:flex;border:2px solid #fff}.seg button{flex:1;min-height:2.75rem;border:0;background:none;color:#fff;font:900 .8125rem Montserrat,Arial,sans-serif;text-transform:uppercase;cursor:pointer}.seg [aria-pressed=true]{background:#fff;color:#000}
-.shut{border:0;background:none;color:#fff;font:900 .8125rem Montserrat,Arial,sans-serif;text-transform:uppercase;min-height:2.75rem;padding:0 0 0 .75rem;cursor:pointer}
+/* La X, uguale nel banner, in Condividi e in Info. */
+.x{position:relative;flex:none;width:2.75rem;height:2.75rem;border:0;background:none;padding:0;cursor:pointer}.x::before,.x::after{content:"";position:absolute;left:.75rem;top:calc(50% - 1.5px);width:1.25rem;height:3px;background:#fff;transform:rotate(45deg)}.x::after{transform:rotate(-45deg)}#bye{margin-right:-.75rem}
 /* Condividi: a tutto schermo sul telefono, un pannello al centro sugli schermi grandi. */
 #story{overflow:hidden}#story .in{padding:1rem;gap:.75rem;grid-template-rows:auto minmax(0,1fr)}
 #head{display:flex;align-items:center;justify-content:flex-end;gap:.25rem}#head .seg{flex:1}
@@ -74,13 +75,13 @@ dialog::backdrop{background:#000a}
 @media(max-width:330px){.go{padding:0 10px;font-size:14px}}
 #ask{position:absolute;left:1.25rem;right:1.25rem;bottom:6.75rem;max-width:37.5rem;margin:0 auto;padding:.875rem;background:#000;display:grid;gap:.625rem;text-transform:none}
 #ask h2{margin:0;text-wrap:balance;padding-right:2.25rem;font:400 1.375rem/1 Anton,sans-serif;text-transform:uppercase}#ask p{margin:0;font-size:.8125rem;font-weight:600;line-height:1.35}#ask .row{display:flex;gap:.625rem}#ask .go{flex:1;height:2.75rem;padding:0 .5rem;font-size:.875rem}
-#ask .x{position:absolute;top:0;right:0;width:2.75rem;height:2.75rem;border:0;background:none;padding:0;cursor:pointer}#ask .x::before,#ask .x::after{content:"";position:absolute;left:.75rem;top:calc(50% - 1.5px);width:1.25rem;height:3px;background:#fff;transform:rotate(45deg)}#ask .x::after{transform:rotate(-45deg)}
+#ask .x{position:absolute;top:0;right:0}
 .link{border:0;padding:0;background:none;color:inherit;font:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .kb #ask,.tight #ask{display:none}
 @media(max-height:560px) and (orientation:landscape){#ask{max-width:52rem;padding:.75rem 1rem;gap:.375rem 1.25rem;grid-template-columns:minmax(0,1fr) auto;padding-right:3rem}#ask h2{padding:0}#ask h2,#ask p{grid-column:1}#ask .row{grid-column:2;grid-row:1/3;align-self:center}#ask .go{min-width:7rem}}
-/* Info: «Chiudi» resta in alto mentre si legge. */
-.bar{position:sticky;top:0;z-index:1;margin:-1.375rem -1.375rem -.75rem;padding:.25rem 1.375rem;background:#000;display:flex;justify-content:flex-end}
-.logo{fill:var(--ci);width:15rem;display:block}#priv{scroll-margin-top:3.75rem}
+/* Info: la X resta in alto mentre si legge. Quando il testo le arriva sotto, la fascia si fa nera. */
+.bar{position:sticky;top:0;z-index:1;height:3.25rem;margin:-1.375rem -1.375rem -2.875rem;padding:.25rem .625rem;display:flex;justify-content:flex-end;pointer-events:none;transition:background .15s}.bar.on{background:#000}.bar .x{pointer-events:auto}
+.logo{fill:var(--ci);width:min(15rem,calc(100% - 3rem));display:block}#priv{scroll-margin-top:3.75rem}
 #info .seg{margin-top:.625rem}#info summary{font-size:.9375rem;font-weight:900;min-height:2.75rem;line-height:2.75rem;cursor:pointer}#info details p,#info details ul{font-size:.875rem;margin:.625rem 0 0}#info details ul{padding-left:1.125rem;font-weight:600}#info details li{margin-top:.25rem}
 [hidden]{display:none!important}
 </style>
@@ -98,7 +99,7 @@ dialog::backdrop{background:#000a}
   <div id="res" hidden><button class="go" id="shr" type="button">Condividi</button><button class="go" id="again" type="button">Ancora!</button></div>
 </div>
 <dialog id="story" aria-labelledby="sh"><div class="in"><h2 class="sr" id="sh" tabindex="-1" autofocus>Condividi il tuo nome</h2>
-<div id="head"><div class="seg" role="group" aria-label="Formato"><button type="button" id="still" aria-pressed="true">Locandina</button><button type="button" id="moving" aria-pressed="false">Video</button></div><button class="shut" id="bye" type="button">Chiudi</button></div>
+<div id="head"><div class="seg" role="group" aria-label="Formato"><button type="button" id="still" aria-pressed="true">Locandina</button><button type="button" id="moving" aria-pressed="false">Video</button></div><button class="x" id="bye" type="button" aria-label="Chiudi"></button></div>
 <div id="show"><img id="card" alt=""><canvas id="reel" width="540" height="960" role="img" hidden></canvas></div>
 <div id="looks" role="group" aria-label="Colore"></div>
 <div class="row" id="acts"><button class="go pk" id="send" type="button">Condividi</button><button class="go line" id="save" type="button">Salva</button></div>
@@ -111,7 +112,7 @@ dialog::backdrop{background:#000a}
 <p>A volte, però, una parola continua a fare male, anche dentro un gioco. Se non te la senti, c’è Dragify Classic, con oltre 150 nomi più leggeri e lo stesso spirito. E se un nome ti ferisce, <a href="mailto:gianluca@gianlucafazio.com?subject=Dragify">scrivimi</a>: lo tolgo.</p>
 <p class="by">Gianluca<br>Mother of the House</p>
 <div class="col"><p id="off" role="alert" hidden>Manca la connessione: i nomi non sono arrivati. Riprova.</p><button class="go pk" id="enter" type="button" aria-label="Gioca a Dragify Explicit, dai 18 anni in su">Gioca a Dragify Explicit<span class="age">18+</span></button><button class="go line" id="stay" type="button">Gioca a Dragify Classic</button></div></div></dialog>
-<dialog id="info" aria-labelledby="ih"><div class="in"><div class="bar"><button class="shut" id="shut" type="button">Chiudi</button></div><svg class="logo" viewBox="0 0 986.3 374" role="img" aria-label="Dragify"><path id="logo" d="M0 300V0H134.15Q186.81 0 213.41 17.98Q240.02 35.97 240.02 70.57V211.02Q240.02 253.64 215.77 276.82Q191.52 300 130.82 300ZM98.12 246.99H115.02Q141.91 246.99 141.91 230.97V76.19Q141.91 61.19 135.39 56.85Q128.88 52.5 108.92 52.5H98.12ZM252.02 300V0H329.34Q348.67 0 358.55 10.48Q368.43 20.97 371.79 39.8Q375.16 58.64 375.16 84.03Q375.16 108.58 369.93 123.24Q364.71 137.9 350.24 143.52Q362.13 146.42 366.93 157.59Q371.72 168.75 371.72 186.48V300H322.04V182.56Q322.04 169.43 317.53 166.28Q313.02 163.12 302.99 163.12V300ZM303.28 111.14H315.45Q325.9 111.14 325.9 84.03Q325.9 66.48 323.61 61.02Q321.32 55.57 315.02 55.57H303.28ZM387.16 300 411.5 0H496.98L520.89 300H473.21L469.63 251.59H439.28L436.13 300ZM442.86 203.69H465.77L454.74 51.14H452.45ZM586.87 300Q532.89 300 532.89 209.6V82.53Q532.89 0 594.74 0Q620.23 0 633.83 11.97Q647.44 23.94 652.59 46.88Q657.74 69.81 657.74 102.79H608.49V76.67Q608.49 67.13 606.27 60.69Q604.05 54.24 597.04 54.24Q588.3 54.24 585.51 61.1Q582.72 67.97 582.72 76.17V218.97Q582.72 230.86 585.37 238.31Q588.02 245.76 595.75 245.76Q603.77 245.76 606.41 238.31Q609.06 230.86 609.06 218.64V176.62H595.6V125.73H657.17V297.32H636.98L628.39 272.54Q615.22 300 586.87 300ZM669.74 300V0H718.43V300ZM730.43 300V0H831.23V58.47H781.11V106.19H828.65V163.98H781.11V300ZM888.25 300V201.31L843.23 0H899.15L914.85 101.59L930.55 0H986.31L941.45 201.31V300Z"/><text x="0" y="373" font-family="Anton" font-size="69.8" textLength="986.3" lengthAdjust="spacingAndGlyphs">IL TUO BATTESIMO DRAG</text></svg>
+<dialog id="info" aria-labelledby="ih"><div class="in"><div class="bar"><button class="x" id="shut" type="button" aria-label="Chiudi"></button></div><svg class="logo" viewBox="0 0 986.3 374" role="img" aria-label="Dragify"><path id="logo" d="M0 300V0H134.15Q186.81 0 213.41 17.98Q240.02 35.97 240.02 70.57V211.02Q240.02 253.64 215.77 276.82Q191.52 300 130.82 300ZM98.12 246.99H115.02Q141.91 246.99 141.91 230.97V76.19Q141.91 61.19 135.39 56.85Q128.88 52.5 108.92 52.5H98.12ZM252.02 300V0H329.34Q348.67 0 358.55 10.48Q368.43 20.97 371.79 39.8Q375.16 58.64 375.16 84.03Q375.16 108.58 369.93 123.24Q364.71 137.9 350.24 143.52Q362.13 146.42 366.93 157.59Q371.72 168.75 371.72 186.48V300H322.04V182.56Q322.04 169.43 317.53 166.28Q313.02 163.12 302.99 163.12V300ZM303.28 111.14H315.45Q325.9 111.14 325.9 84.03Q325.9 66.48 323.61 61.02Q321.32 55.57 315.02 55.57H303.28ZM387.16 300 411.5 0H496.98L520.89 300H473.21L469.63 251.59H439.28L436.13 300ZM442.86 203.69H465.77L454.74 51.14H452.45ZM586.87 300Q532.89 300 532.89 209.6V82.53Q532.89 0 594.74 0Q620.23 0 633.83 11.97Q647.44 23.94 652.59 46.88Q657.74 69.81 657.74 102.79H608.49V76.67Q608.49 67.13 606.27 60.69Q604.05 54.24 597.04 54.24Q588.3 54.24 585.51 61.1Q582.72 67.97 582.72 76.17V218.97Q582.72 230.86 585.37 238.31Q588.02 245.76 595.75 245.76Q603.77 245.76 606.41 238.31Q609.06 230.86 609.06 218.64V176.62H595.6V125.73H657.17V297.32H636.98L628.39 272.54Q615.22 300 586.87 300ZM669.74 300V0H718.43V300ZM730.43 300V0H831.23V58.47H781.11V106.19H828.65V163.98H781.11V300ZM888.25 300V201.31L843.23 0H899.15L914.85 101.59L930.55 0H986.31L941.45 201.31V300Z"/><text x="0" y="373" font-family="Anton" font-size="69.8" textLength="986.3" lengthAdjust="spacingAndGlyphs">IL TUO BATTESIMO DRAG</text></svg>
 <h2 id="ih" class="sr" tabindex="-1" autofocus>Dragify, il tuo battesimo drag</h2>
 <p>Dragify è un generatore di nomi da drag queen. Tutti i nomi vengono da una lista curata a mano.</p>
 <div><h3>Gianluca Fazio</h3><p>Ho ideato Dragify e ho scelto i nomi uno per uno. Se uno ti ferisce, <a href="mailto:gianluca@gianlucafazio.com?subject=Dragify">scrivimi</a>: lo tolgo.</p><p><a href="https://gianlucafazio.com" target="_blank" rel="noopener">gianlucafazio.com</a></p></div>
@@ -587,6 +588,7 @@ $('enter').addEventListener('click',async()=>{const b=$('enter');b.disabled=true
 // Quando sotto c'è altro testo da leggere, una riga bianca lo segnala.
 const more=()=>{const g=$('gate');g.querySelector('.col').classList.toggle('more',g.scrollHeight-g.scrollTop-g.clientHeight>8)};$('gate').addEventListener('scroll',more);addEventListener('resize',more);
 $('inf').addEventListener('click',()=>{say('info_open');$('info').showModal()});$('shut').addEventListener('click',()=>$('info').close());$('bye').addEventListener('click',closeStory);
+$('info').addEventListener('scroll',()=>{const b=$('info').querySelector('.bar'),t=$('info').querySelector('.in>p');b.classList.toggle('on',$('info').scrollTop>t.offsetTop-b.offsetHeight)});
 for(const d of['info','story','gate'])$(d).addEventListener('click',e=>{if(e.target===$(d))d==='story'?closeStory():$(d).close()});
 
 // ---------- Mani ----------
