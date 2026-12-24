@@ -250,8 +250,12 @@ setTimeout(async()=>{for(const x of[['ventaglio'],['partita'],['festa'],['schian
 function channel(r){const bus=r.ctx.createGain();bus.connect(r.bus);return{...r,bus,cut(){const g=bus.gain,t=r.ctx.currentTime;g.setValueAtTime(g.value,t);g.linearRampToValueAtTime(0,t+.06)}}}
 let loop=0,band=null,sound=mem('audio')!=='no';
 function wake(){if(!A){const X=window.AudioContext||window.webkitAudioContext;if(!X)return null;A=rig(new X)}if(A.ctx.state!=='running')A.ctx.resume();A.master.gain.value=sound?.72:0;return A}
-function hush(){clearInterval(loop);if(band)band.cut();band=null}
-function party(t0,name){hush();band=channel(A);const r=band,V=[.5,.5,.5,.32,.14];let n=0;const go=()=>{while(A&&t0+n*16*B<A.ctx.currentTime+.9){if(n>=V.length){clearInterval(loop);return}const t=t0+n*16*B;serve(r,'festa','',t,V[n]);serve(r,'canto',name,t+4*B,V[n]);serve(r,'canto',name,t+12*B,V[n]*.7);n++}};go();loop=setInterval(go,250)}
+// Nel risultato suona il brano vero, dal primo drop in poi (misura 33). Si scarica quando parte la partita; se non arriva in tempo restano i suoni del gioco.
+const BRANO='brano.mp3',BAR=4*B;let brano=null,asked=null,from=0,since0=0;
+const fetchSong=()=>asked||(asked=fetch(BRANO).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(x=>new Promise((ok,no)=>A.ctx.decodeAudioData(x,ok,no))).then(b=>{brano=b}).catch(()=>{asked=null}));
+// Quando la musica si ferma, ricorda la battuta: dopo la condivisione il brano riprende da lì.
+function hush(){clearInterval(loop);if(band){if(band.song){from+=Math.max(0,A.ctx.currentTime-since0);from-=from%BAR;const s=band.song;setTimeout(()=>{try{s.stop()}catch(e){}},90)}band.cut()}band=null}
+function party(t0,name){hush();band=channel(A);const r=band;if(brano){if(from>=brano.duration-1)return;const s=A.ctx.createBufferSource(),g=A.ctx.createGain(),t=Math.max(t0,A.ctx.currentTime);s.buffer=brano;g.gain.value=.62;s.connect(g).connect(r.bus);s.start(t,from+t-t0);since0=t0;r.song=s;return}const V=[.5,.5,.5,.32,.14];let n=0;const go=()=>{while(A&&t0+n*16*B<A.ctx.currentTime+.9){if(n>=V.length){clearInterval(loop);return}const t=t0+n*16*B;serve(r,'festa','',t,V[n]);serve(r,'canto',name,t+4*B,V[n]);serve(r,'canto',name,t+12*B,V[n]*.7);n++}};go();loop=setInterval(go,250)}
 // Se esci e torni, la partita riprende da dove era: si fermano insieme suono e immagini.
 let away=0;document.addEventListener('visibilitychange',()=>{if(document.hidden)away=performance.now();else if(away){const d=performance.now()-away;away=0;if(mode==='play')t0+=d}if(A)document.hidden?A.ctx.suspend():A.ctx.resume()});
 
@@ -267,11 +271,11 @@ const draw1=()=>hotOn&&turn++%3<2?spicy():plain();
 const strips=()=>{const n=Math.max(5,Math.min(9,Math.round((H/118-1)/2)*2+1)),q=mix(NAMES.slice());return[...Array(n)].map((_,i)=>({t:[...Array(5)].map((_,j)=>q[(i*5+j)%q.length].toUpperCase()),d:i%2?1:-1,v:.75+((i*37)%50)/100,p:[[PK,WH],[CI,BK],[IN,CI],[BK,PK]][Math.min(i,n-1-i)%4]}))};
 let ST=[];
 function begin(){guest=$('n').value.trim().replace(/\s+/g,' ');if(!ok(guest)||mode!=='home')return;$('n').blur();drag=draw1();order('canto',drag);ST=strips();spring=[];mode='play';veil(1);
-  const a=wake();t0=performance.now()+50;if(a){if(calm){const t=a.ctx.currentTime+.06;fan(a,t+.1);crash(a,t+3);serve(a,'canto',drag,t+3.1,1)}else{const t=a.ctx.currentTime+.05;serve(a,'partita','',t,1);serve(a,'canto',drag,t+24.5*B,1)}}
+  const a=wake();t0=performance.now()+50;from=0;if(a){if(!calm&&sound)fetchSong();if(calm){const t=a.ctx.currentTime+.06;fan(a,t+.1);crash(a,t+3);serve(a,'canto',drag,t+3.1,1)}else{const t=a.ctx.currentTime+.05;serve(a,'partita','',t,1);serve(a,'canto',drag,t+24.5*B,1)}}
   startAt=a?a.ctx.currentTime+.05:0}
 function finish(){mode='result';$('live').textContent='Il tuo nome da drag queen è '+drag+', della House of Millerum';$('f').hidden=true;$('res').hidden=false;$('exp').hidden=true;$('lab').hidden=false;$('lab').textContent='Condragulations!';fresh();hintT=setTimeout(()=>{if(mode==='result')$('lab').textContent='Tocca le lettere'},4200);veil(0);$('again').focus({preventScroll:true});if(A&&!calm)party(startAt+28*B,drag)}
 let hintT=0;
-function home(){if(mode!=='result')return;mode='back';clearTimeout(hintT);back=performance.now();veil(1);clearInterval(loop);if(A){fan(A,A.ctx.currentTime+.2);const g=A.master.gain,t=A.ctx.currentTime;g.setValueAtTime(g.value,t+.35);g.linearRampToValueAtTime(0,t+.75);g.setValueAtTime(sound?.72:0,t+1.2)}
+function home(){if(mode!=='result')return;mode='back';clearTimeout(hintT);back=performance.now();veil(1);clearInterval(loop);if(A){fan(A,A.ctx.currentTime+.2);const g=A.master.gain,t=A.ctx.currentTime;g.setValueAtTime(g.value,t+.35);g.linearRampToValueAtTime(0,t+.75);g.setValueAtTime(sound?.72:0,t+1.2);setTimeout(hush,800)}
   setTimeout(()=>{$('f').hidden=false;$('res').hidden=true;$('lab').hidden=true;$('exp').hidden=false;homeT=performance.now()},calm?150:480);setTimeout(()=>{mode='home';veil(0)},calm?250:900)}
 
 // ---------- Le scene ----------
