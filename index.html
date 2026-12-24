@@ -149,13 +149,14 @@ function poster(name,x,y,w,h,col,o={}){
 function row(t,x,y,w,h,col){const m=box(t);c.save();c.translate(x,y);c.scale(w/m.w,h/m.h);c.font='100px Anton';c.textAlign='left';c.textBaseline='alphabetic';c.fillStyle=col;c.fillText(t,m.l,m.a);c.restore()}
 
 // ---------- Le ciglia ----------
+let shut=false;const X0=c;
 function eyes(k){if(k<=0)return;const sag=Math.min(W*.17,H*.16),up=Math.min(W*.23,H*.19),lo=up*.44,lw=up*.2,mix=(a,b)=>a+(b-a)*k;
   const ys=mix(-sag-up-lw,H*.5-sag),yl=mix(H+sag+lo+lw,H*.5-sag),bl=sag*(2*k-1);
   const at=(s,b,x)=>s+b*(1-((x-W/2)/(W/2))**2),arc=(s,b)=>{c.beginPath();c.moveTo(0,s);c.quadraticCurveTo(W/2,s+2*b,W,s)};
   const lash=(s,b,L,d,n)=>{c.beginPath();for(let i=0;i<n;i++){const u=i/(n-1)*2-1,x=W/2+u*W*.475,y=at(s,b,x),l=L*(1-.25*u*u),hb=L*.13,q=u*L*.07;c.moveTo(x-hb,y-d*2);c.quadraticCurveTo(x+q-hb*.5,y+d*l*.6,x+u*L*.56,y+d*l);c.quadraticCurveTo(x+q+hb*1.2,y+d*l*.5,x+hb,y-d*2)}c.fillStyle=BK;c.fill()};
   const n=Math.max(9,Math.floor(W/(up*.42)/2)*2+1);
   arc(yl,bl);c.lineTo(W,H+9);c.lineTo(0,H+9);c.fillStyle=PK;c.fill();lash(yl,bl,lo,-1,n-2);arc(yl,bl);c.lineWidth=lw*.45;c.strokeStyle=BK;c.stroke();
-  arc(ys,sag);c.lineTo(W,-9);c.lineTo(0,-9);const g=c.createLinearGradient(0,0,0,H*.42);g.addColorStop(0,IN);g.addColorStop(1,PK);c.fillStyle=g;c.fill();lash(ys,sag,up,1,n);arc(ys,sag);c.lineWidth=lw;c.stroke()}
+  arc(ys,sag);c.lineTo(W,-9);c.lineTo(0,-9);c.fillStyle=PK;c.fill();if(c===X0)shut=ys>-sag*.5;lash(ys,sag,up,1,n);arc(ys,sag);c.lineWidth=lw;c.stroke()}
 function closedEye(x,y,w,col){const sag=w*.16;c.strokeStyle=c.fillStyle=col;c.lineWidth=w*.06;c.lineCap='round';c.beginPath();c.moveTo(x,y);c.quadraticCurveTo(x+w/2,y+2*sag,x+w,y);c.stroke();c.lineCap='butt';c.beginPath();for(let i=0;i<7;i++){const u=i/6*2-1,X=x+w/2+u*w*.45,Y=y+sag*(1-u*u*.85),l=w*.26,b=w*.035;c.moveTo(X-b,Y);c.lineTo(X+u*w*.14,Y+l);c.lineTo(X+b,Y)}c.fill()}
 
 // ---------- L'audio: tutto calcolato qui, nessun file ----------
@@ -263,7 +264,7 @@ let NAMES=CLEAN,HOT=null,hotOn=false,turn=0;
 const deck=(L,k)=>{let bag=[],seen=(mem(k)||'').split('|').filter(x=>L.includes(x));return()=>{if(!bag.length){bag=mix(L.filter(x=>!seen.includes(x)));if(!bag.length){const last=seen.pop();seen=[];bag=mix(L.filter(x=>x!==last))}}const x=bag.pop();seen.push(x);mem(k,seen.join('|'));return x}};
 const plain=deck(CLEAN,'usciti');let spicy=null;
 const draw1=()=>hotOn&&turn++%3<2?spicy():plain();
-const strips=()=>{const n=Math.max(5,Math.min(9,Math.round(H/118))),q=mix(NAMES.slice());return[...Array(n)].map((_,i)=>({t:[...Array(5)].map((_,j)=>q[(i*5+j)%q.length].toUpperCase()),d:i%2?1:-1,v:.75+((i*37)%50)/100,p:[[PK,WH],[CI,BK],[IN,CI],[BK,PK]][i%4]}))};
+const strips=()=>{const n=Math.max(5,Math.min(9,Math.round((H/118-1)/2)*2+1)),q=mix(NAMES.slice());return[...Array(n)].map((_,i)=>({t:[...Array(5)].map((_,j)=>q[(i*5+j)%q.length].toUpperCase()),d:i%2?1:-1,v:.75+((i*37)%50)/100,p:[[PK,WH],[CI,BK],[IN,CI],[BK,PK]][Math.min(i,n-1-i)%4]}))};
 let ST=[];
 function begin(){guest=$('n').value.trim().replace(/\s+/g,' ');if(!ok(guest)||mode!=='home')return;$('n').blur();drag=draw1();order('canto',drag);ST=strips();spring=[];mode='play';veil(1);
   const a=wake();t0=performance.now()+50;if(a){if(calm){const t=a.ctx.currentTime+.06;fan(a,t+.1);crash(a,t+3);serve(a,'canto',drag,t+3.1,1)}else{const t=a.ctx.currentTime+.05;serve(a,'partita','',t,1);serve(a,'canto',drag,t+24.5*B,1)}}
@@ -296,7 +297,7 @@ const LW=986.3,LOGO=new Path2D($('logo').getAttribute('d'));let introT=0,openT=0
 function sceneIntro(now){const s=(now-introT)/1000,o=openT?(now-openT)/1000:0;if(!openT&&s>(calm?1.6:2.9)){openT=now;homeT=now+120}
   if(openT)sceneHome(now/1000);else{c.fillStyle=PK;c.fillRect(0,0,W,H)}
   const k=openT?(calm?0:1-ss(o,.12,.85)):1;eyes(k);const f=openT?1-ss(o,0,.16):1,up=Math.min(W*.23,H*.19),sag=Math.min(W*.17,H*.16),top=H/2+up*1.3,w=Math.min(W*.64,380,(H/2-up*1.3-24)*2.6),h=w/LW*300;
-  if(f>0){label('HOUSE OF MILLERUM PRESENTA',W/2,Math.max(30,(H/2-sag)*.62),Math.min(14,W*.034),CI,2,f*ss(s,.25,.7));
+  if(f>0){label('HOUSE OF MILLERUM PRESENTA',W/2,Math.max(30,(H/2-sag)*.62),Math.min(14,W*.034),WH,2,f*ss(s,.25,.7));
     c.save();c.globalAlpha=f*ss(s,.75,1.2);c.translate(W/2-w/2,top);c.scale(w/LW,w/LW);c.fillStyle=WH;c.fill(LOGO);c.restore();
     c.save();c.globalAlpha=f*ss(s,1.15,1.6);row('IL TUO BATTESIMO DRAG',W/2-w/2,top+h*1.045,w,h*.2,WH);c.restore()}
   if(openT&&o>(calm?.1:.9)){mode='home';veil(0)}}
@@ -314,13 +315,14 @@ function play(T,ms){const b=ms/1000/B,p=pad(),w=W-2*p,y=p,h=H-2*p,lid=(a,z,o,e)=
   eyes(k);if(b>25.6)finish()}
 // Durante la partita comanda l'orologio del suono, ritardo delle cuffie compreso.
 function sync(now){if(!A||calm||A.ctx.state!=='running')return;const d=now-t0-(A.ctx.currentTime-startAt-(A.ctx.outputLatency||0))*1000;if(Math.abs(d)>45)t0+=Math.abs(d)>250?d:d*.12}
-// Intorno alla tela c'è la pagina: su iPhone si vede dietro l'orologio e la barra. Prende il colore della scena.
-let around=PK;function wrap(){const b=mode==='play'&&!calm?(performance.now()-t0)/1000/B:99,x=b<.62||b>22.7?PK:b<5.95?IN:b<8?PK:b<12?CI:b<22.7?BK:PK;if(x!==around){around=x;document.documentElement.style.background=document.body.style.background=x;$('tc').content=x}}
+// Intorno alla tela c'è la pagina: su iPhone si vede dietro l'orologio e la barra. Prende il colore che la tela ha sul bordo:
+// rosa quando la palpebra copre il bordo, altrimenti quello della scena. Così la pagina arriva fino in cima senza stacchi.
+let around=PK;function wrap(){const b=mode==='play'&&!calm?(performance.now()-t0)/1000/B:99,q=mode==='play'&&calm?performance.now()-t0:9e3,x=q<1500?IN:q<3000?CI:shut||b<.62||b>=23.1?PK:b<5.95?IN:b<8?PK:b<12.4?CI:PK;if(x!==around){around=x;document.documentElement.style.background=document.body.style.background=x;$('tc').content=x}}
 let tickN=0;
-function frame(now){if($('story').open&&tickN++%12)return requestAnimationFrame(frame);glide();wrap();if(mode==='play')sync(now);const T=now/1000;c.clearRect(0,0,W,H);
+function frame(now){if($('story').open&&tickN++%12)return requestAnimationFrame(frame);glide();shut=false;if(mode==='play')sync(now);const T=now/1000;c.clearRect(0,0,W,H);
   if(mode==='intro')sceneIntro(now);else if(mode==='home')sceneHome(T);else if(mode==='play')play(T,Math.max(0,now-t0));else if(mode==='result')sceneResult(T,now-t0);
   else{const s=(now-back)/1000;if(calm){s<.15?sceneResult(T,0):sceneHome(T)}else{s<.42?sceneResult(T,0):sceneHome(T);eyes(s<.32?inn(s,0,.32):1-ss(s,.5,.95))}}
-  requestAnimationFrame(frame)}
+  wrap();requestAnimationFrame(frame)}
 
 // ---------- La condivisione: locandina o video, nel colore che vuoi ----------
 const URL_='https://dragify.gianlucafazio.com',FILM=16,FPS=30,nap=ms=>new Promise(k=>setTimeout(k,ms));
