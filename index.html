@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content">
+<title>Dragify, il tuo battesimo drag</title>
+<meta name="description" content="Dragify è un generatore di nomi da drag queen. Scrivi il tuo nome e scopri quello nuovo, scelto da una lista curata a mano.">
+<link rel="canonical" href="https://dragify.gianlucafazio.com/">
+<meta property="og:type" content="website"><meta property="og:locale" content="it_IT"><meta property="og:url" content="https://dragify.gianlucafazio.com/">
+<meta property="og:title" content="Dragify, il tuo battesimo drag"><meta property="og:description" content="Scrivi il tuo nome e scopri il tuo nome da drag queen.">
+<meta property="og:image" content="https://dragify.gianlucafazio.com/anteprima.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Due occhi chiusi con ciglia lunghissime, il logotipo Dragify e la scritta Il tuo battesimo drag">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#E6007A"><meta name="color-scheme" content="dark">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Dragify">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preload" href="fonts/Anton.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="fonts/Montserrat.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:Anton;src:url(fonts/Anton.woff2) format("woff2");font-display:block}
+@font-face{font-family:Montserrat;font-weight:100 900;src:url(fonts/Montserrat.woff2) format("woff2");font-display:swap}
+:root{color-scheme:dark;--pk:#E6007A;--ci:#E8C9D8;--in:#2A1352;--ink:#fff;--h:100dvh}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--pk)}
+body{font:700 16px/1.3 Montserrat,Arial,sans-serif;color:var(--ink);-webkit-tap-highlight-color:transparent}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#ui{position:fixed;left:0;right:0;top:0;height:var(--h);display:flex;flex-direction:column;justify-content:space-between;pointer-events:none;transition:opacity .2s}
+#ui>*{pointer-events:auto}#ui,.go,input{text-transform:uppercase}
+#ui.off{opacity:0}#ui.off *{pointer-events:none!important}
+#top{display:flex;justify-content:space-between;align-items:center;padding:10px 20px;font-weight:900;font-size:13px;pointer-events:none}
+form,#res{display:flex;gap:10px;padding:0 20px 18px;width:100%;max-width:640px;margin:0 auto}
+form{flex-wrap:wrap}form small{flex:1 0 100%;text-align:center;font-size:12px}
+#res .go{flex:1}
+input{flex:1;height:58px;border:0;border-radius:0;background:#000;color:#fff;font:700 18px Montserrat,Arial,sans-serif;padding:0 18px;outline:0}
+input::placeholder{color:var(--ci);opacity:1}
+.go{height:58px;border:0;background:#fff;color:#000;font:900 16px Montserrat,Arial,sans-serif;padding:0 22px;cursor:pointer;white-space:nowrap}
+.go[disabled]{background:#0006;color:#fff;cursor:default}
+.go:active:not([disabled]){transform:scale(.97)}
+input:focus-visible,button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+#res .pk{background:var(--b2);color:var(--b2t)}
+#top button{text-transform:inherit;pointer-events:auto;border:0;background:none;color:inherit;font:inherit;min-height:44px;padding:0 0 0 16px;cursor:pointer;white-space:nowrap}
+dialog{border:0;padding:0;margin:auto;background:#000;color:#fff;width:min(420px,calc(100vw - 32px));max-height:calc(100dvh - 32px);overflow:auto}
+dialog::backdrop{background:#000a}
+.in{padding:22px;display:grid;gap:16px}
+.in h2,.in h3,.in p{margin:0}.in h2:focus{outline:0}.in h2{font:400 34px/1 Anton,sans-serif;text-transform:uppercase}.in h3{text-transform:uppercase;font-size:13px;font-weight:900;color:var(--ci)}.in p{font-size:15px;font-weight:600;margin-top:4px}
+.in .row{display:flex;gap:10px}.in .row .go{flex:1;text-align:center;text-decoration:none;display:grid;place-items:center}
+.in .pk{background:var(--pk);color:#fff}.in .line{background:#fff;color:#000}
+#card{display:block;margin:auto;max-height:calc(100dvh - 170px);max-width:100%;aspect-ratio:9/16}
+.logo{fill:var(--ci);width:220px;display:block}
+@media(max-width:360px){input{padding:0 12px;font-size:16px}.go{padding:0 14px;font-size:15px}}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<h1 class="sr">Dragify, scopri il tuo nome da drag queen</h1>
+<canvas id="c" aria-hidden="true"></canvas>
+<p class="sr" id="live" aria-live="polite"></p>
+<div id="ui" class="off">
+  <div id="top"><span id="lab">Dragify</span><span><button id="snd" type="button" aria-label="Audio" aria-pressed="true">Audio acceso</button><button id="inf" type="button">Info</button></span></div>
+  <form id="f"><label class="sr" for="n">Il tuo nome</label><input id="n" maxlength="40" autocomplete="off" autocapitalize="words" spellcheck="false" placeholder="Il tuo nome"><button class="go" id="go" disabled>Good Luck</button><small>(and don't f*ck it up)</small></form>
+  <div id="res" hidden><button class="go pk" id="shr" type="button">Condividi</button><button class="go" id="again" type="button">Ancora!</button></div>
+</div>
+<dialog id="story" aria-label="Condividi la tua locandina"><div class="in"><img id="card" alt=""><div class="row"><button class="go pk" id="send" type="button">Condividi</button><a class="go line" id="save" download="Dragify.png">Salva</a></div></div></dialog>
+<dialog id="info" aria-labelledby="ih"><div class="in"><svg class="logo" viewBox="0 0 579 100" role="img" aria-label="Dragify"><path id="logo" fill-rule="evenodd" d="M0 98.5 L0.1 98.9 L0.2 99.2 L0.4 99.6 L0.8 99.8 L1.1 99.9 L1.5 100 L42 100 L43.3 100 L44.6 99.9 L46 99.8 L47.3 99.7 L48.6 99.5 L49.9 99.3 L51.2 99 L52.4 98.7 L53.7 98.3 L55 97.9 L56.2 97.5 L57.5 97.1 L58.7 96.5 L59.9 96 L61.1 95.4 L62.2 94.8 L63.4 94.2 L64.5 93.5 L65.6 92.7 L66.7 92 L67.7 91.2 L68.8 90.4 L69.8 89.5 L70.8 88.6 L71.7 87.7 L72.6 86.8 L73.5 85.8 L74.4 84.8 L75.2 83.7 L76 82.7 L76.7 81.6 L77.5 80.5 L78.2 79.4 L78.8 78.2 L79.4 77.1 L80 75.9 L80.5 74.7 L81.1 73.5 L81.5 72.2 L81.9 71 L82.3 69.7 L82.7 68.4 L83 67.2 L83.3 65.9 L83.5 64.6 L83.7 63.3 L83.8 62 L83.9 60.6 L84 59.3 L84 58 L84 42 L84 40.7 L83.9 39.4 L83.8 38 L83.7 36.7 L83.5 35.4 L83.3 34.1 L83 32.8 L82.7 31.6 L82.3 30.3 L81.9 29 L81.5 27.8 L81.1 26.5 L80.5 25.3 L80 24.1 L79.4 22.9 L78.8 21.8 L78.2 20.6 L77.5 19.5 L76.7 18.4 L76 17.3 L75.2 16.3 L74.4 15.2 L73.5 14.2 L72.6 13.2 L71.7 12.3 L70.8 11.4 L69.8 10.5 L68.8 9.6 L67.7 8.8 L66.7 8 L65.6 7.3 L64.5 6.5 L63.4 5.8 L62.2 5.2 L61.1 4.6 L59.9 4 L58.7 3.5 L57.5 2.9 L56.2 2.5 L55 2.1 L53.7 1.7 L52.4 1.3 L51.2 1 L49.9 0.7 L48.6 0.5 L47.3 0.3 L46 0.2 L44.6 0.1 L43.3 0 L42 0 L1.5 0 L1.1 0.1 L0.7 0.2 L0.4 0.4 L0.2 0.7 L0.1 1.1 L0 1.5 Z M44.5 22 L45.9 22.1 L47.2 22.2 L48.5 22.5 L49.8 22.9 L51.1 23.5 L52.2 24.1 L53.4 24.8 L54.5 25.6 L55.5 26.5 L56.4 27.5 L57.2 28.6 L57.9 29.7 L58.5 30.9 L59.1 32.2 L59.5 33.5 L59.8 34.8 L59.9 36.1 L60 37.5 L60 62.5 L59.9 63.9 L59.8 65.2 L59.5 66.5 L59.1 67.8 L58.5 69.1 L57.9 70.2 L57.2 71.4 L56.4 72.5 L55.5 73.5 L54.5 74.4 L53.4 75.2 L52.2 75.9 L51.1 76.5 L49.8 77.1 L48.5 77.5 L47.2 77.8 L45.9 77.9 L44.5 78 L25 78 L25 22 Z M139.2 60 L154 100 L179 100 L162.2 54.6 L163.3 53.8 L164.3 53 L165.3 52.1 L166.2 51.2 L167.1 50.3 L168 49.3 L168.8 48.3 L169.6 47.2 L170.3 46.1 L171 45 L171.6 43.9 L172.2 42.7 L172.7 41.5 L173.2 40.3 L173.6 39 L174 37.8 L174.3 36.5 L174.5 35.2 L174.7 33.9 L174.9 32.6 L175 31.3 L175 30 L175 30 L175 28.7 L174.9 27.4 L174.7 26.1 L174.5 24.8 L174.3 23.5 L174 22.2 L173.6 21 L173.2 19.7 L172.7 18.5 L172.2 17.3 L171.6 16.1 L171 15 L170.3 13.9 L169.6 12.8 L168.8 11.7 L168 10.7 L167.1 9.7 L166.2 8.8 L165.3 7.9 L164.3 7 L163.3 6.2 L162.2 5.4 L161.1 4.7 L160 4 L158.9 3.4 L157.7 2.8 L156.5 2.3 L155.3 1.8 L154 1.4 L152.8 1 L151.5 0.7 L150.2 0.5 L148.9 0.3 L147.6 0.1 L146.3 0 L145 0 L120 0 L96.5 0 L96.1 0.1 L95.8 0.2 L95.4 0.4 L95.2 0.7 L95.1 1.1 L95 1.5 L95 60 L95 98.5 L95.1 98.9 L95.2 99.2 L95.4 99.6 L95.8 99.8 L96.1 99.9 L96.5 100 L120 100 L120 60 Z M142.3 20.1 L143.6 20.3 L144.8 20.8 L146 21.3 L147.1 22.1 L148.1 22.9 L148.9 23.9 L149.7 25 L150.2 26.2 L150.7 27.4 L150.9 28.7 L151 30 L151 30 L150.9 31.3 L150.7 32.6 L150.2 33.8 L149.7 35 L148.9 36.1 L148.1 37.1 L147.1 37.9 L146 38.7 L144.8 39.2 L143.6 39.7 L142.3 39.9 L141 40 L120 40 L120 20 L141 20 Z M272.9 99.9 L273.2 99.8 L273.6 99.6 L273.8 99.2 L273.9 98.9 L274 98.5 L274 42 L274 40.7 L273.9 39.4 L273.8 38 L273.7 36.7 L273.5 35.4 L273.3 34.1 L273 32.8 L272.7 31.6 L272.3 30.3 L271.9 29 L271.5 27.8 L271.1 26.5 L270.5 25.3 L270 24.1 L269.4 22.9 L268.8 21.8 L268.2 20.6 L267.5 19.5 L266.7 18.4 L266 17.3 L265.2 16.3 L264.4 15.2 L263.5 14.2 L262.6 13.2 L261.7 12.3 L260.8 11.4 L259.8 10.5 L258.8 9.6 L257.7 8.8 L256.7 8 L255.6 7.3 L254.5 6.5 L253.4 5.8 L252.2 5.2 L251.1 4.6 L249.9 4 L248.7 3.5 L247.5 2.9 L246.2 2.5 L245 2.1 L243.7 1.7 L242.4 1.3 L241.2 1 L239.9 0.7 L238.6 0.5 L237.3 0.3 L236 0.2 L234.6 0.1 L233.3 0 L232 0 L230.7 0 L229.4 0.1 L228 0.2 L226.7 0.3 L225.4 0.5 L224.1 0.7 L222.8 1 L221.6 1.3 L220.3 1.7 L219 2.1 L217.8 2.5 L216.5 2.9 L215.3 3.5 L214.1 4 L212.9 4.6 L211.8 5.2 L210.6 5.8 L209.5 6.5 L208.4 7.3 L207.3 8 L206.3 8.8 L205.2 9.6 L204.2 10.5 L203.2 11.4 L202.3 12.3 L201.4 13.2 L200.5 14.2 L199.6 15.2 L198.8 16.3 L198 17.3 L197.3 18.4 L196.5 19.5 L195.8 20.6 L195.2 21.8 L194.6 22.9 L194 24.1 L193.5 25.3 L192.9 26.5 L192.5 27.8 L192.1 29 L191.7 30.3 L191.3 31.6 L191 32.8 L190.7 34.1 L190.5 35.4 L190.3 36.7 L190.2 38 L190.1 39.4 L190 40.7 L190 42 L190 98.5 L190.1 98.9 L190.2 99.2 L190.4 99.6 L190.8 99.8 L191.1 99.9 L191.5 100 L215 100 L215 81 L249 81 L249 100 L272.5 100 Z M215 42 L215.1 40.7 L215.2 39.3 L215.5 38 L215.8 36.7 L216.3 35.5 L216.9 34.3 L217.5 33.1 L218.2 32 L219.1 31 L220 30 L221 29.1 L222 28.2 L223.1 27.5 L224.3 26.9 L225.5 26.3 L226.7 25.8 L228 25.5 L229.3 25.2 L230.7 25.1 L232 25 L233.3 25.1 L234.7 25.2 L236 25.5 L237.3 25.8 L238.5 26.3 L239.7 26.9 L240.9 27.5 L242 28.2 L243 29.1 L244 30 L244.9 31 L245.8 32 L246.5 33.1 L247.1 34.3 L247.7 35.5 L248.2 36.7 L248.5 38 L248.8 39.3 L248.9 40.7 L249 42 L249 60 L215 60 Z M285.1 60.6 L285.2 62 L285.3 63.3 L285.5 64.6 L285.7 65.9 L286 67.2 L286.3 68.4 L286.7 69.7 L287.1 71 L287.5 72.2 L287.9 73.5 L288.5 74.7 L289 75.9 L289.6 77.1 L290.2 78.2 L290.8 79.4 L291.5 80.5 L292.3 81.6 L293 82.7 L293.8 83.7 L294.6 84.8 L295.5 85.8 L296.4 86.8 L297.3 87.7 L298.2 88.6 L299.2 89.5 L300.2 90.4 L301.3 91.2 L302.3 92 L303.4 92.7 L304.5 93.5 L305.6 94.2 L306.8 94.8 L307.9 95.4 L309.1 96 L310.3 96.5 L311.5 97.1 L312.8 97.5 L314 97.9 L315.3 98.3 L316.6 98.7 L317.8 99 L319.1 99.3 L320.4 99.5 L321.7 99.7 L323 99.8 L324.4 99.9 L325.7 100 L327 100 L328.3 100 L329.6 99.9 L331 99.8 L332.3 99.7 L333.6 99.5 L334.9 99.3 L336.2 99 L337.4 98.7 L338.7 98.3 L340 97.9 L341.2 97.5 L342.5 97.1 L343.7 96.5 L344.9 96 L346.1 95.4 L347.2 94.8 L348.4 94.2 L349.5 93.5 L350.6 92.7 L351.7 92 L352.7 91.2 L353.8 90.4 L354.8 89.5 L355.8 88.6 L356.7 87.7 L357.6 86.8 L358.5 85.8 L359.4 84.8 L360.2 83.7 L361 82.7 L361.7 81.6 L362.5 80.5 L363.2 79.4 L363.8 78.2 L364.4 77.1 L364.9 76 L365 75.9 L365.5 74.7 L366.1 73.5 L366.5 72.2 L366.9 71 L367.3 69.7 L367.7 68.4 L368 67.2 L368.3 65.9 L368.5 64.6 L368.7 63.3 L368.8 62 L368.9 60.6 L369 59.3 L369 58 L369 54 L344 54 L327 54 L327 76 L335 76 L334.7 76.1 L333.5 76.7 L332.3 77.2 L331 77.5 L329.7 77.8 L328.3 77.9 L327 78 L325.7 77.9 L324.3 77.8 L323 77.5 L321.7 77.2 L320.5 76.7 L319.3 76.1 L318.1 75.5 L317 74.8 L316 73.9 L315 73 L314.1 72 L313.2 71 L312.5 69.9 L311.9 68.7 L311.3 67.5 L310.8 66.3 L310.5 65 L310.2 63.7 L310.1 62.3 L310 61 L310 39 L310.1 37.7 L310.2 36.3 L310.5 35 L310.8 33.7 L311.3 32.5 L311.9 31.3 L312.5 30.1 L313.2 29 L314.1 28 L315 27 L316 26.1 L317 25.2 L318.1 24.5 L319.3 23.9 L320.5 23.3 L321.7 22.8 L323 22.5 L324.3 22.2 L325.7 22.1 L327 22 L328.3 22.1 L329.7 22.2 L331 22.5 L332.3 22.8 L333.5 23.3 L334.7 23.9 L335 24 L335 24 L364.9 24 L364.4 22.9 L363.8 21.8 L363.2 20.6 L362.5 19.5 L361.7 18.4 L361 17.3 L360.2 16.3 L359.4 15.2 L358.5 14.2 L357.6 13.2 L356.7 12.3 L355.8 11.4 L354.8 10.5 L353.8 9.6 L352.7 8.8 L351.7 8 L350.6 7.3 L349.5 6.5 L348.4 5.8 L347.2 5.2 L346.1 4.6 L344.9 4 L343.7 3.5 L342.5 2.9 L341.2 2.5 L340 2.1 L338.7 1.7 L337.4 1.3 L336.2 1 L334.9 0.7 L333.6 0.5 L332.3 0.3 L331 0.2 L329.6 0.1 L328.3 0 L327 0 L325.7 0 L324.4 0.1 L323 0.2 L321.7 0.3 L320.4 0.5 L319.1 0.7 L317.8 1 L316.6 1.3 L315.3 1.7 L314 2.1 L312.8 2.5 L311.5 2.9 L310.3 3.5 L309.1 4 L307.9 4.6 L306.8 5.2 L305.6 5.8 L304.5 6.5 L303.4 7.3 L302.3 8 L301.3 8.8 L300.2 9.6 L299.2 10.5 L298.2 11.4 L297.3 12.3 L296.4 13.2 L295.5 14.2 L294.6 15.2 L293.8 16.3 L293 17.3 L292.3 18.4 L291.5 19.5 L290.8 20.6 L290.2 21.8 L289.6 22.9 L289 24.1 L288.5 25.3 L287.9 26.5 L287.5 27.8 L287.1 29 L286.7 30.3 L286.3 31.6 L286 32.8 L285.7 34.1 L285.5 35.4 L285.3 36.7 L285.2 38 L285.1 39.4 L285 40.7 L285 42 L285 58 L285 59.3 Z M380 1.5 L380.1 1.1 L380.2 0.7 L380.4 0.4 L380.8 0.2 L381.1 0.1 L381.5 0 L403.5 0 L403.9 0.1 L404.2 0.2 L404.6 0.4 L404.8 0.7 L404.9 1.1 L405 1.5 L405 98.5 L404.9 98.9 L404.8 99.2 L404.6 99.6 L404.2 99.8 L403.9 99.9 L403.5 100 L381.5 100 L381.1 99.9 L380.8 99.8 L380.4 99.6 L380.2 99.2 L380.1 98.9 L380 98.5 Z M416 1.5 L416 23 L416 42 L416 63 L416 98.5 L416.1 98.9 L416.2 99.2 L416.4 99.6 L416.8 99.8 L417.1 99.9 L417.5 100 L441 100 L441 63 L461.5 63 L462.9 62.9 L464.2 62.6 L465.5 62.2 L466.8 61.6 L467.9 60.8 L468.9 59.9 L469.8 58.9 L470.6 57.8 L471.2 56.5 L471.6 55.2 L471.9 53.9 L472 52.5 L471.9 51.1 L471.6 49.8 L471.2 48.5 L470.6 47.2 L469.8 46.1 L468.9 45.1 L467.9 44.2 L466.8 43.4 L465.5 42.8 L464.2 42.4 L462.9 42.1 L461.5 42 L441 42 L441 23 L472.5 23 L473.9 22.9 L475.3 22.7 L476.6 22.3 L477.8 21.7 L479 21 L480.1 20.1 L481.1 19.1 L482 18 L482.7 16.8 L483.3 15.6 L483.7 14.3 L483.9 12.9 L484 11.5 L484 11.5 L483.9 10.1 L483.7 8.7 L483.3 7.4 L482.7 6.2 L482 5 L481.1 3.9 L480.1 2.9 L479 2 L477.8 1.3 L476.6 0.7 L475.3 0.3 L473.9 0.1 L472.5 0 L441 0 L417.5 0 L417.1 0.1 L416.8 0.2 L416.4 0.4 L416.2 0.7 L416.1 1.1 Z M496.1 0.1 L495.8 0.2 L495.4 0.4 L495.2 0.7 L495.1 1.1 L495 1.5 L495 24 L495 25.3 L495.1 26.6 L495.2 28 L495.3 29.3 L495.5 30.6 L495.7 31.9 L496 33.2 L496.3 34.4 L496.7 35.7 L497.1 37 L497.5 38.2 L497.9 39.5 L498.5 40.7 L499 41.9 L499.6 43.1 L500.2 44.2 L500.8 45.4 L501.5 46.5 L502.3 47.6 L503 48.7 L503.8 49.7 L504.6 50.8 L505.5 51.8 L506.4 52.8 L507.3 53.7 L508.2 54.6 L509.2 55.5 L510.2 56.4 L511.3 57.2 L512.3 58 L513.4 58.7 L514.5 59.5 L515.6 60.2 L516.8 60.8 L517.9 61.4 L519.1 62 L520.3 62.5 L521.5 63.1 L522.8 63.5 L524 63.9 L524.5 64.1 L524.5 100 L549.5 100 L549.5 64.1 L550 63.9 L551.2 63.5 L552.5 63.1 L553.7 62.5 L554.9 62 L556.1 61.4 L557.2 60.8 L558.4 60.2 L559.5 59.5 L560.6 58.7 L561.7 58 L562.7 57.2 L563.8 56.4 L564.8 55.5 L565.8 54.6 L566.7 53.7 L567.6 52.8 L568.5 51.8 L569.4 50.8 L570.2 49.7 L571 48.7 L571.7 47.6 L572.5 46.5 L573.2 45.4 L573.8 44.2 L574.4 43.1 L575 41.9 L575.5 40.7 L576.1 39.5 L576.5 38.2 L576.9 37 L577.3 35.7 L577.7 34.4 L578 33.2 L578.3 31.9 L578.5 30.6 L578.7 29.3 L578.8 28 L578.9 26.6 L579 25.3 L579 24 L579 1.5 L578.9 1.1 L578.8 0.7 L578.6 0.4 L578.2 0.2 L577.9 0.1 L577.5 0 L554 0 L554 25 L553.9 26.3 L553.8 27.7 L553.5 29 L553.2 30.3 L552.7 31.5 L552.1 32.7 L551.5 33.9 L550.8 35 L549.9 36 L549 37 L548 37.9 L547 38.8 L545.9 39.5 L544.7 40.1 L543.5 40.7 L542.3 41.2 L541 41.5 L539.7 41.8 L538.3 41.9 L537 42 L535.7 41.9 L534.3 41.8 L533 41.5 L531.7 41.2 L530.5 40.7 L529.3 40.1 L528.1 39.5 L527 38.8 L526 37.9 L525 37 L524.1 36 L523.2 35 L522.5 33.9 L521.9 32.7 L521.3 31.5 L520.8 30.3 L520.5 29 L520.2 27.7 L520.1 26.3 L520 25 L520 0 L496.5 0 Z"/></svg>
+<h2 id="ih" tabindex="-1" autofocus>Il tuo battesimo drag</h2>
+<p>Dragify è un generatore di nomi da drag queen. Tutti i nomi vengono da una lista curata a mano.</p>
+<div><h3>House of Millerum</h3><p>Ti diamo il benvenuto nella House of Millerum. Da oggi sei di famiglia.</p><p>Mother of the House</p></div>
+<div><h3>Privacy</h3><p>Il nome che scrivi resta sul tuo dispositivo. Dragify non usa cookie, pubblicità o servizi di analisi.</p></div>
+<div><h3>Font</h3><p>Anton e Montserrat, con licenza SIL Open Font License 1.1.</p></div>
+<p>Dragify è un progetto indipendente, non affiliato a RuPaul's Drag Race né ai suoi titolari.</p>
+<div class="row"><button class="go line" id="shut" type="button">Chiudi</button></div></div></dialog>
+<script>
+{
+// ---------- Dati e colori ----------
+const PK='#E6007A',CI='#E8C9D8',IN='#2A1352',BK='#000',WH='#fff';
+const PAL=[[PK,WH],[CI,BK],[IN,CI]];
+const NAMES=["Monica di Monza", "Judy Gardaland", "Jane Sfonda", "Katy Perdy", "Rita Dalla in Chiesa", "Flavia col Vento", "Antonella Credici", "Santa Rita S'Accascia", "Tosca da Queen", "Sophie Sticazzi", "Kelly O'Sborr", "Gioia Tauro", "Martina Franca", "Franca Villa", "Nel mio intimo Cecilia", "Charlize Terròn", "Sabrina Salerno-Reggio Calabria", "Conchita ma anche Contarzan", "Juliette Finoche", "Meryl Strippa", "Sofia Denamignotta", "Virna Leasing", "Romina Powerbottom", "Loredana L’houcciso", "Ariana Glande", "Kitty GaGa", "Wanda Erection", "Ke$ha Quetta", "Kelly Clacson", "Ficona Pop", "Annamaria Friendzone", "Fraida Kahlo", "Orgetta Berti", "Raffaella Fica", "Laura Freddi Kruger", "Dita Von Fist", "Lana Del Reykjavík", "Yoko Ano", "Giovanna Darkroom", "Maria Teresa Rutta", "Aida Lyesbica", "Candy Cappata", "Gina LOL La Frigida", "Hannah Mentana", "Maina Gioia", "Rihanna Frank", "Morta sui Tubi", "Rosanna La Bertuccia", "Rita Oral", "Nicki Menage", "Christina In Galera", "Patty Travon", "Daniela Sfranta'n'checc", "Xenax", "Alicia Chi?", "Tamara de Lesbika", "Alyssa Milano Marittima", "Salsa di Sonia", "Carla Frocci", "Drag Dealer", "Ivana In Spagna", "Claudia Swiffer", "Diletta Milano", "Naomi in Camper", "Vegan Gayle", "Pazza di Spagna", "Trans Enna", "Virna Khaleesi", "Ru Pollon", "Trans Tevere", "Cappella Sixteen", "Polly Anal", "Sophie Guetta", "Alessandra Carnale", "Brienne de Tartare", "Drag Cula", "Mary Per Caso", "Smarrita Franklin", "Cher Bottana", "Laura Chiatta", "Ara Nelle Vigne", "Maria Teresa Brutal", "Maria Elena nei Boschi", "Rihanna Fallace", "Adriana Golpe", "Marina Ripa del mio ano", "Whitney Hustion", "Claudia Kolma", "Paola Banane", "Rumena Power", "Fiona Gay", "Araba Felice", "Moira Cinese", "Juicy Ferreri", "Ivana Kedavra", "Sailor Chi mi usa", "Uma Sturban", "Serena Grindr", "Stronza di Riace", "Ornella Vagoni", "Carmen Di Dietro", "Ansia Argento", "Ivana Drunk", "Milva Jovovich", "Principessa Laida", "Sandra Mandarini", "Nerchina Faso", "Bocchina Faso", "Tenia Lady", "Orietta Aborti", "Beverly Holes", "Leather Parisi", "Donald Trans", "Larissa Cassi", "Parcella Bella", "Greta Tumblr", "Shania Taiwan", "Shania Twerk", "Shania Twink", "Shania Twinings", "Shania Twilight", "Barbara Chiappona", "Barbara d’URSS", "Stefania Urlando", "Cher Nobyl", "Michelle Pfizer", "Bree Va Nei Kampi", "Jessica Scialba", "Kylie Misnob", "Viakal Vento", "Sushi Blady", "Silk Evìl", "Ambra Kadabra", "Ursula Borderline", "Elettra Faibocchini", "Diletta Galeotta", "Hermione Grindr", "Loretta Gorgeous", "Mrs Minchia", "Raglia’n Air", "Diletta Leprotta", "Cher Costanza", "Icardi B", "Carla Brownie", "~ Swinton", "Madre Matura", "Margherita Crack", "Piena degli Esposti", "Occidentali’s Carla", "Amara Maionchi", "Lista Evangelinda", "Brigitte Merlot", "Agguerrita Montalcini", "Uma Pullman", "Nicky Lista", "Nicky L’Insta", "Dolly Parto", "Non m’Elodie", "Chill Cooper", "Mara Venerea", "Judy Bocca", "Imma Colata", "Mara Farcagna", "Nicole Minnette", "Sportiva Zanicchi", "Lorella Cucchiaini", "Sudan Sarandon", "Lola Ponzu", "Rina Zina", "Judy Lee", "Smascella Bella", "Catering Zeta Jones", "Betty Poop", "Hello Spank", "Money Goldie", "Lara Clette", "Didi Domodossola", "Penny Ciellina", "Katia Marano", "Veuve Cliché", "Hornella Mou", "Samantha Degradé", "La Porca di Brandeburgo", "Rea con Fessa", "Pere Lisa", "Prepoa Pig", "Ornella Mutui", "Skin Claire", "Matura Morta", "Rossa Valentina", "Chili e Gina", "Sansa Star", "Marie En Toilette", "Party Gianna", "Marta Igienica", "Clara Plegica", "Agatha Christicchi", "Jennifer Culi", "Giuliana the CEO"];
+const $=i=>document.getElementById(i),cv=$('c');
+let c=cv.getContext('2d');
+const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),ss=(t,a,b)=>{t=cl((t-a)/(b-a));return t*t*(3-2*t)},out=(t,a,b)=>1-(1-cl((t-a)/(b-a)))**4,inn=(t,a,b)=>cl((t-a)/(b-a))**3;
+let W=0,H=0,S=0;            // larghezza, altezza, altezza libera dalla tastiera
+function size(){const d=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;S=visualViewport?Math.min(H,visualViewport.height):H;cv.width=W*d;cv.height=H*d;c.setTransform(d,0,0,d,0,0);document.documentElement.style.setProperty('--h',S+'px')}
+addEventListener('resize',size);visualViewport&&visualViewport.addEventListener('resize',size);
+
+// ---------- Il manifesto: ogni riga da un bordo all'altro ----------
+const ink={};
+function box(s){if(ink[s])return ink[s];c.save();c.font='100px Anton';c.textAlign='left';c.textBaseline='alphabetic';const m=c.measureText(s);c.restore();
+  return ink[s]={l:m.actualBoundingBoxLeft,w:m.actualBoundingBoxLeft+m.actualBoundingBoxRight,a:m.actualBoundingBoxAscent,h:m.actualBoundingBoxAscent+m.actualBoundingBoxDescent}}
+const memo=new Map();
+function split(name,w,h){const key=name+'|'+Math.round(w)+'|'+Math.round(h);if(memo.has(key))return memo.get(key);
+  const p=[];name.toUpperCase().trim().split(/\s+/).forEach(x=>x.split('-').forEach((y,i,a)=>p.push([y+(i<a.length-1?'-':''),i===0])));
+  let best=null;const n=Math.min(p.length,8);
+  for(let k=0;k<1<<(n-1);k++){const L=[p[0][0]];for(let i=1;i<p.length;i++)if(i<n&&k>>(i-1)&1)L.push(p[i][0]);else L[L.length-1]+=(p[i][1]?' ':'')+p[i][0];
+    if(L.some(l=>!l))continue;
+    const hs=L.map(l=>box(l).h*w/box(l).w),need=h/hs.reduce((a,b)=>a+b,0),st=cl(need,.75,1.9),e=Math.log(need/st);
+    const cost=(e>0?e*1.5:-e*6)+Math.abs(Math.log(st))+.8*Math.log(Math.max(...hs)/Math.min(...hs));
+    if(!best||cost<best.cost)best={L,hs,cost}}
+  if(memo.size>400)memo.clear();memo.set(key,best);return best}
+// Disegna le righe in un riquadro; `o.w[i]` allarga una riga, `o.x(i)` la sposta, `o.k(i)` la inclina.
+function poster(name,x,y,w,h,col,o={}){
+  const g=w*.028,b=o.lines?{L:o.lines,hs:o.lines.map(l=>box(l).h*w/box(l).w)}:split(name,w,h-g*2);if(!b)return [];
+  const n=b.L.length,free=h-g*(n-1),max=o.max||2.5;let ws=b.hs.map((v,i)=>v*(o.w&&o.w[i]||1)),sum=ws.reduce((a,v)=>a+v,0);
+  const nat=b.hs.reduce((a,v)=>a+v,0),tot=Math.min(free,nat*max);let yy=y+(h-tot-g*(n-1))/2;const R=[];
+  for(let i=0;i<n;i++){const m=box(b.L[i]),rh=ws[i]/sum*tot;R.push([yy,rh]);const dx=o.x?o.x(i,n):0;
+    if(dx>-W*1.2&&dx<W*1.2){c.save();c.translate(x+dx,yy);if(o.k)c.transform(1,0,o.k(i,n),1,-o.k(i,n)*rh/2,0);c.scale(w/m.w,rh/m.h);c.font='100px Anton';c.textAlign='left';c.textBaseline='alphabetic';c.fillStyle=col;c.fillText(b.L[i],m.l,m.a);c.restore()}
+    yy+=rh+g}
+  return R}
+
+// ---------- Le ciglia ----------
+function eyes(k){if(k<=0)return;const sag=Math.min(W*.17,H*.16),up=Math.min(W*.23,H*.19),lo=up*.44,lw=up*.2,mix=(a,b)=>a+(b-a)*k;
+  const ys=mix(-sag-up-lw,H*.5-sag),yl=mix(H+sag+lo+lw,H*.5-sag),bl=sag*(2*k-1);
+  const at=(s,b,x)=>s+b*(1-((x-W/2)/(W/2))**2),arc=(s,b)=>{c.beginPath();c.moveTo(0,s);c.quadraticCurveTo(W/2,s+2*b,W,s)};
+  const lash=(s,b,L,d,n)=>{c.beginPath();for(let i=0;i<n;i++){const u=i/(n-1)*2-1,x=W/2+u*W*.475,y=at(s,b,x),l=L*(1-.25*u*u),hb=L*.13,q=u*L*.07;c.moveTo(x-hb,y-d*2);c.quadraticCurveTo(x+q-hb*.5,y+d*l*.6,x+u*L*.56,y+d*l);c.quadraticCurveTo(x+q+hb*1.2,y+d*l*.5,x+hb,y-d*2)}c.fillStyle=BK;c.fill()};
+  const n=Math.max(9,Math.floor(W/(up*.42)/2)*2+1);
+  arc(yl,bl);c.lineTo(W,H+9);c.lineTo(0,H+9);c.fillStyle=PK;c.fill();lash(yl,bl,lo,-1,n-2);arc(yl,bl);c.lineWidth=lw*.45;c.strokeStyle=BK;c.stroke();
+  arc(ys,sag);c.lineTo(W,-9);c.lineTo(0,-9);const g=c.createLinearGradient(0,0,0,H*.42);g.addColorStop(0,IN);g.addColorStop(1,PK);c.fillStyle=g;c.fill();lash(ys,sag,up,1,n);arc(ys,sag);c.lineWidth=lw;c.stroke()}
+function closedEye(x,y,w,col){const sag=w*.16;c.strokeStyle=c.fillStyle=col;c.lineWidth=w*.06;c.lineCap='round';c.beginPath();c.moveTo(x,y);c.quadraticCurveTo(x+w/2,y+2*sag,x+w,y);c.stroke();c.lineCap='butt';c.beginPath();for(let i=0;i<7;i++){const u=i/6*2-1,X=x+w/2+u*w*.45,Y=y+sag*(1-u*u*.85),l=w*.26,b=w*.035;c.moveTo(X-b,Y);c.lineTo(X+u*w*.14,Y+l);c.lineTo(X+b,Y)}c.fill()}
+
+// ---------- L'audio: tutto sintetizzato, nessun file ----------
+const BPM=126,B=60/BPM,PENTA=[0,3,5,7,10,12,15,17,19,22];let A=null;
+const hz=m=>440*2**((m-69)/12);
+function rig(ctx){const master=ctx.createGain(),comp=ctx.createDynamicsCompressor(),len=ctx.sampleRate*2,nb=ctx.createBuffer(1,len,ctx.sampleRate),d=nb.getChannelData(0);for(let i=0;i<len;i++)d[i]=Math.random()*2-1;
+  comp.threshold.value=-14;comp.ratio.value=5;comp.attack.value=.004;comp.release.value=.16;master.gain.value=.72;
+  const echo=ctx.createDelay(1),fb=ctx.createGain(),wet=ctx.createGain();echo.delayTime.value=B*.75;fb.gain.value=.36;wet.gain.value=.3;echo.connect(fb).connect(echo);echo.connect(wet).connect(comp);
+  const lim=ctx.createDynamicsCompressor();lim.threshold.value=-5;lim.ratio.value=20;lim.knee.value=2;lim.attack.value=.001;lim.release.value=.08;comp.connect(lim).connect(master).connect(ctx.destination);return{ctx,master,bus:comp,echo,nb}}
+function env(r,t,a,p,d){const g=r.ctx.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(p,t+a);g.gain.exponentialRampToValueAtTime(.0004,t+a+d);return g}
+function noise(r,t,type,f,q,p,d,a=.001,f2){const s=r.ctx.createBufferSource(),b=r.ctx.createBiquadFilter(),g=env(r,t,a,p,d);s.buffer=r.nb;s.loop=true;b.type=type;b.frequency.setValueAtTime(f,t);if(f2)b.frequency.exponentialRampToValueAtTime(f2,t+a+d);b.Q.value=q;s.connect(b).connect(g).connect(r.bus);s.start(t,Math.random());s.stop(t+a+d+.05);return g}
+function tone(r,t,type,f,p,d,a=.002,f2,dst){const o=r.ctx.createOscillator(),g=env(r,t,a,p,d);o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+Math.min(d,.09));o.connect(g).connect(dst||r.bus);o.start(t);o.stop(t+a+d+.05);return g}
+const kick=(r,t,v=1)=>{tone(r,t,'sine',210,.5*v,.2,.001,52);tone(r,t,'triangle',420,.3*v,.045,.001,110);noise(r,t,'highpass',2500,.5,.3*v,.012)};
+const clap=(r,t,v=1)=>{[0,.011,.023].forEach(x=>noise(r,t+x,'bandpass',1500,1.1,.9*v,.03));noise(r,t+.03,'bandpass',1700,.8,.85*v,.16)};
+const hat=(r,t,v=1,d=.05)=>noise(r,t,'highpass',7600,.7,.5*v,d);
+const crash=(r,t,v=1)=>{noise(r,t,'highpass',4200,.4,.42*v,1.9);noise(r,t,'bandpass',6200,2,.25*v,1.1);tone(r,t,'square',1187,.02*v,.7);tone(r,t,'square',1733,.018*v,.6)};
+// Il ventaglio: le stecche che scorrono, poi lo schiocco.
+const fan=(r,t,v=1)=>{for(let i=0;i<11;i++)noise(r,t+i*.009*(1-i*.035),'bandpass',2600+i*240,3.5,.1*v+i*.018*v,.012);const k=t+.088;noise(r,k,'bandpass',1250,.8,1.15*v,.055);noise(r,k,'highpass',3600,.6,.55*v,.035);tone(r,k,'triangle',240,.55*v,.07,.001,95)};
+// Il tacco: legno e punta.
+const heel=(r,t,n=0,v=1)=>{tone(r,t,'triangle',hz(57+PENTA[n%10]),.32*v,.07,.001);noise(r,t,'bandpass',3300,2.5,.34*v,.016);tone(r,t+.055,'sine',hz(45+PENTA[n%10]),.2*v,.05)};
+function stab(r,t,root,v=1,d=.2){const f=r.ctx.createBiquadFilter();f.type='lowpass';f.Q.value=3;f.frequency.setValueAtTime(5200,t);f.frequency.exponentialRampToValueAtTime(700,t+d);f.connect(r.bus);const e=r.ctx.createGain();e.gain.value=.35;f.connect(e).connect(r.echo);[0,3,7,10,14].forEach((s,i)=>[-6,6].forEach(k=>{const o=r.ctx.createOscillator(),g=env(r,t,.004,.15*v,d);o.type='sawtooth';o.frequency.value=hz(root+s);o.detune.value=k+i;o.connect(g).connect(f);o.start(t);o.stop(t+d+.1)}))}
+function bass(r,t,m,d=.17,v=1){const f=r.ctx.createBiquadFilter();f.type='lowpass';f.Q.value=7;f.frequency.setValueAtTime(2000,t);f.frequency.exponentialRampToValueAtTime(320,t+d);f.connect(r.bus);tone(r,t,'sawtooth',hz(m),.36*v,d,.003,0,f);tone(r,t,'square',hz(m+12),.12*v,d,.003,0,f);tone(r,t,'sine',hz(m),.14*v,d,.003)}
+function bell(r,t,m,v=1){const o=r.ctx.createOscillator(),k=r.ctx.createOscillator(),kg=r.ctx.createGain(),g=env(r,t,.002,.22*v,.55),f=hz(m);k.frequency.value=f*3.01;kg.gain.setValueAtTime(f*2.2,t);kg.gain.exponentialRampToValueAtTime(1,t+.3);o.frequency.value=f;k.connect(kg).connect(o.frequency);o.connect(g).connect(r.bus);g.connect(r.echo);o.start(t);k.start(t);o.stop(t+.7);k.stop(t+.7)}
+// Ogni nome ha la sua melodia: le lettere scelgono le note, le parole le pause.
+function riff(name){const o=[];let st=0;for(const w of name.toLowerCase().split(/[\s-]+/)){[...w].filter(x=>/\p{L}/u.test(x)).slice(0,5).forEach(x=>{o.push([st++,69+PENTA[x.normalize('NFD').charCodeAt(0)%10]])});st+=1;if(st>14)break}return o.filter(x=>x[0]<15)}
+const groove=(r,t,bar,v=1,full=true)=>{const roots=[45,45,41,43],m=roots[bar%4];for(let b=0;b<4;b++){const x=t+b*B;kick(r,x,v);if(b%2)clap(r,x,.62*v);hat(r,x+B/2,.95*v,.075);hat(r,x+B*.25,.35*v,.025);hat(r,x+B*.75,.45*v,.025);bass(r,x+B/2,m-(b===3?-7:0),.16,v);if(b%2)bass(r,x+B*.75,m+12,.09,.6*v)}
+  if(full){stab(r,t+B*.75,m+12,v);stab(r,t+B*2.5,m+12,.8*v,.14)}};
+// La partitura della partita, in battiti. Le ciglia si chiudono sugli schiocchi del ventaglio.
+function score(r,t,name){fan(r,t+.24);[1,2,3].forEach(b=>{kick(r,t+(b+1)*B-0,.0001)});
+  for(let b=2;b<8;b++){kick(r,t+b*B);hat(r,t+(b+.5)*B,.8);if(b%2)clap(r,t+b*B,.5);bass(r,t+(b+.5)*B,45,.15)}
+  [2,3,4,5].forEach((b,i)=>heel(r,t+b*B+B*.25,i*2,.8));
+  noise(r,t+5.6*B,'bandpass',500,1.2,.4,.35*B,.3*B,5200);clap(r,t+6*B,1);stab(r,t+6*B,57,1,.34);
+  [8,9,10,11].forEach((b,i)=>{kick(r,t+b*B,1.05);stab(r,t+b*B,[57,57,60,64][i],1,.16);noise(r,t+b*B,'bandpass',900,.8,.35,.07);if(i>1)hat(r,t+(b+.5)*B,.8)});
+  for(let i=0;i<3;i++)groove(r,t+(12+i*4)*B,[0,2,3][i],1-(i===2?.1:0),true);
+  const s=r.ctx.createOscillator(),sf=r.ctx.createBiquadFilter(),sg=r.ctx.createGain();s.type='sawtooth';s.frequency.setValueAtTime(110,t+16*B);s.frequency.exponentialRampToValueAtTime(880,t+22.6*B);sf.type='bandpass';sf.Q.value=1.4;sf.frequency.setValueAtTime(400,t+16*B);sf.frequency.exponentialRampToValueAtTime(5000,t+22.6*B);sg.gain.setValueAtTime(.0004,t+16*B);sg.gain.exponentialRampToValueAtTime(.14,t+22.4*B);sg.gain.linearRampToValueAtTime(0,t+22.7*B);s.connect(sf).connect(sg).connect(r.bus);s.start(t+16*B);s.stop(t+22.8*B);
+  for(let i=0;i<16;i++)noise(r,t+(20+i*.17)*B,'bandpass',1400+i*160,1,.05+i*.018,.04);
+  fan(r,t+22.8*B-.088);fan(r,t+24*B-.3,.7);
+  crash(r,t+24*B);kick(r,t+24*B,1.1);stab(r,t+24*B,57,1.2,.9);riff(name).forEach(([k,m])=>bell(r,t+(24.5+k*.25)*B,m,.95))}
+let loop=0,sound=true;
+function wake(){if(!A){const X=window.AudioContext||window.webkitAudioContext;if(!X)return null;A=rig(new X)}if(A.ctx.state==='suspended')A.ctx.resume();A.master.gain.value=sound?.72:0;return A}
+function party(t0,name){clearInterval(loop);let bar=0;const go=()=>{while(A&&t0+bar*4*B<A.ctx.currentTime+.9){const t=t0+bar*4*B,v=bar<14?.45:.45*(1-(bar-13)/4);if(bar>16){clearInterval(loop);return}if(v>0){groove(A,t,bar,v,bar%2===1);if(bar%4===3)crash(A,t+3*B,.4);if(bar%4===1)riff(name).forEach(([k,m])=>bell(A,t+k*.25*B,m,.5))}bar++}};go();loop=setInterval(go,250)}
+document.addEventListener('visibilitychange',()=>{if(A)document.hidden?A.ctx.suspend():A.ctx.resume()});
+
+// ---------- Stato ----------
+let mode='intro',t0=0,guest='',drag='',pal=PAL[0],bag=[],pop=0,rows=[],spring=[],hot=-1,hx=0,homeT=performance.now(),back=0,startAt=0;
+const HOME=['SCOPRI','IL TUO NOME','DA DRAG','QUEEN'],ok=s=>/^\p{L}[\p{L} .'’-]{1,39}$/u.test(s.trim());
+const draw1=()=>{if(!bag.length)bag=NAMES.slice().sort(()=>Math.random()-.5);return bag.pop()};
+const strips=()=>{const n=Math.max(5,Math.min(9,Math.round(H/118))),q=NAMES.slice().sort(()=>Math.random()-.5);return[...Array(n)].map((_,i)=>({t:[...Array(5)].map((_,j)=>q[(i*5+j)%q.length].toUpperCase()),d:i%2?1:-1,v:.75+((i*37)%50)/100,p:[[PK,WH],[CI,BK],[IN,CI],[BK,PK]][i%4]}))};
+let ST=[];
+function begin(){guest=$('n').value.trim();if(!ok(guest)||mode!=='home')return;$('n').blur();drag=draw1();pal=PAL[[...drag].reduce((a,x)=>a+x.codePointAt(0),0)%3];ST=strips();spring=[];mode='play';$('ui').classList.add('off');
+  const a=wake();t0=performance.now()+50;if(a){if(calm){const t=a.ctx.currentTime+.06;fan(a,t+.1);crash(a,t+3);riff(drag).forEach(([k,m])=>bell(a,t+3+k*.25*B,m))}else score(a,a.ctx.currentTime+.05,drag)}
+  startAt=a?a.ctx.currentTime+.05:0}
+function finish(){mode='result';$('live').textContent='Il tuo nome da drag queen è '+drag+', della House of Millerum';$('f').hidden=true;$('res').hidden=false;$('lab').textContent='Condragulations!';ui(pal[1]);shared=null;hintT=setTimeout(()=>{if(mode==='result')$('lab').textContent='Tocca le lettere: suonano'},4200);$('ui').classList.remove('off');$('again').focus({preventScroll:true});if(A&&!calm)party(startAt+28*B,drag)}
+let hintT=0;const ui=col=>{const p=document.documentElement.style,q=pal[0]===PK&&col!==WH||mode==='result'?pal:null;p.setProperty('--ink',col);p.setProperty('--b2',q&&q[0]!==PK?PK:BK);p.setProperty('--b2t',WH)};
+function home(){if(mode!=='result')return;mode='back';clearTimeout(hintT);back=performance.now();$('ui').classList.add('off');clearInterval(loop);if(A){fan(A,A.ctx.currentTime+.2);const g=A.master.gain,t=A.ctx.currentTime;g.setValueAtTime(g.value,t+.35);g.linearRampToValueAtTime(0,t+.75);g.setValueAtTime(sound?.72:0,t+1.2)}
+  setTimeout(()=>{$('n').value='';$('go').disabled=true;$('f').hidden=false;$('res').hidden=true;$('lab').textContent='Dragify';ui(WH);homeT=performance.now()},calm?150:480);setTimeout(()=>{mode='home';$('ui').classList.remove('off')},calm?250:900)}
+
+// ---------- Le scene ----------
+const pad=()=>Math.max(16,Math.min(W*.05,40));
+// Sugli schermi larghi le frasi restano strette al centro, così le lettere non si allargano.
+const slim=(name,y,h,col,o)=>{const w=Math.min(W-2*pad(),h*1.15);return poster(name,(W-w)/2,y,w,h,col,o)};
+function sceneHome(T){c.fillStyle=PK;c.fillRect(0,0,W,H);const p=pad(),v=$('n').value.trim(),y=58,h=S-58-120;if(h<40)return;
+  if(v){pop*=.86;poster(v,p,y,W-2*p,h,WH,{max:2.6,w:[1,1,1,1,1,1,1,1].map((_,i)=>1+pop*(i%2?-.25:.3)),k:calm?null:i=>Math.sin(T*2.2+i)*.012+pop*.05*(i%2?1:-1)})}
+  else{const s=T-homeT/1000;slim('',y,h,WH,{lines:HOME,max:4,w:HOME.map((_,i)=>calm?1:1+.42*Math.sin(T*1.7-i*1.15)),x:calm?null:i=>(i%2?1:-1)*W*1.15*(1-out(s,.05+i*.07,.75+i*.07))})}}
+function sceneResult(T,since){c.fillStyle=pal[0];c.fillRect(0,0,W,H);const p=pad(),y=58,h=S-58-160,n=(split(drag,W-2*p,h-W*.056)||{L:[]}).L.length;
+  while(spring.length<n)spring.push({p:1,v:0});const hit=calm?0:Math.max(0,1-((since/1000/B)%1)*2.2);
+  spring.forEach((s,i)=>{const g=hot<0?1+(calm?0:.13*Math.sin(T*1.4-i*1.3)+hit*.05*(i%2?-1:1)):hot===i?2.1:.62;s.v+=(g-s.p)*.13;s.v*=.74;s.p+=s.v});
+  rows=poster(drag,p,y,W-2*p,h,pal[1],{max:2.6,w:spring.map(s=>s.p),k:i=>hot===i?hx*.12:0});
+  const e=Math.min(54,W*.13);closedEye(W/2-e-9,S-146,e,pal[1]);closedEye(W/2+9,S-146,e,pal[1]);label('DELLA HOUSE OF MILLERUM',W/2,S-94,12,pal[1],2)}
+function label(t,x,y,z,col,sp=0,a=1){c.save();c.globalAlpha*=a;c.font='800 '+z+'px Montserrat';if('letterSpacing'in c)c.letterSpacing=sp+'px';c.textAlign='center';c.textBaseline='alphabetic';c.fillStyle=col;c.fillText(t,x+sp/2,y);c.restore()}
+function strip(T,b){const n=ST.length,h=H/n,q=b<9?b:9,d=(b-.055*b*b)*W*.62*(1);c.save();
+  ST.forEach((s,i)=>{const y=i*h,inx=(1-out(b,i*.09,i*.09+.8))*W*(s.d);c.fillStyle=s.p[0];c.fillRect(inx,y,W,h+1);c.save();c.beginPath();c.rect(Math.max(0,inx),y,W,h);c.clip();
+    const fs=h*.78/.86/100;let ws=s.t.map(x=>box(x).w*fs+h*1.15),tot=ws.reduce((a,x)=>a+x,0);let x=((s.d*d*s.v)%tot+tot)%tot-tot+inx;c.fillStyle=s.p[1];
+    for(let r=0;r<3;r++)for(let j=0;j<s.t.length;j++){if(x<W&&x+ws[j]>0){const m=box(s.t[j]);c.save();c.translate(x,y+h/2+43*fs);c.scale(fs,fs);c.font='100px Anton';c.textAlign='left';c.textBaseline='alphabetic';c.fillStyle=s.p[1];c.fillText(s.t[j],m.l,0);c.restore();closedEye(x+ws[j]-h*.87,y+h*.4,h*.6,s.p[1])}x+=ws[j]}
+    c.restore()});c.restore()}
+// L'apertura: gli occhi sono chiusi, la House presenta, poi si aprono sulla locandina.
+const LOGO=new Path2D($('logo').getAttribute('d'));let introT=0,openT=0;
+function sceneIntro(now){const s=(now-introT)/1000,o=openT?(now-openT)/1000:0;if(!openT&&s>(calm?1.6:2.9)){openT=now;homeT=now+120}
+  if(openT)sceneHome(now/1000);else{c.fillStyle=PK;c.fillRect(0,0,W,H)}
+  const k=openT?(calm?0:1-ss(o,.12,.85)):1;eyes(k);const f=openT?1-ss(o,0,.16):1,up=Math.min(W*.23,H*.19),sag=Math.min(W*.17,H*.16),top=H/2+up*1.3,w=Math.min(W*.62,360,(H/2-up*1.3-20)*2.9),h=w/5.79;
+  if(f>0){label('HOUSE OF MILLERUM PRESENTA',W/2,Math.max(30,(H/2-sag)*.62),Math.min(14,W*.034),CI,2,f*ss(s,.25,.7));
+    c.save();c.globalAlpha=f*ss(s,.75,1.2);c.translate(W/2-w/2,top);c.scale(w/579,w/579);c.fillStyle=WH;c.fill(LOGO,'evenodd');c.restore();
+    c.save();c.font='700 100px Montserrat';const z=w/c.measureText('IL TUO BATTESIMO DRAG').width*100;c.restore();label('IL TUO BATTESIMO DRAG',W/2,top+h+z*1.25,z,WH,0,f*ss(s,1.15,1.6))}
+  if(openT&&o>(calm?.1:.9)){mode='home';$('ui').classList.remove('off')}}
+const skip=()=>{if(mode==='intro'&&!openT){openT=performance.now();homeT=openT+120}};
+addEventListener('pointerdown',skip);addEventListener('keydown',skip);
+const BEC=['PERCHÉ','DA OGGI','IL TUO','NOME È'];
+function play(T,ms){const b=ms/1000/B,p=pad(),w=W-2*p,y=p,h=H-2*p,lid=(a,z,o,e)=>b<z?inn(b,a,z):1-ss(b,o,e);
+  if(calm){const s=ms/1000;if(s<1.5){c.fillStyle=IN;c.fillRect(0,0,W,H);poster(guest,p,y,w,h,CI)}else if(s<3){c.fillStyle=CI;c.fillRect(0,0,W,H);slim('',y,h,BK,{lines:BEC,max:4})}else{sceneResult(T,0);if(s>3.4)finish()}return}
+  if(b<.62)sceneHome(T);
+  else if(b<8){c.fillStyle=IN;c.fillRect(0,0,W,H);
+    if(b<6)poster(guest,p,y,w,h,CI,{max:2.6,x:(i)=>{const g=inn(b,4.7+i*.12,5.9+i*.1);return Math.sin((b-2)*Math.PI/1+i*.9)*Math.min(18,W*.035)*ss(b,1.8,2.4)+(i%2?1:-1)*g*W*1.15},k:i=>Math.sin((b-2)*Math.PI+i*.9+.6)*.055*ss(b,1.8,2.4)});
+    if(b>=5.8){c.fillStyle=PK;const u=out(b,5.8,6.35);c.fillRect(0,H/2-H/2*u,W,H*u);slim('',y,h,WH,{lines:['SASHAY','AWAY'],max:4,x:i=>(i?1:-1)*W*1.15*(1-out(b,5.85+i*.12,6.5+i*.12)),w:[1+.35*Math.sin((b-6)*Math.PI),1-.35*Math.sin((b-6)*Math.PI)]})}}
+  else if(b<12){c.fillStyle=CI;c.fillRect(0,0,W,H);const w4=BEC.map((_,i)=>Math.max(.001,out(b,8+i-.02,8.35+i))*(1+.5*Math.max(0,1-(b-8-i)*1.6)*(b>8+i?1:0)));const n=Math.min(4,Math.floor(b-8+.02)+1);slim('',y,h,BK,{lines:BEC.slice(0,n),max:6,w:w4.slice(0,n)})}
+  else if(b<23.1)strip(T,b-12);
+  else sceneResult(T,ms);
+  let k=0;if(b<3)k=lid(0,.62,1,2);else if(b>22){if(b<23)k=inn(b,22.2,22.8);else if(b<23.35)k=1;else if(b<23.7)k=1-.42*ss(b,23.35,23.62);else if(b<24)k=.58+.42*ss(b,23.7,23.95);else k=1-ss(b,24,25)}
+  eyes(k);if(b>25.6)finish()}
+function frame(now){const T=now/1000;c.clearRect(0,0,W,H);
+  if(mode==='intro')sceneIntro(now);else if(mode==='home')sceneHome(T);else if(mode==='play')play(T,Math.max(0,now-t0));else if(mode==='result')sceneResult(T,now-t0);
+  else{const s=(now-back)/1000;if(calm){s<.15?sceneResult(T,0):sceneHome(T)}else{s<.42?sceneResult(T,0):sceneHome(T);eyes(s<.32?inn(s,0,.32):1-ss(s,.5,.95))}}
+  requestAnimationFrame(frame)}
+
+// ---------- La locandina da condividere: 1080 x 1920 ----------
+let shared=null;const URL_='https://dragify.gianlucafazio.com';
+async function story(){const o=document.createElement('canvas');o.width=1080;o.height=1920;const m=c;c=o.getContext('2d');c.scale(3,3);
+  const [bg,fg]=pal,tx=pal[0]===IN?WH:fg,fit=(t,y,z,sp)=>{c.font='900 '+z+'px Montserrat';const w=c.measureText(t).width+sp*t.length;label(t,180,y,Math.min(z,z*312/w),tx,sp)};
+  c.fillStyle=bg;c.fillRect(0,0,360,640);closedEye(112,60,56,fg);closedEye(192,60,56,fg);
+  fit('NON CHIAMATEMI PIÙ '+guest.toUpperCase()+'.',116,15,0);fit('PERCHÉ DA OGGI IL MIO NOME È',137,13,.5);
+  poster(drag,24,153,312,364,fg,{max:1.8});fit('DELLA HOUSE OF MILLERUM',541,13,2.6);fit('DRAGIFY, IL TUO BATTESIMO DRAG.',574,10,0);fit('© HOUSE OF MILLERUM',590,10,2.2);
+  c=m;const b=await new Promise(r=>o.toBlob(r,'image/png'));return{blob:b,url:URL.createObjectURL(b),file:new File([b],'Dragify.png',{type:'image/png'})}}
+$('shr').addEventListener('click',async()=>{if(!shared)shared=await story();$('card').src=shared.url;$('card').alt='Locandina con il nome '+drag;$('save').href=shared.url;
+  $('send').hidden=!(navigator.canShare&&navigator.canShare({files:[shared.file]}));$('story').showModal()});
+$('send').addEventListener('click',()=>navigator.share({files:[shared.file],text:'Per oggi ho dimenticato il mio nome: sono '+drag+', della House of Millerum! 👑✨ #Dragify '+URL_}).catch(()=>{}));
+$('inf').addEventListener('click',()=>$('info').showModal());$('shut').addEventListener('click',()=>$('info').close());
+for(const d of['info','story'])$(d).addEventListener('click',e=>{if(e.target===$(d))$(d).close()});
+
+// ---------- Mani ----------
+$('n').addEventListener('input',()=>{const v=$('n').value;pop=1;$('go').disabled=!ok(v);const a=wake();if(a)heel(a,a.ctx.currentTime+.005,v?v.charCodeAt(v.length-1):0,.9)});
+$('f').addEventListener('submit',e=>{e.preventDefault();begin()});
+$('again').addEventListener('click',home);
+$('snd').addEventListener('click',()=>{sound=!sound;$('snd').textContent=sound?'Audio acceso':'Audio spento';$('snd').setAttribute('aria-pressed',sound);wake()});
+function touch(e){if(mode!=='result')return;const i=rows.findIndex(r=>e.clientY>=r[0]&&e.clientY<=r[0]+r[1]);hx=(e.clientX/W-.5)*2;if(i!==hot){hot=i;const a=i>=0&&wake();if(a){bell(a,a.ctx.currentTime+.005,69+PENTA[(i*3+Math.floor((hx+1)*2.4))%10]);heel(a,a.ctx.currentTime+.005,i*2,.6);navigator.vibrate&&navigator.vibrate(8)}}}
+cv.addEventListener('pointerdown',touch);cv.addEventListener('pointermove',e=>{if(e.buttons||e.pointerType==='mouse')touch(e)});
+['pointerup','pointercancel','pointerleave'].forEach(x=>cv.addEventListener(x,e=>{if(e.pointerType!=='mouse'||x==='pointerleave')hot=-1}));
+size();
+Promise.all([document.fonts.load('100px Anton'),document.fonts.load('800 14px Montserrat')]).finally(()=>{introT=performance.now();requestAnimationFrame(frame)});
+}
+</script>
+</body>
+</html>
