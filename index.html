@@ -214,14 +214,14 @@ const cry=(name,b,v=.5)=>riff(name).map(([k,m])=>[b+k*.25,'corona',v,.8,m]);
 function groove(b,bar,v=1,full=true){const m=[45,45,41,43][bar%4],o=[];for(let i=0;i<4;i++){const x=b+i;o.push([x,'cassa',.95*v,0],[x+.5,'piattoAperto',.42*v,0],[x+.25,'piatto',.22*v,0],[x+.75,'piatto',.3*v,0],[x+.5,'corsetto',.78*v,0,i===3?m+7:m,.16]);if(i%2)o.push([x,'battimani',.72*v,.12],[x+.75,'corsetto',.5*v,0,m+12,.09])}
   if(full)o.push([b+.75,'parrucca',.72*v,.35,m+12,.2],[b+2.5,'parrucca',.58*v,.35,m+12,.14]);return o}
 // La partita, in battiti. Le ciglia si chiudono sugli schiocchi del ventaglio.
-function score(name){const o=[[.504,'ventaglio',.9,.1]];
+function score(){const o=[[.504,'ventaglio',.9,.1]];
   for(let b=2;b<8;b++){o.push([b,'cassa',.92,0],[b+.5,'piatto',.4,0],[b+.5,'corsetto',.7,0,45,.15]);if(b%2)o.push([b,'battimani',.5,.1])}
   [2,3,4,5].forEach((b,i)=>o.push([b+.25,'tacco',.75,.15,57+PENTA[i*2]]));
   o.push([5.05,'soffio',.6,.1,.42],[6,'battimani',.8,.2],[6,'parrucca',.85,.4,57,.34]);
   [8,9,10,11].forEach((b,i)=>{o.push([b,'cassa',1,0],[b,'parrucca',.85,.3,[57,57,60,64][i],.16]);if(i>1)o.push([b+.5,'piattoAperto',.4,0])});
   for(let i=0;i<3;i++)o.push(...groove(12+i*4,[0,2,3][i],i===2?.9:1));
   o.push([16,'salita',.75,.2,3.16]);for(let i=0;i<16;i++)o.push([20+i*.17,'scatto',.12+i*.04,.1,1400+i*160]);
-  o.push([22.62,'ventaglio',.95,.2],[23.4,'ventaglio',.6,.1],[24,'crash',.75,.1],[24,'cassa',1,0],[24,'parrucca',1,.4,57,.9],...cry(name,24.5));return o}
+  o.push([22.62,'ventaglio',.95,.2],[23.4,'ventaglio',.6,.1]);return o}
 // Il video: 16 battiti che girano in tondo.
 const HITS=[2,2.5,3];
 function filmScore(name){const o=[[0,'cassa',.95,0],[0,'crash',.35,0],[0,'parrucca',.8,.35,57,.3],[.815,'ventaglio',.95,.1]];
@@ -229,7 +229,7 @@ function filmScore(name){const o=[[0,'cassa',.95,0],[0,'crash',.35,0],[0,'parruc
   o.push([3.5,'piattoAperto',.42,0],...groove(4,0,.95),[6.2,'soffio',.55,.1,.78],[7.6,'ventaglio',.95,.1],[8,'crash',.7,.1],[8,'parrucca',.95,.4,57,.8],...groove(8,1,.95,false),...groove(12,3,.95),...cry(name,8.5));return o}
 const inTime=(ev,t0=0)=>ev.map(([b,...r])=>[t0+b*B,...r]);
 // I brani pronti: [note, durata in battiti, volume].
-const DISHES={partita:()=>[score(''),29,.85],festa:()=>[[0,1,2,3].flatMap(i=>groove(i*4,i,1,i%2===1)).concat([[15,'crash',.35,.1]]),18,.8],canto:n=>[cry(n,0),8,.9],video:n=>[filmScore(n),16,.85],lettera:i=>[[[0,'tacco',.8,.12,57+PENTA[i%10]]],1.2,.9],nota:i=>[[[0,'corona',.5,.8,69+PENTA[i%10]]],5,.9],ventaglio:()=>[[[0,'ventaglio',.9,.1]],1.4,1],schianto:()=>[[[0,'crash',.7,.1]],5.5,1]};
+const DISHES={partita:()=>[score(),25,.85],festa:()=>[[0,1,2,3].flatMap(i=>groove(i*4,i,1,i%2===1)).concat([[15,'crash',.35,.1]]),18,.8],canto:n=>[cry(n,0),8,.9],video:n=>[filmScore(n),16,.85],attacco:()=>[filmScore('').filter(e=>e[0]<8),16,.85],lettera:i=>[[[0,'tacco',.8,.12,57+PENTA[i%10]]],1.2,.9],nota:i=>[[[0,'corona',.5,.8,69+PENTA[i%10]]],5,.9],ventaglio:()=>[[[0,'ventaglio',.9,.1]],1.4,1],schianto:()=>[[[0,'crash',.7,.1]],5.5,1]};
 const cook=(k,a)=>{const[e,n,g]=DISHES[k](a);return SYN.mix(inTime(e),n*B,{gain:g})};
 return{SYN,BPM,B,PENTA,HITS,cook,filmScore,score,groove,cry,riff,inTime}}
 const KIT=synthKit(),{SYN,B,PENTA,HITS,riff,cook}=KIT;
@@ -237,7 +237,11 @@ const KIT=synthKit(),{SYN,B,PENTA,HITS,riff,cook}=KIT;
 // I brani si preparano in un altro processo, così le immagini non si fermano mai.
 let A=null,cooker=null,ticket=0;const TABLE={},WAIT={},menu=(k,a='')=>k+'|'+a;
 try{cooker=new Worker(URL.createObjectURL(new Blob([synthKit+';const K=synthKit();onmessage=e=>{const[id,k,a]=e.data,o=K.cook(k,a);postMessage([id,o],o.map(x=>x.buffer))}'],{type:'text/javascript'})));cooker.onmessage=e=>{const[id,o]=e.data;TABLE[id]=TABLE[id]||o;(WAIT[id]||[]).forEach(f=>f());delete WAIT[id]};cooker.onerror=()=>{cooker=null}}catch(e){cooker=null}
-const order=(k,a='')=>{const id=menu(k,a);if(TABLE[id])return Promise.resolve();return new Promise(ok=>{if(!cooker){setTimeout(()=>{dish(k,a);ok()},0);return}if(WAIT[id])WAIT[id].push(ok);else{WAIT[id]=[ok];cooker.postMessage([id,k,a])}})};
+const order=(k,a='')=>{const id=menu(k,a);if(TABLE[id])return Promise.resolve();if(k==='video')return spot(id,a);return cookOut(k,a)};
+const cookOut=(k,a)=>{const id=menu(k,a);return new Promise(ok=>{if(!cooker){setTimeout(()=>{dish(k,a);ok()},0);return}if(WAIT[id])WAIT[id].push(ok);else{WAIT[id]=[ok];cooker.postMessage([id,k,a])}})};
+// Il video: prima metà con i suoni del gioco, poi le due battute del brano in cui la voce dice «Dragify» e il synth risponde. Senza brano resta la musica di prima.
+async function spot(id,a){await Promise.race([fetchSong(),nap(8000)]);if(!brano)return cookOut('video',a);await order('attacco');if(TABLE[id])return;const n=Math.round(16*B*SYN.SR),h=Math.round(8*B*SYN.SR),f=Math.round(.03*SYN.SR);
+  TABLE[id]=TABLE[menu('attacco')].map((x,q)=>{const o=x.slice(0,n),s=brano.getChannelData(q);for(let i=h;i<n;i++)o[i]=Math.max(-1,Math.min(1,o[i]+s[i-h]*Math.min(1,(n-i)/f)));return o})}
 const dish=(k,a='')=>TABLE[menu(k,a)]||(TABLE[menu(k,a)]=cook(k,a));
 function rig(ctx,out=ctx.destination){const master=ctx.createGain(),bus=ctx.createGain();bus.connect(master).connect(out);return{ctx,master,bus,made:{}}}
 function play_(r,k,a,t,v=1){const id=menu(k,a);let b=r.made[id];if(!b){const[L,R]=dish(k,a);b=r.ctx.createBuffer(2,L.length,SYN.SR);b.getChannelData(0).set(L);b.getChannelData(1).set(R);r.made[id]=b}
@@ -252,7 +256,7 @@ let loop=0,band=null,sound=mem('audio')!=='no';
 function wake(){if(!A){const X=window.AudioContext||window.webkitAudioContext;if(!X)return null;A=rig(new X)}if(A.ctx.state!=='running')A.ctx.resume();A.master.gain.value=sound?.72:0;return A}
 // Nel risultato suona il brano vero, dal primo drop in poi (misura 33). Si scarica quando parte la partita; se non arriva in tempo restano i suoni del gioco.
 const BRANO='brano.mp3',BAR=4*B;let brano=null,asked=null,from=0,since0=0;
-const fetchSong=()=>asked||(asked=fetch(BRANO).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(x=>new Promise((ok,no)=>A.ctx.decodeAudioData(x,ok,no))).then(b=>{brano=b}).catch(()=>{asked=null}));
+const fetchSong=()=>asked||(asked=fetch(BRANO).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(x=>new Promise((ok,no)=>new(window.OfflineAudioContext||webkitOfflineAudioContext)(2,48000,48000).decodeAudioData(x,ok,no))).then(b=>{brano=b}).catch(()=>{asked=null}));
 // Quando la musica si ferma, ricorda la battuta: dopo la condivisione il brano riprende da lì.
 function hush(){clearInterval(loop);if(band){if(band.song){from+=Math.max(0,A.ctx.currentTime-since0);from-=from%BAR;const s=band.song;setTimeout(()=>{try{s.stop()}catch(e){}},90)}band.cut()}band=null}
 function party(t0,name){hush();band=channel(A);const r=band;if(brano){if(from>=brano.duration-1)return;const s=A.ctx.createBufferSource(),g=A.ctx.createGain(),t=Math.max(t0,A.ctx.currentTime);s.buffer=brano;g.gain.value=.62;s.connect(g).connect(r.bus);s.start(t,from+t-t0);since0=t0;r.song=s;return}const V=[.5,.5,.5,.32,.14];let n=0;const go=()=>{while(A&&t0+n*16*B<A.ctx.currentTime+.9){if(n>=V.length){clearInterval(loop);return}const t=t0+n*16*B;serve(r,'festa','',t,V[n]);serve(r,'canto',name,t+4*B,V[n]);serve(r,'canto',name,t+12*B,V[n]*.7);n++}};go();loop=setInterval(go,250)}
@@ -271,9 +275,9 @@ const draw1=()=>hotOn&&turn++%3<2?spicy():plain();
 const strips=()=>{const n=Math.max(5,Math.min(9,Math.round((H/118-1)/2)*2+1)),q=mix(NAMES.slice());return[...Array(n)].map((_,i)=>({t:[...Array(5)].map((_,j)=>q[(i*5+j)%q.length].toUpperCase()),d:i%2?1:-1,v:.75+((i*37)%50)/100,p:[[PK,WH],[CI,BK],[IN,CI],[BK,PK]][Math.min(i,n-1-i)%4]}))};
 let ST=[];
 function begin(){guest=$('n').value.trim().replace(/\s+/g,' ');if(!ok(guest)||mode!=='home')return;$('n').blur();drag=draw1();order('canto',drag);ST=strips();spring=[];mode='play';veil(1);
-  const a=wake();t0=performance.now()+50;from=0;if(a){if(!calm&&sound)fetchSong();if(calm){const t=a.ctx.currentTime+.06;fan(a,t+.1);crash(a,t+3);serve(a,'canto',drag,t+3.1,1)}else{const t=a.ctx.currentTime+.05;serve(a,'partita','',t,1);serve(a,'canto',drag,t+24.5*B,1)}}
+  const a=wake();t0=performance.now()+50;hush();from=0;if(a){if(!calm&&sound)fetchSong();if(calm){const t=a.ctx.currentTime+.06;fan(a,t+.1);crash(a,t+3);serve(a,'canto',drag,t+3.1,1)}else{const t=a.ctx.currentTime+.05;serve(a,'partita','',t,1)}}
   startAt=a?a.ctx.currentTime+.05:0}
-function finish(){mode='result';$('live').textContent='Il tuo nome da drag queen è '+drag+', della House of Millerum';$('f').hidden=true;$('res').hidden=false;$('exp').hidden=true;$('lab').hidden=false;$('lab').textContent='Condragulations!';fresh();hintT=setTimeout(()=>{if(mode==='result')$('lab').textContent='Tocca le lettere'},4200);veil(0);$('again').focus({preventScroll:true});if(A&&!calm)party(startAt+28*B,drag)}
+function finish(){mode='result';$('live').textContent='Il tuo nome da drag queen è '+drag+', della House of Millerum';$('f').hidden=true;$('res').hidden=false;$('exp').hidden=true;$('lab').hidden=false;$('lab').textContent='Condragulations!';fresh();hintT=setTimeout(()=>{if(mode==='result')$('lab').textContent='Tocca le lettere'},4200);veil(0);$('again').focus({preventScroll:true});if(A&&!calm&&!band)party(startAt+24*B,drag)}
 let hintT=0;
 function home(){if(mode!=='result')return;mode='back';clearTimeout(hintT);back=performance.now();veil(1);clearInterval(loop);if(A){fan(A,A.ctx.currentTime+.2);const g=A.master.gain,t=A.ctx.currentTime;g.setValueAtTime(g.value,t+.35);g.linearRampToValueAtTime(0,t+.75);g.setValueAtTime(sound?.72:0,t+1.2);setTimeout(hush,800)}
   setTimeout(()=>{$('f').hidden=false;$('res').hidden=true;$('lab').hidden=true;$('exp').hidden=false;homeT=performance.now()},calm?150:480);setTimeout(()=>{mode='home';veil(0)},calm?250:900)}
@@ -316,6 +320,8 @@ function play(T,ms){const b=ms/1000/B,p=pad(),w=W-2*p,y=p,h=H-2*p,lid=(a,z,o,e)=
   else if(b<23.1)strip(T,b-12);
   else sceneResult(T,ms);
   let k=0;if(b<3)k=lid(0,.62,1,2);else if(b>22){if(b<23)k=inn(b,22.2,22.8);else if(b<23.35)k=1;else if(b<23.7)k=1-.42*ss(b,23.35,23.62);else if(b<24)k=.58+.42*ss(b,23.7,23.95);else k=1-ss(b,24,25)}
+  // Il brano attacca sul battito 24, quando gli occhi si aprono sul nome.
+  if(b>23.2&&!band&&A)party(startAt+24*B,drag);
   eyes(k);if(b>25.6)finish()}
 // Durante la partita comanda l'orologio del suono, ritardo delle cuffie compreso.
 function sync(now){if(!A||calm||A.ctx.state!=='running')return;const d=now-t0-(A.ctx.currentTime-startAt-(A.ctx.outputLatency||0))*1000;if(Math.abs(d)>45)t0+=Math.abs(d)>250?d:d*.12}
@@ -423,7 +429,7 @@ async function prepare(){const id=++job,k=(moves?'v':'l')+tint,l=LOOKS[tint],liv
   $('tip').hidden=!iOS;$('tip').textContent=can?'Salva, poi «Salva '+(moves?'video':'immagine')+'»':moves?'Per salvare il video apri il sito in Safari':'Tieni premuta la locandina per salvarla'}
 const picked=()=>done[(moves?'v':'l')+tint];
 LOOKS.forEach(([n,bg,fg],i)=>{const b=document.createElement('button');b.type='button';b.setAttribute('aria-label',n);b.textContent='D';b.style.cssText=`background:${bg};color:${fg}`+(bg===BK?`;box-shadow:inset 0 0 0 2px ${fg}`:'');b.addEventListener('click',()=>{if(tint===i)return;tint=i;prepare()});$('looks').append(b)});
-$('shr').addEventListener('click',()=>{order('video',drag);$('story').showModal();skill().then(s=>$('moving').parentNode.hidden=!(s.v||s.tape));prepare()});
+$('shr').addEventListener('click',()=>{order('video',drag).catch(()=>{});$('story').showModal();skill().then(s=>$('moving').parentNode.hidden=!(s.v||s.tape));prepare()});
 $('still').addEventListener('click',()=>{if(!moves)return;moves=false;unroll();if(A&&!calm)party(A.ctx.currentTime+.05,drag);prepare()});
 $('moving').addEventListener('click',()=>{if(moves)return;moves=true;hush();roll();prepare()});
 $('story').addEventListener('close',()=>{job++;if(moves){moves=false;unroll();if(A&&!calm)party(A.ctx.currentTime+.05,drag)}});
