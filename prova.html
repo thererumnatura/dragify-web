@@ -262,24 +262,25 @@ function frame(now){if($('story').open&&tickN++%12)return requestAnimationFrame(
 const URL_='https://dragify.gianlucafazio.com',FILM=16,FPS=30,nap=ms=>new Promise(k=>setTimeout(k,ms));
 // Disegna su un'altra tela, in un foglio di 360 x 640, con gli stessi pennelli del gioco.
 function onStage(ctx,f){const m=[c,W,H,S];c=ctx;W=360;H=S=640;c.save();c.setTransform(ctx.canvas.width/360,0,0,ctx.canvas.height/640,0,0);try{f()}finally{c.restore();c=m[0];W=m[1];H=m[2];S=m[3]}}
-// L'area sicura comune a Reel, Storie e TikTok, su 360 x 640: fuori restano il 14% in alto, il 35% in basso e 47 punti ai lati.
-// Dentro sta tutto quello che si legge. Sotto ci sono solo le ciglia: se l'app le copre, non si perde niente.
-const SX=47,SY=92,SW=266,SB=414;
-function brow(fg,b=0){const d=b>8&&b<15.5?3*Math.sin(b*Math.PI/2)*ss(b,8.8,9.6)*(1-ss(b,14.6,15.4)):0,at=u=>452+d+58*(1-u*u);c.save();c.fillStyle=c.strokeStyle=fg;c.lineWidth=17;c.beginPath();c.moveTo(-40,at(-1.22));for(let u=-1.2;u<=1.23;u+=.05)c.lineTo(180+u*180,at(u));c.stroke();
-  c.beginPath();for(let i=-5;i<=5;i++){const u=i/4.6,x=180+u*180,y=at(u),l=(96-20*u*u)+d*2,tx=x+u*58,ty=y+l,w=9.5;c.moveTo(x-w,y);c.quadraticCurveTo(x-w*.2+u*10,y+l*.55,tx,ty);c.quadraticCurveTo(x+w*1.1+u*22,y+l*.5,x+w,y)}c.fill();c.restore()}
+// L'area sicura comune a Reel, Storie e TikTok, su 360 x 640: fuori restano il 14% in alto e il 35% in basso.
+// Ai lati i margini sono larghi perché sui telefoni alti Instagram taglia il 9% del video per parte e i pulsanti
+// partono da 280 punti (TikTok) e 315 (Instagram). Sotto ci sono solo le ciglia: se l'app le copre, non si perde niente.
+const SX=60,SY=92,SW=240,SB=398,TX=69,TW=222;
+function brow(fg,b=0){const d=b>8&&b<15.5?3*Math.sin(b*Math.PI/2)*ss(b,8.8,9.6)*(1-ss(b,14.6,15.4)):0,at=u=>432+d+64*(1-u*u);c.save();c.fillStyle=c.strokeStyle=fg;c.lineWidth=17;c.beginPath();c.moveTo(-40,at(-1.22));for(let u=-1.2;u<=1.23;u+=.05)c.lineTo(180+u*180,at(u));c.stroke();
+  c.beginPath();for(let i=-5;i<=5;i++){const u=i/4.6,x=180+u*180,y=at(u),l=(104-20*u*u)+d*2,tx=x+u*58,ty=y+l,w=9.5;c.moveTo(x-w,y);c.quadraticCurveTo(x-w*.2+u*10,y+l*.55,tx,ty);c.quadraticCurveTo(x+w*1.1+u*22,y+l*.5,x+w,y)}c.fill();c.restore()}
 // La locandina. Con `b`, in battiti, il nome si muove a tempo.
-function plate([,bg,fg],b=0){const n=split(drag,SW,206-SW*.056).L.length,live=ss(b,8.8,9.6)*(1-ss(b,15.2,15.9)),fit=(t,y,z,sp)=>{c.font='900 '+z+'px Montserrat';const w=c.measureText(t).width+sp*t.length;label(t,180,y,Math.min(z,z*SW/w),fg,sp)};
+function plate([,bg,fg],b=0){const n=split(drag,SW,184-SW*.056).L.length,live=ss(b,8.8,9.6)*(1-ss(b,15.2,15.9)),fit=(t,y,z,sp)=>{c.font='900 '+z+'px Montserrat';const w=c.measureText(t).width+sp*t.length;label(t,180,y,Math.min(z,z*TW/w),fg,sp)};
   c.fillStyle=bg;c.fillRect(0,0,360,640);brow(fg,b);
   fit('NON CHIAMATEMI PIÙ '+guest.toUpperCase()+'.',SY+9.5,13,0);fit('PERCHÉ DA OGGI IL MIO NOME È',SY+25,11.5,.4);
-  poster(drag,SX,SY+34,SW,206,fg,{max:1.8,w:[...Array(8)].map((_,i)=>1+live*(.14*Math.sin(b*Math.PI/2-i*1.3)+(i===Math.floor(b)%n?.8*Math.exp(-(b%1)*2.4):0)))});
-  fit('DELLA HOUSE OF MILLERUM',348,12,2.2);const lw=88;c.save();c.translate(180-lw/2,356);c.scale(lw/LW,lw/LW);c.fillStyle=fg;c.fill(LOGO);c.restore();fit('DRAGIFY.GIANLUCAFAZIO.COM',397,10.5,.5);fit('© HOUSE OF MILLERUM',409.5,7.5,1.8)}
+  poster(drag,SX,SY+34,SW,184,fg,{max:1.8,w:[...Array(8)].map((_,i)=>1+live*(.14*Math.sin(b*Math.PI/2-i*1.3)+(i===Math.floor(b)%n?.8*Math.exp(-(b%1)*2.4):0)))});
+  fit('DELLA HOUSE OF MILLERUM',326.5,11.5,2);const lw=88;c.save();c.translate(180-lw/2,334.5);c.scale(lw/LW,lw/LW);c.fillStyle=fg;c.fill(LOGO);c.restore();fit('DRAGIFY.GIANLUCAFAZIO.COM',375.5,10.5,.5);fit('© HOUSE OF MILLERUM',388,7.5,1.8)}
 // Il video: 16 battiti che girano in tondo. Comincia e finisce sulla locandina, così l'anteprima è già lei.
 const HITS=[2,2.5,3];
 function film(l,b){const [bg,fg]=l[1]===IN?[PK,WH]:[IN,CI];
   if(b<1.2||b>=7.9)plate(l,b);
   else{c.fillStyle=bg;c.fillRect(0,0,360,640);brow(fg);
-    if(b<4){const n=HITS.filter(t=>b>=t-.02).length;if(n)poster('',SX,SY,SW,SB-SY,fg,{lines:['NON','CHIAMATEMI','PIÙ'].slice(0,n),max:3,w:HITS.map(t=>Math.max(.001,out(b,t-.02,t+.3))*(1+.5*Math.max(0,1-(b-t)*1.8)*(b>t?1:0)))})}
-    else{const z=Math.max(0,1-(b-4)*1.5);poster(guest,SX+7,SY+16,SW-14,SB-SY-32,fg,{max:3.6,w:[...Array(8)].map((_,i)=>1+z*(i%2?-.4:.5)+.1*Math.sin(b*Math.PI-i)),k:i=>Math.sin(b*Math.PI+i*.9)*.05})}}
+    if(b<4){const n=HITS.filter(t=>b>=t-.02).length;if(n)poster('',TX,SY,TW,SB-SY,fg,{lines:['NON','CHIAMATEMI','PIÙ'].slice(0,n),max:3,w:HITS.map(t=>Math.max(.001,out(b,t-.02,t+.3))*(1+.5*Math.max(0,1-(b-t)*1.8)*(b>t?1:0)))})}
+    else{const z=Math.max(0,1-(b-4)*1.5);poster(guest,TX+5,SY+14,TW-10,SB-SY-28,fg,{max:3.6,w:[...Array(8)].map((_,i)=>1+z*(i%2?-.4:.5)+.1*Math.sin(b*Math.PI-i)),k:i=>Math.sin(b*Math.PI+i*.9)*.05})}}
   eyes(b<1?inn(b,.4,1):b<1.35?1:b<2?1-ss(b,1.35,1.95):b<7.2?0:b<8?inn(b,7.2,7.8):1-ss(b,8,8.9))}
 function filmScore(r,t,name){kick(r,t);crash(r,t,.45);stab(r,t,57,.9,.3);fan(r,t+B-.088);
   HITS.forEach((b,i)=>{kick(r,t+b*B,1.05);clap(r,t+b*B,.5);stab(r,t+b*B,[57,60,64][i],1,.14)});hat(r,t+3.5*B,.8);
