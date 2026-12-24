@@ -314,7 +314,7 @@ function home(){if(mode!=='result')return;mode='back';clearTimeout(hintT);back=p
 // ---------- I conti: Google Analytics, solo dopo un sì ----------
 // Prima del sì, e dopo un no, a Google non arriva niente: nemmeno il suo codice viene scaricato.
 // Il nome che una persona scrive non deve mai finire in `say`.
-const SITE=location.hostname==='dragify.gianlucafazio.com',GA=SITE?'':'G-PROVA',DAY=864e5;
+const SITE=location.hostname==='dragify.gianlucafazio.com',GA=SITE?'G-V4QSQN5H2N':'G-0LXCN348B4',DAY=864e5;
 let counts=(()=>{const[v,t]=(mem('conta')||'').split(' ');return v&&Date.now()-t<(v==='si'?365:183)*DAY?v:''})(),live=false,ready=0,typed=false,round=0,door='';
 window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}
 const say=(name,o={})=>{if(counts==='si')gtag('event',name,o)},version=()=>hotOn?'explicit':'classica';
