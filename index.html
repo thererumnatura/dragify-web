@@ -73,9 +73,9 @@ dialog::backdrop{background:#000a}
 <p class="sr" id="live" aria-live="polite"></p>
 <div id="ui" class="off" inert>
   <div id="top"><button id="exp" type="button" aria-label="Versione explicit" aria-pressed="false">Explicit no</button><span id="lab" hidden></span><span><button id="snd" type="button" aria-label="Audio" aria-pressed="true">Audio sì</button><button id="inf" type="button">Info<span> e privacy</span></button></span></div>
-  <section id="ask" aria-labelledby="ak" hidden><h2 id="ak">Posso contare le partite?</h2><button class="x" id="ax" type="button" aria-label="Chiudi senza accettare">×</button>
-    <p>Se mi dici di sì, uso Google Analytics per capire quali nomi piacciono di più e a che punto si smette di giocare. Per farlo servono due cookie. Il nome che scrivi non lo vedo. Se dici di no, o chiudi questo riquadro, giochi lo stesso. <button class="link" id="more" type="button">Privacy e cookie</button></p>
-    <div class="row"><button class="go" id="ay" type="button">Sì, va bene</button><button class="go" id="an" type="button">No, grazie</button></div></section>
+  <section id="ask" aria-labelledby="ak" hidden><h2 id="ak">Posso usare i cookie di Google per le statistiche?</h2><button class="x" id="ax" type="button" aria-label="Chiudi senza accettare">×</button>
+    <p>Niente pubblicità e non ti profilo. Se rifiuti o chiudi il riquadro giochi lo stesso, e a Google non arriva nulla. <button class="link" id="more" type="button">Cookie policy</button></p>
+    <div class="row"><button class="go" id="an" type="button">Rifiuta</button><button class="go" id="ay" type="button">Accetta</button></div></section>
   <form id="f"><label class="sr" for="n">Il tuo nome</label><input id="n" maxlength="40" autocomplete="off" autocapitalize="words" autocorrect="off" spellcheck="false" enterkeyhint="go" data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other" placeholder="Il tuo nome"><button class="go" id="go" disabled>Good Luck</button><small>(and don't f*ck it up)</small></form>
   <div id="res" hidden><button class="go pk" id="shr" type="button">Condividi</button><button class="go" id="again" type="button">Ancora!</button></div>
 </div>
@@ -104,7 +104,6 @@ dialog::backdrop{background:#000a}
 <div class="seg" role="group" aria-label="La tua scelta sui cookie di Google Analytics"><button type="button" id="cy" aria-pressed="false">Cookie sì</button><button type="button" id="cn" aria-pressed="true">Cookie no</button></div>
 <p>Puoi cambiare idea quando vuoi, da qui.</p>
 <details id="full"><summary>Informativa completa</summary>
-<p>Lo so, le informative non le legge nessuno. Questa almeno si capisce.</p>
 <p><b>Chi c'è dietro Dragify.</b> Mi chiamo Gianluca Fazio, qui dentro sono la Mother of the House e per la legge sono il titolare del trattamento dei dati. Per qualsiasi domanda puoi scrivermi a <a href="mailto:gianluca@gianlucafazio.com?subject=Dragify%2C%20privacy">gianluca@gianlucafazio.com</a>.</p>
 <p><b>Che cosa resta sul tuo dispositivo.</b> Il nome che scrivi, la locandina e il video restano sul tuo dispositivo, a meno che non sia tu a condividerli. Il browser tiene in memoria anche i nomi drag già usciti, così non si ripetono, la scelta dell'audio e la tua risposta sui cookie. Sono informazioni che servono a far funzionare il gioco, e io non le vedo.</p>
 <p><b>Se non accetti i cookie.</b> Giochi normalmente e il sito non ne usa nessuno. L'unica cosa che viene registrata è l'indirizzo IP: lo fa GitHub, il servizio americano che ospita il sito, per motivi di sicurezza, e succede a chiunque apra la pagina. La base giuridica è il legittimo interesse a proteggere il sito. Trovi i dettagli nell'<a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener">informativa di GitHub</a>.</p>
@@ -115,8 +114,7 @@ dialog::backdrop{background:#000a}
 <p><b>A chi arrivano i dati.</b> A Google Ireland Limited, che li elabora per conto mio. Possono essere trasferiti anche negli Stati Uniti, con le garanzie previste dal Data Privacy Framework e dalle clausole contrattuali standard. Se vuoi approfondire, <a href="https://policies.google.com/technologies/partner-sites?hl=it" target="_blank" rel="noopener">Google spiega qui come usa i dati</a>.</p>
 <p><b>Per quanto tempo li conservo.</b> I dati di ogni visita vengono cancellati dopo 14 mesi, e a quel punto restano solo i numeri complessivi. Se accetti i cookie, te lo richiedo dopo un anno. Se non li accetti, dopo sei mesi.</p>
 <p><b>Se cambi idea.</b> Si può cambiare idea come si cambia parrucca. Torna qui e scegli «Cookie no»: i due cookie vengono cancellati e da quel momento non registro più niente. I dati raccolti fino ad allora restano fino alla scadenza, ma se me lo chiedi li cancello prima.</p>
-<p><b>I tuoi diritti.</b> Puoi chiedermi di vedere i tuoi dati, di correggerli, di cancellarli o di averne una copia. Puoi anche chiedermi di limitarne l'uso, oppure opporti. Basta un'email. C'è solo un dettaglio pratico: non sapendo chi sei, per trovare i tuoi dati ho bisogno del codice contenuto nel cookie <i>dragify_ga</i>. Copialo prima di scegliere «Cookie no», perché poi il cookie non c'è più. Se pensi che qualcosa non vada, puoi rivolgerti anche al <a href="https://www.garanteprivacy.it" target="_blank" rel="noopener">Garante per la protezione dei dati personali</a>.</p>
-<p>Fine delle cose serie. Good luck!</p>
+<p><b>I tuoi diritti.</b> Puoi chiedermi di vedere i tuoi dati, di correggerli, di cancellarli o di averne una copia. Puoi anche chiedermi di limitarne l'uso, oppure opporti. Basta un'email. Non sapendo chi sei, per trovare i tuoi dati ho bisogno del codice contenuto nel cookie <i>dragify_ga</i>. Copialo prima di scegliere «Cookie no», perché poi il cookie non c'è più. Se pensi che qualcosa non vada, puoi rivolgerti anche al <a href="https://www.garanteprivacy.it" target="_blank" rel="noopener">Garante per la protezione dei dati personali</a>.</p>
 <p>Ultimo aggiornamento: 24 dicembre 2026.</p>
 </details></div>
 <div><h3>Font</h3><p>Anton e Montserrat, con licenza SIL Open Font License 1.1.</p></div>
