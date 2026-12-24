@@ -418,15 +418,23 @@ cv.addEventListener('pointerdown',touch);cv.addEventListener('pointermove',e=>{i
 ['pointerup','pointercancel','pointerleave'].forEach(x=>cv.addEventListener(x,e=>{if(e.pointerType!=='mouse'||x==='pointerleave')hot=-1}));
 
 (async()=>{const box=document.createElement('pre');box.style.cssText='position:fixed;inset:0;margin:0;padding:12px;background:#fff;color:#000;font:700 13px/1.4 Menlo,monospace;z-index:9;white-space:pre-wrap;overflow:auto';document.body.append(box);const say=t=>box.textContent+=t+'\n';window.onerror=m=>say('ERRORE '+m);
-await document.fonts.load('100px Anton');await document.fonts.load('800 14px Montserrat');guest='Gianluca';drag='Matura Morta';const sk=await skill();say(sk.v?sk.v.codec+' '+sk.v.width+' + '+sk.a.codec+' copia '+slowCopy:'piano B '+sk.tape);if(!sk.v)return;
-let t=performance.now();const W_=SYN.mix(inTime(filmScore(drag)),16*B,{gain:.85});say('musica calcolata in '+Math.round(performance.now()-t)+' ms');
-const o=document.createElement('canvas');o.width=1080;o.height=1920;const x=o.getContext('2d',{alpha:false,willReadFrequently:slowCopy});t=performance.now();for(let i=0;i<30;i++){onStage(x,()=>film(LOOKS[0],i/2));still(o,x,i).close()}say('fotogramma: '+((performance.now()-t)/30).toFixed(1)+' ms');
-t=performance.now();let b;try{b=await write(sk,LOOKS[0],()=>true,()=>{})}catch(e){return say('ERRORE '+e)}say('VIDEO INTERO: '+Math.round(performance.now()-t)+' ms, '+(b.size/1e6).toFixed(2)+' MB');
-const D=await new OfflineAudioContext(2,48000,48000).decodeAudioData(await b.arrayBuffer());
-for(const q of[0,1]){const r=W_[q],d=D.getChannelData(q);let best=[-1,0];for(let L=-3000;L<4500;L+=1){let c=0;for(let i=60000;i<72000;i+=7)c+=(d[i+L]||0)*r[i];if(c>best[0])best=[c,L]}const L=best[1];let e=0,p=0,pk=0,pr=0,clip=0;for(let i=5000;i<r.length-5000;i++){const v=d[i+L]||0;e+=(v-r[i])**2;p+=r[i]**2;pk=Math.max(pk,Math.abs(v));pr=Math.max(pr,Math.abs(r[i]));if(Math.abs(v)>.999)clip++}
-say((q?'DX ':'SX ')+'ritardo '+(L/48).toFixed(1)+' ms, picco '+pk.toFixed(3)+' (orig '+pr.toFixed(3)+'), tagli '+clip+', errore '+(10*Math.log10(e/p)).toFixed(1)+' dB')}
-const dal=async()=>{const c=new OfflineAudioContext(2,Math.round(16*B*48000),48000);perform(rig(c),filmScore(drag),0);const z=(await c.startRendering()).getChannelData(0);let m=0;for(const v of z)m=Math.max(m,Math.abs(v));return m};say('dal vivo, picco: '+(await dal()).toFixed(3));
-const v=document.createElement('video');v.muted=true;v.playsInline=true;v.src=URL.createObjectURL(b);v.style.cssText='position:fixed;right:10px;bottom:90px;height:38vh';v.loop=true;document.body.append(v);v.style.zIndex=10;v.onloadedmetadata=()=>{say('video '+v.duration.toFixed(2)+' s, audio '+D.duration.toFixed(2)+' s, '+v.videoWidth+'x'+v.videoHeight);v.play().catch(()=>{})};v.load();say('FINE')})();
+await document.fonts.load('100px Anton');await document.fonts.load('800 14px Montserrat');guest='Gianluca';drag='Matura Morta';mode='x';window.requestAnimationFrame=()=>0;await nap(300);
+const N=20,run=async(n,f)=>{try{const t=performance.now();await f();say(n+': '+((performance.now()-t)/N).toFixed(1)+' ms')}catch(e){say(n+': '+e)}};
+const mk=(w,h,o={})=>{const q=document.createElement('canvas');q.width=w;q.height=h;return q.getContext('2d',{alpha:false,...o})};
+for(const[w,h]of[[1080,1920],[720,1280]]){say('--- '+w);
+const a=mk(w,h),m=mk(w,h,{willReadFrequently:true}),D=(x,i)=>onStage(x,()=>film(LOOKS[0],i*.8));
+await run('solo disegno + 1 pixel',()=>{for(let i=0;i<N;i++){D(a,i);a.getImageData(0,0,1,1)}});
+await run('memoria: disegno + 1 pixel',()=>{for(let i=0;i<N;i++){D(m,i);m.getImageData(0,0,1,1)}});
+await run('getImageData tutto',()=>{for(let i=0;i<N;i++){D(a,i);a.getImageData(0,0,w,h)}});
+await run('memoria: getImageData tutto',()=>{for(let i=0;i<N;i++){D(m,i);m.getImageData(0,0,w,h)}});
+const im=m.getImageData(0,0,w,h);await run('VideoFrame da pixel',()=>{for(let i=0;i<N;i++)new VideoFrame(im.data,{format:'RGBX',codedWidth:w,codedHeight:h,timestamp:i}).close()});
+await run('VideoFrame da tela',()=>{for(let i=0;i<N;i++){D(a,i);new VideoFrame(a.canvas,{timestamp:i}).close()}});
+await run('VideoFrame stessa tela ferma',()=>{for(let i=0;i<N;i++)new VideoFrame(a.canvas,{timestamp:i}).close()});
+await run('ImageBitmap',async()=>{for(let i=0;i<N;i++){D(a,i);const b=await createImageBitmap(a.canvas);new VideoFrame(b,{timestamp:i}).close();b.close()}});
+await run('Offscreen',()=>{const o=new OffscreenCanvas(w,h),x=o.getContext('2d',{alpha:false});for(let i=0;i<N;i++){D(x,i);new VideoFrame(o,{timestamp:i}).close()}});
+await run('Offscreen > bitmap',()=>{const o=new OffscreenCanvas(w,h),x=o.getContext('2d',{alpha:false});for(let i=0;i<N;i++){D(x,i);const b=o.transferToImageBitmap();new VideoFrame(b,{timestamp:i}).close();b.close()}});
+await run('WebGL',()=>{const g=document.createElement('canvas');g.width=w;g.height=h;const G=g.getContext('webgl',{preserveDrawingBuffer:true});for(let i=0;i<N;i++){G.clearColor(i/N,0,0,1);G.clear(16384);new VideoFrame(g,{timestamp:i}).close()}});
+}say('FINE')})();
 size();
 Promise.all([document.fonts.load('100px Anton'),document.fonts.load('800 14px Montserrat')]).finally(()=>{introT=performance.now();requestAnimationFrame(frame)});
 }
