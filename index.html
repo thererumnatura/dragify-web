@@ -253,7 +253,14 @@ setTimeout(async()=>{for(const x of[['ventaglio'],['partita'],['festa'],['schian
 // Un canale a parte, così una musica si può spegnere senza toccare le altre.
 function channel(r){const bus=r.ctx.createGain();bus.connect(r.bus);return{...r,bus,cut(){const g=bus.gain,t=r.ctx.currentTime;g.setValueAtTime(g.value,t);g.linearRampToValueAtTime(0,t+.06)}}}
 let loop=0,band=null,sound=mem('audio')!=='no';
-function wake(){if(!A){const X=window.AudioContext||window.webkitAudioContext;if(!X)return null;A=rig(new X)}if(A.ctx.state!=='running')A.ctx.resume();A.master.gain.value=sound?.72:0;return A}
+// Su iPhone la modalità silenziosa zittisce i suoni calcolati dalla pagina, ma non i video. Qui il gioco chiede di essere trattato come un video.
+// Dove il browser non lo permette, un file muto in sottofondo ottiene lo stesso effetto.
+let mute=null;const IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1;
+function loud(on){const s=navigator.audioSession;if(s){try{s.type=on?'playback':'auto'}catch(e){}return}if(!IOS)return;
+  if(!mute){if(!on)return;const n=4e3,v=new DataView(new ArrayBuffer(44+n)),t=(o,x)=>[...x].forEach((k,i)=>v.setUint8(o+i,k.charCodeAt(0)));t(0,'RIFF');v.setUint32(4,36+n,true);t(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,8e3,true);v.setUint32(28,8e3,true);v.setUint16(32,1,true);v.setUint16(34,8,true);t(36,'data');v.setUint32(40,n,true);for(let i=0;i<n;i++)v.setUint8(44+i,128);
+    mute=new Audio(URL.createObjectURL(new Blob([v],{type:'audio/wav'})));mute.loop=true;mute.setAttribute('playsinline','')}
+  on?mute.play().catch(()=>{}):mute.pause()}
+function wake(){loud(sound);if(!A){const X=window.AudioContext||window.webkitAudioContext;if(!X)return null;A=rig(new X)}if(A.ctx.state!=='running')A.ctx.resume();A.master.gain.value=sound?.72:0;return A}
 // Nel risultato suona il brano vero, dal primo drop in poi (misura 33). Si scarica quando parte la partita; se non arriva in tempo restano i suoni del gioco.
 const BRANO='brano.mp3',BAR=4*B;let brano=null,asked=null,from=0,since0=0;
 const fetchSong=()=>asked||(asked=fetch(BRANO).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(x=>new Promise((ok,no)=>new(window.OfflineAudioContext||webkitOfflineAudioContext)(2,48000,48000).decodeAudioData(x,ok,no))).then(b=>{brano=b}).catch(()=>{asked=null}));
@@ -261,7 +268,7 @@ const fetchSong=()=>asked||(asked=fetch(BRANO).then(r=>{if(!r.ok)throw 0;return 
 function hush(){clearInterval(loop);if(band){if(band.song){from+=Math.max(0,A.ctx.currentTime-since0);from-=from%BAR;const s=band.song;setTimeout(()=>{try{s.stop()}catch(e){}},90)}band.cut()}band=null}
 function party(t0,name){hush();band=channel(A);const r=band;if(brano){if(from>=brano.duration-1)return;const s=A.ctx.createBufferSource(),g=A.ctx.createGain(),t=Math.max(t0,A.ctx.currentTime);s.buffer=brano;g.gain.value=.62;s.connect(g).connect(r.bus);s.start(t,from+t-t0);since0=t0;r.song=s;return}const V=[.5,.5,.5,.32,.14];let n=0;const go=()=>{while(A&&t0+n*16*B<A.ctx.currentTime+.9){if(n>=V.length){clearInterval(loop);return}const t=t0+n*16*B;serve(r,'festa','',t,V[n]);serve(r,'canto',name,t+4*B,V[n]);serve(r,'canto',name,t+12*B,V[n]*.7);n++}};go();loop=setInterval(go,250)}
 // Se esci e torni, la partita riprende da dove era: si fermano insieme suono e immagini.
-let away=0;document.addEventListener('visibilitychange',()=>{if(document.hidden)away=performance.now();else if(away){const d=performance.now()-away;away=0;if(mode==='play')t0+=d}if(A)document.hidden?A.ctx.suspend():A.ctx.resume()});
+let away=0;document.addEventListener('visibilitychange',()=>{if(document.hidden)away=performance.now();else if(away){const d=performance.now()-away;away=0;if(mode==='play')t0+=d}if(A){document.hidden?A.ctx.suspend():A.ctx.resume();loud(sound&&!document.hidden)}});
 
 // ---------- Stato ----------
 let mode='intro',t0=0,guest='',drag='',pop=0,rows=[],spring=[],hot=-1,hx=0,homeT=performance.now(),back=0,startAt=0;
