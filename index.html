@@ -10,7 +10,7 @@
 <meta property="og:title" content="Dragify, il tuo battesimo drag"><meta property="og:description" content="Scrivi il tuo nome e scopri il tuo nome da drag queen.">
 <meta property="og:image" content="https://dragify.gianlucafazio.com/anteprima.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Due occhi chiusi con ciglia lunghissime, il logotipo Dragify e la scritta Il tuo battesimo drag">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#E6007A"><meta name="color-scheme" content="dark">
+<meta name="theme-color" id="tc" content="#E6007A"><meta name="color-scheme" content="dark">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Dragify">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preload" href="fonts/Anton.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="fonts/Montserrat.woff2" as="font" type="font/woff2" crossorigin>
@@ -249,8 +249,10 @@ function play(T,ms){const b=ms/1000/B,p=pad(),w=W-2*p,y=p,h=H-2*p,lid=(a,z,o,e)=
   eyes(k);if(b>25.6)finish()}
 // Durante la partita comanda l'orologio del suono, ritardo delle cuffie compreso.
 function sync(now){if(!A||calm||A.ctx.state!=='running')return;const d=now-t0-(A.ctx.currentTime-startAt-(A.ctx.outputLatency||0))*1000;if(Math.abs(d)>45)t0+=Math.abs(d)>250?d:d*.12}
+// Intorno alla tela c'è la pagina: su iPhone si vede dietro l'orologio e la barra. Prende il colore della scena.
+let around=PK;function wrap(){const b=mode==='play'&&!calm?(performance.now()-t0)/1000/B:99,x=b<.62||b>22.7?PK:b<5.95?IN:b<8?PK:b<12?CI:b<22.7?BK:PK;if(x!==around){around=x;document.documentElement.style.background=document.body.style.background=x;$('tc').content=x}}
 let tickN=0;
-function frame(now){if($('story').open&&tickN++%12)return requestAnimationFrame(frame);glide();if(mode==='play')sync(now);const T=now/1000;c.clearRect(0,0,W,H);
+function frame(now){if($('story').open&&tickN++%12)return requestAnimationFrame(frame);glide();wrap();if(mode==='play')sync(now);const T=now/1000;c.clearRect(0,0,W,H);
   if(mode==='intro')sceneIntro(now);else if(mode==='home')sceneHome(T);else if(mode==='play')play(T,Math.max(0,now-t0));else if(mode==='result')sceneResult(T,now-t0);
   else{const s=(now-back)/1000;if(calm){s<.15?sceneResult(T,0):sceneHome(T)}else{s<.42?sceneResult(T,0):sceneHome(T);eyes(s<.32?inn(s,0,.32):1-ss(s,.5,.95))}}
   requestAnimationFrame(frame)}
@@ -259,19 +261,24 @@ function frame(now){if($('story').open&&tickN++%12)return requestAnimationFrame(
 const URL_='https://dragify.gianlucafazio.com',FILM=16,FPS=30,nap=ms=>new Promise(k=>setTimeout(k,ms));
 // Disegna su un'altra tela, in un foglio di 360 x 640, con gli stessi pennelli del gioco.
 function onStage(ctx,f){const m=[c,W,H,S];c=ctx;W=360;H=S=640;c.save();c.setTransform(ctx.canvas.width/360,0,0,ctx.canvas.height/640,0,0);try{f()}finally{c.restore();c=m[0];W=m[1];H=m[2];S=m[3]}}
+// L'area sicura comune a Reel, Storie e TikTok, su 360 x 640: fuori restano il 14% in alto, il 35% in basso e 47 punti ai lati.
+// Dentro sta tutto quello che si legge. Sotto ci sono solo le ciglia: se l'app le copre, non si perde niente.
+const SX=47,SY=92,SW=266,SB=414;
+function brow(fg,b=0){const d=b>8&&b<15.5?3*Math.sin(b*Math.PI/2)*ss(b,8.8,9.6)*(1-ss(b,14.6,15.4)):0,at=u=>452+d+58*(1-u*u);c.save();c.fillStyle=c.strokeStyle=fg;c.lineWidth=17;c.beginPath();c.moveTo(-40,at(-1.22));for(let u=-1.2;u<=1.23;u+=.05)c.lineTo(180+u*180,at(u));c.stroke();
+  c.beginPath();for(let i=-5;i<=5;i++){const u=i/4.6,x=180+u*180,y=at(u),l=(96-20*u*u)+d*2,tx=x+u*58,ty=y+l,w=9.5;c.moveTo(x-w,y);c.quadraticCurveTo(x-w*.2+u*10,y+l*.55,tx,ty);c.quadraticCurveTo(x+w*1.1+u*22,y+l*.5,x+w,y)}c.fill();c.restore()}
 // La locandina. Con `b`, in battiti, il nome si muove a tempo.
-function plate([,bg,fg],b=0){const n=split(drag,312,364-312*.056).L.length,live=ss(b,8.8,9.6)*(1-ss(b,15.2,15.9)),fit=(t,y,z,sp)=>{c.font='900 '+z+'px Montserrat';const w=c.measureText(t).width+sp*t.length;label(t,180,y,Math.min(z,z*312/w),fg,sp)};
-  c.fillStyle=bg;c.fillRect(0,0,360,640);closedEye(112,60,56,fg);closedEye(192,60,56,fg);
-  fit('NON CHIAMATEMI PIÙ '+guest.toUpperCase()+'.',116,15,0);fit('PERCHÉ DA OGGI IL MIO NOME È',137,13,.5);
-  poster(drag,24,153,312,364,fg,{max:1.8,w:[...Array(8)].map((_,i)=>1+live*(.14*Math.sin(b*Math.PI/2-i*1.3)+(i===Math.floor(b)%n?.8*Math.exp(-(b%1)*2.4):0)))});
-  fit('DELLA HOUSE OF MILLERUM',541,13,2.6);const lw=92;c.save();c.translate(180-lw/2,553);c.scale(lw/LW,lw/LW);c.fillStyle=fg;c.fill(LOGO);c.restore();fit('DRAGIFY.GIANLUCAFAZIO.COM',598,11,.6);fit('© HOUSE OF MILLERUM',613,8,2)}
+function plate([,bg,fg],b=0){const n=split(drag,SW,206-SW*.056).L.length,live=ss(b,8.8,9.6)*(1-ss(b,15.2,15.9)),fit=(t,y,z,sp)=>{c.font='900 '+z+'px Montserrat';const w=c.measureText(t).width+sp*t.length;label(t,180,y,Math.min(z,z*SW/w),fg,sp)};
+  c.fillStyle=bg;c.fillRect(0,0,360,640);brow(fg,b);
+  fit('NON CHIAMATEMI PIÙ '+guest.toUpperCase()+'.',SY+9.5,13,0);fit('PERCHÉ DA OGGI IL MIO NOME È',SY+25,11.5,.4);
+  poster(drag,SX,SY+34,SW,206,fg,{max:1.8,w:[...Array(8)].map((_,i)=>1+live*(.14*Math.sin(b*Math.PI/2-i*1.3)+(i===Math.floor(b)%n?.8*Math.exp(-(b%1)*2.4):0)))});
+  fit('DELLA HOUSE OF MILLERUM',348,12,2.2);const lw=88;c.save();c.translate(180-lw/2,356);c.scale(lw/LW,lw/LW);c.fillStyle=fg;c.fill(LOGO);c.restore();fit('DRAGIFY.GIANLUCAFAZIO.COM',397,10.5,.5);fit('© HOUSE OF MILLERUM',409.5,7.5,1.8)}
 // Il video: 16 battiti che girano in tondo. Comincia e finisce sulla locandina, così l'anteprima è già lei.
 const HITS=[2,2.5,3];
 function film(l,b){const [bg,fg]=l[1]===IN?[PK,WH]:[IN,CI];
   if(b<1.2||b>=7.9)plate(l,b);
-  else{c.fillStyle=bg;c.fillRect(0,0,360,640);
-    if(b<4){const n=HITS.filter(t=>b>=t-.02).length;if(n)poster('',24,34,312,572,fg,{lines:['NON','CHIAMATEMI','PIÙ'].slice(0,n),max:3,w:HITS.map(t=>Math.max(.001,out(b,t-.02,t+.3))*(1+.5*Math.max(0,1-(b-t)*1.8)*(b>t?1:0)))})}
-    else{const z=Math.max(0,1-(b-4)*1.5);poster(guest,24,34,312,572,fg,{max:3.6,w:[...Array(8)].map((_,i)=>1+z*(i%2?-.4:.5)+.1*Math.sin(b*Math.PI-i)),k:i=>Math.sin(b*Math.PI+i*.9)*.05})}}
+  else{c.fillStyle=bg;c.fillRect(0,0,360,640);brow(fg);
+    if(b<4){const n=HITS.filter(t=>b>=t-.02).length;if(n)poster('',SX,SY,SW,SB-SY,fg,{lines:['NON','CHIAMATEMI','PIÙ'].slice(0,n),max:3,w:HITS.map(t=>Math.max(.001,out(b,t-.02,t+.3))*(1+.5*Math.max(0,1-(b-t)*1.8)*(b>t?1:0)))})}
+    else{const z=Math.max(0,1-(b-4)*1.5);poster(guest,SX+7,SY+16,SW-14,SB-SY-32,fg,{max:3.6,w:[...Array(8)].map((_,i)=>1+z*(i%2?-.4:.5)+.1*Math.sin(b*Math.PI-i)),k:i=>Math.sin(b*Math.PI+i*.9)*.05})}}
   eyes(b<1?inn(b,.4,1):b<1.35?1:b<2?1-ss(b,1.35,1.95):b<7.2?0:b<8?inn(b,7.2,7.8):1-ss(b,8,8.9))}
 function filmScore(r,t,name){kick(r,t);crash(r,t,.45);stab(r,t,57,.9,.3);fan(r,t+B-.088);
   HITS.forEach((b,i)=>{kick(r,t+b*B,1.05);clap(r,t+b*B,.5);stab(r,t+b*B,[57,60,64][i],1,.14)});hat(r,t+3.5*B,.8);
@@ -342,7 +349,7 @@ async function prepare(){const id=++job,k=(moves?'v':'l')+tint,l=LOOKS[tint],liv
   if(!f){moves=false;unroll();if(A&&!calm)party(A.ctx.currentTime+.05,drag);await prepare();$('tip').textContent='Qui il video non riesce';$('tip').hidden=false;return}
   if(!moves){$('card').src=f.url;$('card').alt='Locandina con il nome '+drag+', colore '+l[0].toLowerCase()}else $('reel').setAttribute('aria-label','Video con il nome '+drag+', colore '+l[0].toLowerCase());
   const can=!!(navigator.canShare&&navigator.canShare({files:[f.file]}));$('send').hidden=!can;$('send').disabled=$('save').disabled=false;
-  $('tip').hidden=!(iOS&&can);$('tip').textContent='Salva, poi «Salva '+(moves?'video':'immagine')+'»'}
+  $('tip').hidden=!iOS;$('tip').textContent=can?'Salva, poi «Salva '+(moves?'video':'immagine')+'»':moves?'Per salvare il video apri il sito in Safari':'Tieni premuta la locandina per salvarla'}
 const picked=()=>done[(moves?'v':'l')+tint];
 LOOKS.forEach(([n,bg,fg],i)=>{const b=document.createElement('button');b.type='button';b.setAttribute('aria-label',n);b.textContent='D';b.style.cssText=`background:${bg};color:${fg}`+(bg===BK?`;box-shadow:inset 0 0 0 2px ${fg}`:'');b.addEventListener('click',()=>{if(tint===i)return;tint=i;prepare()});$('looks').append(b)});
 $('shr').addEventListener('click',()=>{$('story').showModal();skill().then(s=>$('moving').parentNode.hidden=!(s.v||s.tape));prepare()});
