@@ -57,6 +57,13 @@ dialog::backdrop{background:#000a}
 .shut{border:0;background:none;color:#fff;font:900 13px Montserrat,Arial,sans-serif;text-transform:uppercase;min-height:44px;margin:-6px 0 -12px;cursor:pointer}
 @media(max-width:360px){input{padding:0 12px;font-size:16px}.go{padding:0 14px;font-size:15px}}
 @media(max-width:330px){#top{font-size:11px;padding:10px 16px}.go{padding:0 10px;font-size:14px}}
+#ask{position:absolute;left:20px;right:20px;bottom:112px;max-width:600px;margin:0 auto;padding:18px;background:#000;display:grid;gap:12px;text-transform:none}
+#ask h2{margin:0;padding-right:40px;font:400 28px/1 Anton,sans-serif;text-transform:uppercase}#ask p{margin:0;font-size:14px;font-weight:600;line-height:1.4}#ask .row{display:flex;gap:10px}#ask .go{flex:1;padding:0 8px}
+#ask .x{position:absolute;top:4px;right:4px;width:48px;height:48px;border:0;background:none;color:#fff;font:900 38px/1 Montserrat,Arial,sans-serif;cursor:pointer}
+#lab:not([hidden])~span #inf span{display:none}
+.link{border:0;padding:0;background:none;color:inherit;font:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.kb #ask,.tight #ask{display:none}@media(max-width:330px){#ask{padding:14px}#ask p{font-size:13px}}@media(max-height:560px) and (orientation:landscape){#ask{bottom:104px;padding:14px;gap:8px}#ask .go{height:48px}}
+#info .seg{margin-top:10px}#info summary{font-size:15px;font-weight:900;min-height:44px;line-height:44px;cursor:pointer}#info details p{font-size:14px;margin-top:10px}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -65,7 +72,10 @@ dialog::backdrop{background:#000a}
 <canvas id="c" aria-hidden="true"></canvas>
 <p class="sr" id="live" aria-live="polite"></p>
 <div id="ui" class="off" inert>
-  <div id="top"><button id="exp" type="button" aria-label="Versione explicit" aria-pressed="false">Explicit no</button><span id="lab" hidden></span><span><button id="snd" type="button" aria-label="Audio" aria-pressed="true">Audio sì</button><button id="inf" type="button">Info</button></span></div>
+  <div id="top"><button id="exp" type="button" aria-label="Versione explicit" aria-pressed="false">Explicit no</button><span id="lab" hidden></span><span><button id="snd" type="button" aria-label="Audio" aria-pressed="true">Audio sì</button><button id="inf" type="button">Info<span> e privacy</span></button></span></div>
+  <section id="ask" aria-labelledby="ak" hidden><h2 id="ak">Posso contare?</h2><button class="x" id="ax" type="button" aria-label="Chiudi senza accettare">×</button>
+    <p>Vorrei capire quali nomi piacciono e dove ci si ferma. Con il tuo sì uso Google Analytics e i suoi cookie. Il nome che scrivi non lo vedo mai. Se dici no, o chiudi con la X, giochi lo stesso, senza cookie. <button class="link" id="more" type="button">Privacy e cookie</button></p>
+    <div class="row"><button class="go" id="ay" type="button">Conta pure</button><button class="go" id="an" type="button">No, grazie</button></div></section>
   <form id="f"><label class="sr" for="n">Il tuo nome</label><input id="n" maxlength="40" autocomplete="off" autocapitalize="words" autocorrect="off" spellcheck="false" enterkeyhint="go" data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other" placeholder="Il tuo nome"><button class="go" id="go" disabled>Good Luck</button><small>(and don't f*ck it up)</small></form>
   <div id="res" hidden><button class="go pk" id="shr" type="button">Condividi</button><button class="go" id="again" type="button">Ancora!</button></div>
 </div>
@@ -89,7 +99,19 @@ dialog::backdrop{background:#000a}
 <p>Dragify è un generatore di nomi da drag queen. Tutti i nomi vengono da una lista curata a mano.</p>
 <div><h3>Gianluca Fazio</h3><p>Ho ideato Dragify e ho scelto i nomi uno per uno. Se uno ti ferisce, <a href="mailto:gianluca@gianlucafazio.com?subject=Dragify">scrivimi</a>: lo tolgo.</p><p><a href="https://gianlucafazio.com" target="_blank" rel="noopener">gianlucafazio.com</a></p></div>
 <div><h3>House of Millerum</h3><p>Ti diamo il benvenuto nella House of Millerum. Da oggi sei di famiglia.</p><p>Firmato, Mother of the House</p></div>
-<div><h3>Privacy</h3><p>Il nome che scrivi resta sul tuo dispositivo. Anche locandina e video nascono lì, senza passare da nessun server. Il browser ricorda solo i nomi drag già usciti e la scelta dell'audio. Dragify non usa cookie, pubblicità o servizi di analisi.</p></div>
+<div id="priv"><h3>Privacy e cookie</h3><p>Il nome che scrivi resta sul tuo dispositivo. Anche locandina e video nascono lì, senza passare da nessun server.</p>
+<p>Con il tuo sì conto le partite con Google Analytics, che usa i cookie. Mi dice quali nomi escono, quali vengono condivisi e dove ci si ferma. Se dici no, a Google non arriva niente. Dragify non fa pubblicità.</p>
+<div class="seg" role="group" aria-label="La tua scelta sui cookie di Google Analytics"><button type="button" id="cy" aria-pressed="false">Conta pure</button><button type="button" id="cn" aria-pressed="true">Non contare</button></div>
+<details id="full"><summary>Informativa completa</summary>
+<p><b>Chi tratta i dati.</b> Gianluca Fazio, <a href="mailto:gianluca@gianlucafazio.com?subject=Dragify%2C%20privacy">gianluca@gianlucafazio.com</a>.</p>
+<p><b>Se giochi e basta.</b> Il browser tiene in memoria i nomi drag già usciti, la scelta dell'audio e quella sui cookie. Servono al gioco e restano sul dispositivo. Le pagine sono ospitate da GitHub, che registra l'indirizzo IP di chi le visita per motivi di sicurezza.</p>
+<p><b>Se dici sì.</b> Google Analytics raccoglie le partite, i nomi drag usciti e condivisi, i colori e i formati scelti, i tempi di caricamento, la pagina da cui arrivi, il tipo di dispositivo e di browser, la lingua e la zona approssimativa. Per riconoscere il browser usa due cookie, <i>dragify_ga</i> e <i>dragify_ga_</i> seguito da un codice. Durano 12 mesi dall'ultima visita. La base giuridica è il tuo consenso.</p>
+<p><b>Cosa non parte mai.</b> Il nome che scrivi, la locandina e il video.</p>
+<p><b>Chi riceve i dati.</b> Google Ireland Limited, che li tratta per mio conto. Possono arrivare anche negli Stati Uniti, con le garanzie del Data Privacy Framework e delle clausole contrattuali standard. Qui c'è <a href="https://policies.google.com/technologies/partner-sites?hl=it" target="_blank" rel="noopener">come Google usa i dati</a>.</p>
+<p><b>Per quanto tempo.</b> I dati delle singole visite restano 14 mesi. Dopo rimangono solo numeri complessivi.</p>
+<p><b>Se cambi idea.</b> La scelta si cambia qui sopra, in ogni momento. Dopo un no non te lo chiedo per 6 mesi. Un sì vale 12 mesi.</p>
+<p><b>I tuoi diritti.</b> Puoi chiedermi di vedere, correggere, cancellare o ricevere i tuoi dati, o di limitarne l'uso. Puoi anche rivolgerti al <a href="https://www.garanteprivacy.it" target="_blank" rel="noopener">Garante per la protezione dei dati personali</a>.</p>
+</details></div>
 <div><h3>Font</h3><p>Anton e Montserrat, con licenza SIL Open Font License 1.1.</p></div>
 <p>I nomi sono giochi di parole. Le persone famose a cui somigliano non hanno a che fare con Dragify e non lo hanno approvato.</p>
 <p>Dragify è un progetto indipendente, non affiliato a RuPaul's Drag Race né ai suoi titolari.</p>
@@ -103,7 +125,7 @@ const LOOKS=[['Rosa',PK,WH],['Cipria',CI,BK],['Indaco',IN,CI],['Acido',AC,BK],['
 const CLEAN=["Monica di Monza", "Judy Gardaland", "Jane Sfonda", "Katy Perdy", "Rita Dalla in Chiesa", "Flavia col Vento", "Antonella Credici", "Santa Rita S'Accascia", "Tosca da Queen", "Gioia Tauro", "Martina Franca", "Franca Villa", "Nel mio intimo Cecilia", "Charlize Terròn", "Sabrina Salerno-Reggio Calabria", "Conchita ma anche Contarzan", "Juliette Finoche", "Meryl Strippa", "Virna Leasing", "Loredana L’houcciso", "Kitty GaGa", "Ke$ha Quetta", "Kelly Clacson", "Ficona Pop", "Annamaria Friendzone", "Fraida Kahlo", "Orgetta Berti", "Laura Freddi Kruger", "Lana Del Reykjavík", "Maria Teresa Rutta", "Aida Lyesbica", "Gina LOL La Frigida", "Hannah Mentana", "Maina Gioia", "Morta sui Tubi", "Rosanna La Bertuccia", "Christina In Galera", "Xenax", "Alicia Chi?", "Tamara de Lesbika", "Alyssa Milano Marittima", "Salsa di Sonia", "Drag Dealer", "Ivana In Spagna", "Claudia Swiffer", "Diletta Milano", "Naomi in Camper", "Vegan Gayle", "Pazza di Spagna", "Virna Khaleesi", "Ru Pollon", "Sophie Guetta", "Alessandra Carnale", "Brienne de Tartare", "Drag Cula", "Mary Per Caso", "Smarrita Franklin", "Laura Chiatta", "Ara Nelle Vigne", "Maria Teresa Brutal", "Maria Elena nei Boschi", "Rihanna Fallace", "Adriana Golpe", "Whitney Hustion", "Claudia Kolma", "Rumena Power", "Fiona Gay", "Araba Felice", "Moira Cinese", "Juicy Ferreri", "Ivana Kedavra", "Ornella Vagoni", "Ansia Argento", "Ivana Drunk", "Milva Jovovich", "Sandra Mandarini", "Tenia Lady", "Leather Parisi", "Larissa Cassi", "Parcella Bella", "Greta Tumblr", "Shania Taiwan", "Shania Twerk", "Shania Twink", "Shania Twinings", "Shania Twilight", "Barbara d’URSS", "Stefania Urlando", "Cher Nobyl", "Michelle Pfizer", "Bree Va Nei Kampi", "Jessica Scialba", "Kylie Misnob", "Viakal Vento", "Sushi Blady", "Silk Evìl", "Ambra Kadabra", "Diletta Galeotta", "Loretta Gorgeous", "Raglia’n Air", "Diletta Leprotta", "Cher Costanza", "Icardi B", "Carla Brownie", "~ Swinton", "Madre Matura", "Margherita Crack", "Piena degli Esposti", "Occidentali’s Carla", "Amara Maionchi", "Lista Evangelinda", "Brigitte Merlot", "Agguerrita Montalcini", "Uma Pullman", "Nicky Lista", "Nicky L’Insta", "Dolly Parto", "Non m’Elodie", "Chill Cooper", "Nicole Minnette", "Sportiva Zanicchi", "Lorella Cucchiaini", "Sudan Sarandon", "Lola Ponzu", "Rina Zina", "Judy Lee", "Smascella Bella", "Catering Zeta Jones", "Betty Poop", "Hello Spank", "Money Goldie", "Lara Clette", "Didi Domodossola", "Penny Ciellina", "Katia Marano", "Veuve Cliché", "Hornella Mou", "Samantha Degradé", "Pere Lisa", "Prepoa Pig", "Ornella Mutui", "Skin Claire", "Matura Morta", "Rossa Valentina", "Chili e Gina", "Sansa Star", "Marie En Toilette", "Party Gianna", "Marta Igienica", "Agatha Christicchi", "Giuliana the CEO"];
 const $=i=>document.getElementById(i),cv=$('c');
 const veil=x=>{$('ui').classList.toggle('off',!!x);$('ui').inert=!!x};
-// Nel browser restano solo i nomi già usciti e la scelta dell'audio.
+// Nel browser restano solo i nomi già usciti, la scelta dell'audio e quella sui cookie.
 function mem(k,v){try{if(v===undefined)return localStorage.getItem('dragify.'+k);localStorage.setItem('dragify.'+k,v)}catch(e){return null}}
 let c=cv.getContext('2d');
 const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -112,7 +134,7 @@ const cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),ss=(t,a,b)=>{t=cl((t-a)/(b-a));r
 // per mostrare il campo: titolo e controlli si dispongono con gli stessi S e O, quindi non si sovrappongono mai.
 let W=0,H=0,S=0,O=0,aim=[0,0];
 const tight=()=>S<300,typing=()=>document.activeElement===$('n'),snug=()=>typing()&&(tight()||S<H-100);
-function lay(){const u=$('ui');document.documentElement.style.setProperty('--h',S+'px');document.documentElement.style.setProperty('--o',O+'px');u.classList.toggle('tight',tight());u.classList.toggle('kb',snug())}
+let room=0;function lay(){const u=$('ui');document.documentElement.style.setProperty('--h',S+'px');document.documentElement.style.setProperty('--o',O+'px');u.classList.toggle('tight',tight());u.classList.toggle('kb',snug());room=$('ask').offsetHeight}
 function size(){const d=Math.min(devicePixelRatio||1,2),v=visualViewport,w=cv.clientWidth,h=cv.clientHeight,zoom=v&&v.scale>1.01;
   if(w!==W||h!==H||cv.width!==Math.round(w*d)){const same=w===W;W=w;H=h;cv.width=Math.round(w*d);cv.height=Math.round(h*d);c.setTransform(d,0,0,d,0,0);if(!same||!aim[0])S=0}
   const s=v&&!zoom?Math.min(H,v.height):H;aim=[s,v&&!zoom?Math.max(0,Math.min(H-s,v.offsetTop)):0];if(!S||calm)[S,O]=aim;lay()}
@@ -281,19 +303,45 @@ const plain=deck(CLEAN,'usciti');let spicy=null;
 const draw1=()=>hotOn&&turn++%3<2?spicy():plain();
 const strips=()=>{const n=Math.max(5,Math.min(9,Math.round((H/118-1)/2)*2+1)),q=mix(NAMES.slice());return[...Array(n)].map((_,i)=>({t:[...Array(5)].map((_,j)=>q[(i*5+j)%q.length].toUpperCase()),d:i%2?1:-1,v:.75+((i*37)%50)/100,p:[[PK,WH],[CI,BK],[IN,CI],[BK,PK]][Math.min(i,n-1-i)%4]}))};
 let ST=[];
-function begin(){guest=$('n').value.trim().replace(/\s+/g,' ');if(!ok(guest)||mode!=='home')return;$('n').blur();drag=draw1();order('canto',drag);ST=strips();spring=[];mode='play';veil(1);
+function begin(){guest=$('n').value.trim().replace(/\s+/g,' ');if(!ok(guest)||mode!=='home')return;$('n').blur();drag=draw1();order('canto',drag);ST=strips();spring=[];mode='play';veil(1);typed=false;say('level_start',{level_name:'partita',version:version(),play_number:++round});
   const a=wake();t0=performance.now()+50;hush();from=0;if(a){if(!calm&&sound)fetchSong();if(calm){const t=a.ctx.currentTime+.06;fan(a,t+.1);crash(a,t+3);serve(a,'canto',drag,t+3.1,1)}else{const t=a.ctx.currentTime+.05;serve(a,'partita','',t,1)}}
   startAt=a?a.ctx.currentTime+.05:0}
-function finish(){mode='result';$('live').textContent='Il tuo nome da drag queen è '+drag+', della House of Millerum';$('f').hidden=true;$('res').hidden=false;$('exp').hidden=true;$('lab').hidden=false;$('lab').textContent='Condragulations!';fresh();hintT=setTimeout(()=>{if(mode==='result')$('lab').textContent='Tocca le lettere'},4200);veil(0);$('again').focus({preventScroll:true});if(A&&!calm&&!band)party(startAt+24*B,drag)}
+function finish(){mode='result';$('ask').hidden=true;say('level_end',{level_name:'partita',success:true,version:version(),drag_name:drag,play_number:round});$('live').textContent='Il tuo nome da drag queen è '+drag+', della House of Millerum';$('f').hidden=true;$('res').hidden=false;$('exp').hidden=true;$('lab').hidden=false;$('lab').textContent='Condragulations!';fresh();hintT=setTimeout(()=>{if(mode==='result')$('lab').textContent='Tocca le lettere'},4200);veil(0);$('again').focus({preventScroll:true});if(A&&!calm&&!band)party(startAt+24*B,drag)}
 let hintT=0;
 function home(){if(mode!=='result')return;mode='back';clearTimeout(hintT);back=performance.now();veil(1);clearInterval(loop);if(A){fan(A,A.ctx.currentTime+.2);const g=A.master.gain,t=A.ctx.currentTime;g.setValueAtTime(g.value,t+.35);g.linearRampToValueAtTime(0,t+.75);g.setValueAtTime(sound?.72:0,t+1.2);setTimeout(hush,800)}
-  setTimeout(()=>{$('f').hidden=false;$('res').hidden=true;$('lab').hidden=true;$('exp').hidden=false;homeT=performance.now()},calm?150:480);setTimeout(()=>{mode='home';veil(0)},calm?250:900)}
+  setTimeout(()=>{$('f').hidden=false;$('res').hidden=true;$('lab').hidden=true;$('exp').hidden=false;ask();homeT=performance.now()},calm?150:480);setTimeout(()=>{mode='home';veil(0)},calm?250:900)}
+
+// ---------- I conti: Google Analytics, solo dopo un sì ----------
+// Prima del sì, e dopo un no, a Google non arriva niente: nemmeno il suo codice viene scaricato.
+// Il nome che una persona scrive non deve mai finire in `say`.
+const SITE=location.hostname==='dragify.gianlucafazio.com',GA=SITE?'':'G-PROVA',DAY=864e5;
+let counts=(()=>{const[v,t]=(mem('conta')||'').split(' ');return v&&Date.now()-t<(v==='si'?365:183)*DAY?v:''})(),live=false,ready=0,typed=false,round=0,door='';
+window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}
+const say=(name,o={})=>{if(counts==='si')gtag('event',name,o)},version=()=>hotOn?'explicit':'classica';
+// I link condivisi sono corti (?v, ?l, con la x per Explicit): qui diventano le etichette che Analytics capisce.
+// Degli altri indirizzi si tengono solo le etichette utm, così i codici personali di altri siti non passano.
+const landing=(()=>{const q=new URLSearchParams(location.search),m=/^\?([lv])(x?)(?:[&=]|$)/.exec(location.search),u=new URLSearchParams();
+  if(m)for(const[k,v]of[['source','dragify'],['medium','social'],['campaign',m[2]?'explicit':'classica'],['content',m[1]==='v'?'video':'locandina']])u.set('utm_'+k,v);else for(const[k,v]of q)if(/^utm_/.test(k))u.set(k,v);
+  if(q.has('interno'))mem('interno','si');if(location.search)try{history.replaceState(null,'',location.pathname)}catch(e){}
+  return location.origin+location.pathname+(String(u)&&'?'+u)})();
+function count(){window['ga-disable-'+GA]=false;
+  if(!live){live=true;const no='denied';gtag('consent','default',{ad_storage:no,ad_user_data:no,ad_personalization:no,analytics_storage:no});gtag('consent','update',{analytics_storage:'granted'});gtag('js',new Date());
+    // Il prefisso tiene questi cookie separati da quelli di gianlucafazio.com, che valgono anche qui.
+    gtag('config',GA,{page_title:'Dragify',page_location:landing,cookie_prefix:'dragify',cookie_domain:'none',cookie_expires:365*DAY/1e3,allow_google_signals:false,allow_ad_personalization_signals:false,...(mem('interno')&&{traffic_type:'internal'}),...(!SITE&&{debug_mode:true})});
+    const j=document.createElement('script');j.async=true;j.src='https://www.googletagmanager.com/gtag/js?id='+GA;document.head.append(j);if(ready)say('game_ready',{load_ms:ready})}
+  else gtag('consent','update',{analytics_storage:'granted'})}
+function forget(){window['ga-disable-'+GA]=true;if(live)gtag('consent','update',{analytics_storage:'denied'});try{for(const k of document.cookie.split('; '))if(k.startsWith('dragify_ga'))document.cookie=k.split('=')[0]+'=;max-age=0;path=/'}catch(e){}}
+const shown=()=>{$('cy').setAttribute('aria-pressed',counts==='si');$('cn').setAttribute('aria-pressed',counts!=='si')};
+function choose(v){mem('conta',v+' '+Date.now());counts=v;ask();shown();v==='si'?count():forget()}
+const ask=()=>{$('ask').hidden=!GA||!!counts;lay()};
+if(GA){shown();counts==='si'?count():forget();$('ay').addEventListener('click',()=>choose('si'));$('cy').addEventListener('click',()=>choose('si'));for(const i of['an','ax','cn'])$(i).addEventListener('click',()=>choose('no'))}
+$('more').addEventListener('click',()=>{$('info').showModal();$('full').open=true;$('priv').scrollIntoView()});
 
 // ---------- Le scene ----------
 const pad=()=>Math.max(16,Math.min(W*.05,40));
 // Sugli schermi larghi le frasi restano strette al centro, così le lettere non si allargano.
 const slim=(name,y,h,col,o)=>{const w=Math.min(W-2*pad(),h*1.15);return poster(name,(W-w)/2,y,w,h,col,o)};
-function sceneHome(T){c.fillStyle=PK;c.fillRect(0,0,W,H);const p=pad(),v=$('n').value.trim(),y=O+(snug()?14:tight()?48:58),h=S+O-y-(tight()?80:snug()?114:120);if(h<30)return;
+function sceneHome(T){c.fillStyle=PK;c.fillRect(0,0,W,H);const p=pad(),v=$('n').value.trim(),y=O+(snug()?14:tight()?48:58),free=S+O-y-(tight()?80:snug()?114:120),h=free-room;if(h<(room?90:30))return;
   if(v){pop*=.86;poster(v,p,y,W-2*p,h,WH,{max:2.6,w:[1,1,1,1,1,1,1,1].map((_,i)=>1+pop*(i%2?-.25:.3)),k:calm?null:i=>Math.sin(T*2.2+i)*.012+pop*.05*(i%2?1:-1)})}
   else{const s=T-homeT/1000;slim('',y,h,WH,{lines:HOME,max:4,w:HOME.map((_,i)=>calm?1:1+.42*Math.sin(T*1.7-i*1.15)),x:calm?null:i=>(i%2?1:-1)*W*1.15*(1-out(s,.05+i*.07,.75+i*.07))})}}
 function sceneResult(T,since){c.fillStyle=PK;c.fillRect(0,0,W,H);const p=pad(),y=O+(tight()?48:58),h=S+O-y-(tight()?84:160),n=(split(drag,W-2*p,h-W*.056)||{L:[]}).L.length;
@@ -315,7 +363,7 @@ function sceneIntro(now){const s=(now-introT)/1000,o=openT?(now-openT)/1000:0;if
   if(f>0){label('HOUSE OF MILLERUM PRESENTA',W/2,Math.max(30,(H/2-sag)*.62),Math.min(14,W*.034),WH,2,f*ss(s,.25,.7));
     c.save();c.globalAlpha=f*ss(s,.75,1.2);c.translate(W/2-w/2,top);c.scale(w/LW,w/LW);c.fillStyle=WH;c.fill(LOGO);c.restore();
     c.save();c.globalAlpha=f*ss(s,1.15,1.6);row('IL TUO BATTESIMO DRAG',W/2-w/2,top+h*1.045,w,h*.2,WH);c.restore()}
-  if(openT&&o>(calm?.1:.9)){mode='home';veil(0)}}
+  if(openT&&o>(calm?.1:.9)){mode='home';veil(0);ready=Math.round(introT);say('game_ready',{load_ms:ready});ask()}}
 const BEC=['PERCHÉ','DA OGGI','IL TUO','NOME È'];
 function play(T,ms){const b=ms/1000/B,p=pad(),w=W-2*p,y=p,h=H-2*p,lid=(a,z,o,e)=>b<z?inn(b,a,z):1-ss(b,o,e);
   if(calm){const s=ms/1000;if(s<1.5){c.fillStyle=IN;c.fillRect(0,0,W,H);poster(guest,p,y,w,h,CI)}else if(s<3){c.fillStyle=CI;c.fillRect(0,0,W,H);slim('',y,h,BK,{lines:BEC,max:4})}else{sceneResult(T,0);if(s>3.4)finish()}return}
@@ -428,37 +476,38 @@ function roll(at){unroll();const a=calm&&!at?null:wake(),p0=performance.now();if
 function busy(p){$('acts').hidden=true;$('bar').hidden=false;$('tip').hidden=true;const n=Math.round(Math.min(1,Math.max(0,p))*100);$('bar').style.setProperty('--p',n/100);$('bar').setAttribute('aria-valuenow',n);$('bar').lastElementChild.textContent='Preparo il video '+n+'%'}
 async function prepare(){const id=++job,k=(moves?'v':'l')+tint,l=LOOKS[tint],live=()=>id===job&&$('story').open;
   $('still').setAttribute('aria-pressed',!moves);$('moving').setAttribute('aria-pressed',moves);[...$('looks').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===tint));$('card').hidden=moves;$('reel').hidden=!moves;$('send').disabled=$('save').disabled=true;
-  if(!done[k]){if(moves)busy(0);let f=null;try{f=moves?await shootFilm(l,live,p=>live()&&busy(p)):await shoot(l)}catch(e){console.warn('Dragify:',e)}if(f)done[k]=f}
+  if(!done[k]){if(moves)busy(0);const t=performance.now(),reeling=moves;let f=null;try{f=moves?await shootFilm(l,live,p=>live()&&busy(p)):await shoot(l)}catch(e){console.warn('Dragify:',e)}if(f)done[k]=f;if(reeling&&(f||live()))say('video_ready',{result:f?'ok':'errore',render_ms:Math.round(performance.now()-t)})}
   if(!live())return;const f=done[k];$('bar').hidden=true;$('acts').hidden=false;
   if(!f){moves=false;unroll();if(A&&!calm)party(A.ctx.currentTime+.05,drag);await prepare();$('tip').textContent='Qui il video non riesce';$('tip').hidden=false;return}
   if(!moves){$('card').src=f.url;$('card').alt='Locandina con il nome '+drag+', colore '+l[0].toLowerCase()}else $('reel').setAttribute('aria-label','Video con il nome '+drag+', colore '+l[0].toLowerCase());
   const can=!!(navigator.canShare&&navigator.canShare({files:[f.file]}));$('send').hidden=!can;$('send').disabled=$('save').disabled=false;
   $('tip').hidden=!iOS;$('tip').textContent=can?'Salva, poi «Salva '+(moves?'video':'immagine')+'»':moves?'Per salvare il video apri il sito in Safari':'Tieni premuta la locandina per salvarla'}
-const picked=()=>done[(moves?'v':'l')+tint];
-LOOKS.forEach(([n,bg,fg],i)=>{const b=document.createElement('button');b.type='button';b.setAttribute('aria-label',n);b.textContent='D';b.style.cssText=`background:${bg};color:${fg}`+(bg===BK?`;box-shadow:inset 0 0 0 2px ${fg}`:'');b.addEventListener('click',()=>{if(tint===i)return;tint=i;prepare()});$('looks').append(b)});
-$('shr').addEventListener('click',()=>{order('video',drag).catch(()=>{});$('story').showModal();skill().then(s=>$('moving').parentNode.hidden=!(s.v||s.tape));prepare()});
-$('still').addEventListener('click',()=>{if(!moves)return;moves=false;unroll();if(A&&!calm)party(A.ctx.currentTime+.05,drag);prepare()});
-$('moving').addEventListener('click',()=>{if(moves)return;moves=true;hush();roll();prepare()});
+const picked=()=>done[(moves?'v':'l')+tint],shared=method=>say('share',{method,content_type:moves?'video':'locandina',item_id:drag,drag_name:drag,color:LOOKS[tint][0].toLowerCase(),version:version()});
+LOOKS.forEach(([n,bg,fg],i)=>{const b=document.createElement('button');b.type='button';b.setAttribute('aria-label',n);b.textContent='D';b.style.cssText=`background:${bg};color:${fg}`+(bg===BK?`;box-shadow:inset 0 0 0 2px ${fg}`:'');b.addEventListener('click',()=>{if(tint===i)return;tint=i;say('select_content',{content_type:'colore',content_id:n.toLowerCase()});prepare()});$('looks').append(b)});
+$('shr').addEventListener('click',()=>{say('share_open',{version:version(),drag_name:drag});order('video',drag).catch(()=>{});$('story').showModal();skill().then(s=>$('moving').parentNode.hidden=!(s.v||s.tape));prepare()});
+$('still').addEventListener('click',()=>{if(!moves)return;moves=false;say('select_content',{content_type:'formato',content_id:'locandina'});unroll();if(A&&!calm)party(A.ctx.currentTime+.05,drag);prepare()});
+$('moving').addEventListener('click',()=>{if(moves)return;moves=true;say('select_content',{content_type:'formato',content_id:'video'});hush();roll();prepare()});
 $('story').addEventListener('close',()=>{job++;if(moves){moves=false;unroll();if(A&&!calm)party(A.ctx.currentTime+.05,drag)}});
-$('send').addEventListener('click',()=>navigator.share({files:[picked().file],text:'Per oggi ho dimenticato il mio nome: sono '+drag+', della House of Millerum! 👑✨ #Dragify'+(HOT&&HOT.includes(drag)?' EXPLICIT ':' ')+URL_}).catch(()=>{}));
+$('send').addEventListener('click',()=>navigator.share({files:[picked().file],text:'Per oggi ho dimenticato il mio nome: sono '+drag+', della House of Millerum! 👑✨ #Dragify'+(HOT&&HOT.includes(drag)?' EXPLICIT ':' ')+URL_+'/?'+(moves?'v':'l')+(hotOn?'x':'')}).then(()=>shared('condividi')).catch(()=>{}));
 // Su iPhone e iPad la via per Foto passa dal foglio di sistema; altrove il file si scarica.
-$('save').addEventListener('click',()=>{const f=picked();if(iOS&&navigator.canShare&&navigator.canShare({files:[f.file]}))return navigator.share({files:[f.file]}).catch(()=>{});const a=document.createElement('a');a.href=f.url;a.download=f.file.name;a.click()});
+$('save').addEventListener('click',()=>{const f=picked();if(iOS&&navigator.canShare&&navigator.canShare({files:[f.file]}))return navigator.share({files:[f.file]}).then(()=>shared('salva')).catch(()=>{});const a=document.createElement('a');a.href=f.url;a.download=f.file.name;a.click();shared('salva')});
 // EXPLICIT: prima si legge, poi si sceglie. Il sì vale finché la pagina resta aperta.
 const TXT='extra.txt';let yes=false;
 const swap=on=>{hotOn=on;NAMES=on?[...HOT,...CLEAN]:CLEAN;$('exp').textContent=on?'Explicit sì':'Explicit no';$('exp').setAttribute('aria-pressed',on);$('live').textContent=on?'Dragify Explicit':'Dragify Classic';if(on&&A)fan(A,A.ctx.currentTime+.02)};
-$('exp').addEventListener('click',()=>hotOn?swap(false):yes?swap(true):$('gate').showModal());
-$('stay').addEventListener('click',()=>$('gate').close());
-$('enter').addEventListener('click',async()=>{const b=$('enter');b.disabled=true;try{HOT=HOT||JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(await(await fetch(TXT)).text()),k=>k.charCodeAt(0))));spicy=spicy||deck(HOT,'usciti.x');yes=true;wake();swap(true);$('gate').close()}catch(e){b.textContent='Riprova';b.removeAttribute('aria-label')}b.disabled=false});
-$('inf').addEventListener('click',()=>$('info').showModal());$('shut').addEventListener('click',()=>$('info').close());$('bye').addEventListener('click',()=>$('story').close());
+$('exp').addEventListener('click',()=>{if(hotOn)return swap(false);if(yes)return swap(true);door='chiude';$('gate').showModal()});
+$('gate').addEventListener('close',()=>say('explicit_gate',{choice:door}));
+$('stay').addEventListener('click',()=>{door='resta';$('gate').close()});
+$('enter').addEventListener('click',async()=>{const b=$('enter');b.disabled=true;try{HOT=HOT||JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(await(await fetch(TXT)).text()),k=>k.charCodeAt(0))));spicy=spicy||deck(HOT,'usciti.x');yes=true;wake();swap(true);door='entra';$('gate').close()}catch(e){b.textContent='Riprova';b.removeAttribute('aria-label')}b.disabled=false});
+$('inf').addEventListener('click',()=>{say('info_open');$('info').showModal()});$('shut').addEventListener('click',()=>$('info').close());$('bye').addEventListener('click',()=>$('story').close());
 for(const d of['info','story','gate'])$(d).addEventListener('click',e=>{if(e.target===$(d))$(d).close()});
 
 // ---------- Mani ----------
 $('n').addEventListener('focus',()=>$('n').select());
-$('n').addEventListener('input',()=>{const v=$('n').value;pop=1;$('go').disabled=!ok(v);const a=wake();if(a)heel(a,a.ctx.currentTime+.005,v?v.charCodeAt(v.length-1):0,.9)});
+$('n').addEventListener('input',()=>{const v=$('n').value;pop=1;if(v&&!typed){typed=true;say('name_start')}$('go').disabled=!ok(v);const a=wake();if(a)heel(a,a.ctx.currentTime+.005,v?v.charCodeAt(v.length-1):0,.9)});
 $('f').addEventListener('submit',e=>{e.preventDefault();begin()});
 $('again').addEventListener('click',home);
 const audio=()=>{$('snd').textContent=sound?'Audio sì':'Audio no';$('snd').setAttribute('aria-pressed',sound)};audio();
-$('snd').addEventListener('click',()=>{sound=!sound;mem('audio',sound?'si':'no');audio();wake()});
+$('snd').addEventListener('click',()=>{sound=!sound;mem('audio',sound?'si':'no');say('sound_toggle',{sound:sound?'si':'no'});audio();wake()});
 function touch(e){if(mode!=='result')return;const i=rows.findIndex(r=>e.offsetY>=r[0]&&e.offsetY<=r[0]+r[1]);hx=(e.clientX/W-.5)*2;if(i!==hot){hot=i;const a=i>=0&&wake();if(a){serve(a,'nota',(i*3+Math.floor((hx+1)*2.4))%10,a.ctx.currentTime+.005,1);heel(a,a.ctx.currentTime+.005,i*2,.6);navigator.vibrate&&navigator.vibrate(8)}}}
 cv.addEventListener('pointerdown',touch);cv.addEventListener('pointermove',e=>{if(e.buttons||e.pointerType==='mouse')touch(e)});
 ['pointerup','pointercancel','pointerleave'].forEach(x=>cv.addEventListener(x,e=>{if(e.pointerType!=='mouse'||x==='pointerleave')hot=-1}));
