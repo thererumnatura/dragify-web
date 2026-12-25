@@ -1,7 +1,7 @@
 {
  "name": "Dragify",
  "short_name": "Dragify",
- "description": "Scrivi il tuo nome e scopri il tuo nome da drag queen.",
+ "description": "Scrivi come ti chiami, finché ti chiami così.",
  "id": "/",
  "start_url": "./",
  "scope": "./",
